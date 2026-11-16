@@ -14,7 +14,7 @@ import { SkeletonUtils } from 'three-stdlib';
 import type { BoardPawn } from '../BoardView';
 import { hopPose, pawnAnchor } from './positions';
 import { PALETTE, pawnColor, blobShadowTexture } from './materials';
-import { setShadows, tintMeshes } from './gltf';
+import { setShadows, tintMeshes, upgradeToPlastic } from './gltf';
 
 const BASE_Y = 0.3; // 地砖顶面高度（0.16 + 半厚 0.12 + 一点点）
 const HOP_DUR = 0.52; // 单站弧跳时长（秒）
@@ -55,6 +55,7 @@ function iconTexture(icon: string, ring: string): THREE.CanvasTexture {
 function Character({ url, color, slot, shadows }: { url: string; color: string; slot: number; shadows: boolean }) {
   const { scene, animations } = useGLTF(url);
   const model = useMemo(() => {
+    upgradeToPlastic(scene); // 源场景幂等塑料化（克隆共享材质）
     const m = SkeletonUtils.clone(scene) as THREE.Group;
     tintMeshes(m, color, ['body-mesh']); // 穿玩家色外套，脸保留
     setShadows(m, shadows);

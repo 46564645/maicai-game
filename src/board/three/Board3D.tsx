@@ -31,10 +31,10 @@ export default function Board3D(
         <div className="board3d-canvas" aria-hidden="true">
           <Canvas
             frameloop="demand"
-            shadows
+            shadows="percentage"
             dpr={[1, 1.75]}
             gl={{ antialias: true, alpha: true }}
-            camera={{ position: [0, 13.8, 14.3], fov: 37, near: 0.5, far: 140 }}
+            camera={{ position: [0, 21, 18], fov: 27, near: 0.5, far: 140 }}
             onCreated={({ gl }) => {
               gl.domElement.addEventListener('webglcontextlost', (e) => {
                 e.preventDefault();

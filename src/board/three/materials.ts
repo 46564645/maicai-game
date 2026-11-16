@@ -16,30 +16,54 @@ export const PALETTE = {
   ink: '#1E1E2A', // 墨色
 } as const;
 
-/** 场景派生色（从色板柔化，不引入新色系） */
+/** 场景派生色（M4.5.7 织梦岛风：饱和亮绿 + 暖沙路 + 透亮水；只改 3D，2D 色板不动） */
 export const SCENE = {
-  islandTop: '#B8E3C5', // 岛面草地（薄荷淡调）
-  islandSide: '#EFD9B8', // 岛侧面（奶油晒一点）
+  islandTop: '#63C74D', // 岛面草地（亮绿，ART §9.4 区间 #5CC94A–#7ED957）
+  islandSide: '#E5C693', // 岛侧面（暖土色，ART §9.8）
   islandRim: '#F7E8D0', // 岛沿一圈浅滩
-  water: '#A9D8EE', // 浅水（蓝的淡调）
-  roadBed: '#D9A75F', // 路面底带（比地砖深两档的沙色，环路一眼可读）
+  water: '#6ECBE8', // 水面中间调（渐变 canvas 的备用纯色）
+  waterShallow: '#7FD8F0', // 近岸浅水（ART §9.9）
+  waterDeep: '#3BA7D9', // 远处深水（ART §9.9）
+  foam: '#FFFFFF', // 岸白沫线（ART §9.9）
+  roadBed: '#E0B36B', // 路面底带（暖沙黄，环路一眼可读）
   tilePath: '#FFF1D6', // 过渡地砖（亮奶油，在深色路带上跳得出）
   tilePathAlt: '#F4DCAC', // 过渡地砖交替色
   tileStation: '#FFFDF6', // 站点地砖（更亮一档，像积木）
   glow: PALETTE.orange, // 当前站发光圈
   wood: '#D9A066', // 木质道具点缀（暖橙淡调）
-  leaf: '#8FD6A8', // 树叶（薄荷淡调）
+  leaf: '#4FBF58', // 树冠（比草深一档半，织梦岛树是深绿球，ART §9.4）
+  bush: '#3E9E4A', // 灌木（比草深两档）
+  bushDark: '#357F3C', // 灌木深色
   trunk: '#C78D5A', // 树干
   stone: '#D8D2C8', // 石头
-  flower: '#FFB3C7', // 花
+  flower: '#FFB3C7', // 花（旧点缀沿用）
   skyTop: '#BFE3F2', // 天光渐变顶
   skyBottom: '#FFF6EC', // 天光渐变底（奶油）
   windowBlue: '#CFE8F5', // 玻璃/屏幕反光（车窗、手机屏幕）
   busCab: '#E8561B', // 公交车头（主橙深一档）
 } as const;
 
-/** 玩具风标准材质参数：哑光、圆润反光 */
-export const TOY_MAT = { roughness: 0.85, metalness: 0 } as const;
+/** 花草点缀三色组（ART §9.7：花用亮黄、粉、蓝） */
+export const FLOWER_COLORS = ['#FFD93D', '#FF8FB2', '#7FB5FF'] as const;
+
+/**
+ * 塑料玩具材质（ART §9.3：有光泽、像软塑料，绝非平涂）：
+ * clearcoat 清漆层 + envMapIntensity 环境反光；配 <Environment> HDRI。
+ * 用于道具/建筑/树/转盘/棋子等「塑料件」。
+ */
+export const PLASTIC = {
+  roughness: 0.4,
+  metalness: 0,
+  clearcoat: 0.3,
+  clearcoatRoughness: 0.35,
+  envMapIntensity: 0.7,
+} as const;
+
+/** 哑光面（ART §9.3：地砖、土路、草皮保持哑光 roughness 0.8） */
+export const MATTE = { roughness: 0.8, metalness: 0, envMapIntensity: 0.35 } as const;
+
+/** @deprecated M4.5.7 起哑光面用 MATTE、塑料件用 PLASTIC；保留别名兼容旧用法 */
+export const TOY_MAT = MATTE;
 
 /** pawn.colorVar（CSS 变量名）→ 实色（3D 材质用不了 CSS 变量） */
 const COLOR_VARS: Record<string, string> = {

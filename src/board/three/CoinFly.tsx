@@ -38,7 +38,7 @@ export function CoinFly({
         face: new THREE.MeshStandardMaterial({
           color: PALETTE.yellow,
           roughness: 0.5,
-          metalness: 0.15,
+          metalness: 0.2,
           transparent: true,
         }),
         edge: new THREE.MeshStandardMaterial({

@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { RoundedBox } from '@react-three/drei';
 import type { BoardStation } from '../BoardView';
 import { propAnchor } from './positions';
-import { PALETTE, SCENE, TOY_MAT, blobShadowTexture } from './materials';
+import { PALETTE, PLASTIC, SCENE, blobShadowTexture } from './materials';
 import { Model } from './gltf';
 import { useAmbient } from './ambient';
 
@@ -42,7 +42,7 @@ function B({
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial color={c} {...TOY_MAT} />
+      <meshPhysicalMaterial color={c} {...PLASTIC} />
     </RoundedBox>
   );
 }
@@ -51,7 +51,7 @@ function Pole({ p, h, c = SCENE.wood, r = 0.045 }: { p: V3; h: number; c?: strin
   return (
     <mesh position={[p[0], p[1] + h / 2, p[2]]} castShadow>
       <cylinderGeometry args={[r, r * 1.15, h, 10]} />
-      <meshStandardMaterial color={c} {...TOY_MAT} />
+      <meshPhysicalMaterial color={c} {...PLASTIC} />
     </mesh>
   );
 }
@@ -74,7 +74,7 @@ function Awning({ w, d, y, colors }: { w: number; d: number; y: number; colors: 
           position={[0, Math.sin((i / (n - 1)) * Math.PI) * 0.03, -d / 2 + (i + 0.5) * (d / n)]}
           castShadow
         >
-          <meshStandardMaterial color={colors[i % 2]} {...TOY_MAT} />
+          <meshPhysicalMaterial color={colors[i % 2]} {...PLASTIC} />
         </RoundedBox>
       ))}
     </group>
@@ -87,15 +87,15 @@ function LollyTree({ p, s = 1 }: { p: V3; s?: number }) {
     <group position={p} scale={s}>
       <mesh position-y={0.42} castShadow>
         <cylinderGeometry args={[0.08, 0.11, 0.85, 10]} />
-        <meshStandardMaterial color={SCENE.trunk} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.trunk} {...PLASTIC} />
       </mesh>
       <mesh position-y={1.05} castShadow>
         <sphereGeometry args={[0.48, 16, 12]} />
-        <meshStandardMaterial color={SCENE.leaf} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.leaf} {...PLASTIC} />
       </mesh>
       <mesh position={[0.3, 0.78, 0.12]} castShadow>
         <sphereGeometry args={[0.26, 14, 10]} />
-        <meshStandardMaterial color={SCENE.leaf} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.leaf} {...PLASTIC} />
       </mesh>
     </group>
   );
@@ -171,11 +171,11 @@ function PartnerProps() {
         <group key={i} position={[x, 0, z]}>
           <mesh position-y={0.1} castShadow>
             <sphereGeometry args={[0.09, 10, 8]} />
-            <meshStandardMaterial color={c} {...TOY_MAT} />
+            <meshPhysicalMaterial color={c} {...PLASTIC} />
           </mesh>
           <mesh position-y={0.04}>
             <cylinderGeometry args={[0.02, 0.02, 0.1, 6]} />
-            <meshStandardMaterial color={SCENE.leaf} {...TOY_MAT} />
+            <meshPhysicalMaterial color={SCENE.leaf} {...PLASTIC} />
           </mesh>
         </group>
       ))}
@@ -191,7 +191,7 @@ function BusProps() {
       <B args={[0.44, 0.44, 0.07]} p={[-0.62, 1.02, -0.05]} c={PALETTE.blue} />
       <mesh position={[-0.62, 1.02, 0.0]} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.13, 20]} />
-        <meshStandardMaterial color={SCENE.tileStation} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.tileStation} {...PLASTIC} />
       </mesh>
       {/* 面包车：圆角车身 + 浅色窗带（比车身宽一档才看得出）+ 四轮 */}
       <group position={[0.35, 0, 0.15]} rotation-y={0.15}>
@@ -209,7 +209,7 @@ function BusProps() {
         ).map(([x, z], i) => (
           <mesh key={i} position={[x, 0.11, z]} rotation-x={Math.PI / 2} castShadow>
             <cylinderGeometry args={[0.11, 0.11, 0.07, 14]} />
-            <meshStandardMaterial color={PALETTE.ink} roughness={0.9} metalness={0} />
+            <meshPhysicalMaterial color={PALETTE.ink} roughness={0.9} metalness={0} />
           </mesh>
         ))}
       </group>
@@ -228,7 +228,7 @@ function EventProps() {
         <B args={[0.09, 0.44, 0.09]} p={[0, 0.3, 0]} c={PALETTE.yellow} r={0.02} />
         <mesh position-y={0.48} castShadow>
           <sphereGeometry args={[0.09, 10, 8]} />
-          <meshStandardMaterial color={PALETTE.yellow} {...TOY_MAT} />
+          <meshPhysicalMaterial color={PALETTE.yellow} {...PLASTIC} />
         </mesh>
       </group>
     </group>
@@ -248,7 +248,7 @@ function ParentProps() {
       <B args={[0.34, 0.2, 0.02]} p={[-0.1, 0.6, 0.1]} c={PALETTE.orange} r={0.06} />
       <mesh position={[0, 0.28, 0.1]} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.05, 16]} />
-        <meshStandardMaterial color={SCENE.stone} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.stone} {...PLASTIC} />
       </mesh>
     </group>
   );
@@ -292,7 +292,7 @@ function CookProps() {
         <B args={[1.15, 0.85, 0.85]} p={[0, 0.43, 0]} c={SCENE.tileStation} r={0.08} />
         <mesh position-y={1.08} rotation-y={Math.PI / 4} castShadow>
           <coneGeometry args={[0.92, 0.55, 4]} />
-          <meshStandardMaterial color={PALETTE.orange} {...TOY_MAT} />
+          <meshPhysicalMaterial color={PALETTE.orange} {...PLASTIC} />
         </mesh>
         <B args={[0.3, 0.48, 0.06]} p={[0.18, 0.24, 0.44]} c={PALETTE.purple} r={0.04} />
         <B args={[0.22, 0.22, 0.04]} p={[-0.28, 0.52, 0.44]} c={SCENE.windowBlue} r={0.03} />
@@ -307,7 +307,7 @@ function CookProps() {
             position={[-0.32 + i * 0.06, 1.55, -0.2]}
           >
             <sphereGeometry args={[r0, 10, 8]} />
-            <meshStandardMaterial
+            <meshPhysicalMaterial
               ref={(m) => {
                 if (m) mats.current[i] = m;
               }}
@@ -322,11 +322,11 @@ function CookProps() {
       <group position={[0.62, 0, 0.45]}>
         <mesh position-y={0.38} castShadow>
           <cylinderGeometry args={[0.4, 0.4, 0.05, 20]} />
-          <meshStandardMaterial color={SCENE.wood} {...TOY_MAT} />
+          <meshPhysicalMaterial color={SCENE.wood} {...PLASTIC} />
         </mesh>
         <mesh position-y={0.19}>
           <cylinderGeometry args={[0.05, 0.08, 0.38, 10]} />
-          <meshStandardMaterial color={SCENE.trunk} {...TOY_MAT} />
+          <meshPhysicalMaterial color={SCENE.trunk} {...PLASTIC} />
         </mesh>
         <Model path="pot.glb" position={[-0.1, 0.4, -0.08]} scale={0.55} />
         <Model path="plate-dinner.glb" position={[0.14, 0.4, 0.1]} scale={0.5} />

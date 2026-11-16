@@ -125,3 +125,27 @@ Playwright 浏览器：优先使用系统已装的 chromium；如需安装，运
 - 每个 M4.5.x 子步骤：`npm run build && npm run test` 绿 → commit；最后一步再跑 `npm run e2e`。
 - 截图：`scripts/shot-m4_5.mjs`（仿 shot-m4.mjs）产出 `screenshots/m4_5_*_{desktop,mobile}.png`，亲自查看是否「精美」（ART_3D §8 清单）。
 - 交付物：`npm run build` 后打 `/workspace/maicai-game-dist.zip`，内附 README（解压后 `python3 -m http.server` 或双击启动脚本即可玩）；不部署公网。
+
+### 9.7 M4.5.7「画质：织梦岛风」开发说明
+
+> 技术路线（马教授定，不得另选引擎或库）。来源：`/workspace/maicai-logs/m45_7_dev.md`，
+> 画面目标以 `/workspace/maicai-design/ART_3D.md` 第 9 节 10 项为验收基准。
+
+- 引擎：继续用现有 three.js + React Three Fiber（含 drei），不换 Unity/Godot/Babylon/PlayCanvas。
+- 塑料光泽：模型材质换成带清漆层的 MeshPhysicalMaterial（clearcoat），加一张 Poly Haven 的 CC0 HDRI 环境贴图（小尺寸，放进仓库，THIRD_PARTY_NOTICES 登记）提供反光。
+- 亮绿和整体色调：默认用 three.js 自带 NeutralToneMapping（保持亮绿和暖橙饱和，不用 ACES 压灰）+ 统一调色；对比截图时 ACES 与 Neutral 各截一张供 ww 挑选（只改 3D 场景，2D 界面和 tokens.css 不动）。
+- 移轴虚化和泛光：pmndrs postprocessing（MIT，可用 @react-three/postprocessing）的 TiltShift 与 Bloom；登记许可证。
+- 斜阳长阴影：一盏低角度方向光 + 柔和阴影（PCF soft / drei SoftShadows 之类），棋子脚下补接触阴影（drei ContactShadows 或现有贴片影）。
+- 花草灌木：InstancedMesh 实例化，几百棵也不卡。
+- 不加任何描边。
+- 手机横屏（874x402）关闭移轴虚化和泛光，其余保留，保证流畅（目标 ≥30fps）；WebGL 失败仍回退 2D。
+- 3D 分包 gzip ≤300KB（HDRI 等资源不计入 JS 包但要控制大小）。
+- 验收：ww 把关画面（截图与参考图并排像同一个世界），马教授把关技术与流畅度。
+- 补充（ww，ART_3D.md 第 10 节）：脚底接触阴影用 N8AO（登记许可证）；加载模型时统一替换为带反光的材质；手机掉帧时自动降一档画质，保证 ≥30fps。第 10 节与本文件一致，冲突时以马教授的技术路线为准。
+- 验收方式：电脑 1280x800 与 iPhone 17 Pro 横屏 874x402 各一张固定机位截图，与参考图并排，按第 9 节 10 项逐条对照。
+
+实现约定（M4.5.7 实装）：
+
+- 画质三档：`high`（桌面，全效果含后期链）/ `medium`（手机·触屏默认：关移轴+泛光+N8AO、影图 1024、dpr≤2）/ `low`（掉帧自动降：关实时阴影改贴片影、dpr=1、密度再减）。`?fx=0` 强制关后期链；`?tonemap=neutral|aces` 供对照截图。
+- 后期链只做 6 个效果：N8AO → Bloom → TiltShift → ToneMapping(NEUTRAL) → HueSaturation → BrightnessContrast，全部经 `src/board/three/Effects.tsx`（React.lazy 子分包，仅 high 档加载）；**不引入任何描边手段**（无 OutlinePass/EdgesGeometry/反向外壳）。
+- 环境贴图：`public/env/spruit_sunrise_512.hdr`（Poly Haven CC0，ffmpeg 由 1k 缩到 512×256），仅作 PBR 反光，不作背景。

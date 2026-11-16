@@ -14,13 +14,14 @@ import { stationAnchor } from './positions';
 
 export type CameraFocus = 'auto' | 'spinner';
 
-/** 默认机位：约 45° 斜俯视（ART_3D §8.1 桌上玩具棋盘感），
- *  全岛 + 一圈水面入画，画面略上移给底部 overlay 让位 */
-const DEFAULT_POS = new THREE.Vector3(0, 13.8, 14.3);
+/** 默认机位：约 50° 斜俯视 + 窄 FOV 27（ART_3D §9.2 高角度斜俯视、窄视角、
+ *  「桌上模型」沙盘感），全岛 + 一圈水面入画，画面略上移给底部 overlay 让位 */
+const DEFAULT_POS = new THREE.Vector3(0, 21, 18);
 const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0.4);
-/** 转盘推近：注视岛心转盘上沿，相机降到更低更近（仍在 OrbitControls 限制内） */
+/** 转盘推近：注视岛心转盘上沿，相机降到更低更近（仍在 OrbitControls 限制内，
+ *  距离随窄 FOV 同比例拉远：旧 6.6/5.9@fov37 → 约 9.4/8.3@fov27） */
 const SPINNER_TARGET = new THREE.Vector3(0, 0.5, -0.4);
-const SPINNER_POS = new THREE.Vector3(0, 6.6, 5.9);
+const SPINNER_POS = new THREE.Vector3(0, 9.4, 8.3);
 
 export function CameraRig({
   followStation,
@@ -138,10 +139,10 @@ export function CameraRig({
       enableDamping
       dampingFactor={0.08}
       enablePan={false}
-      minPolarAngle={0.55}
-      maxPolarAngle={1.15}
-      minDistance={8}
-      maxDistance={30}
+      minPolarAngle={0.62}
+      maxPolarAngle={1.05}
+      minDistance={12}
+      maxDistance={40}
       onStart={() => {
         resetting.current = false;
         returning.current = false; // 孩子自己拖了就不打断

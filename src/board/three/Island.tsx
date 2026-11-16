@@ -2,6 +2,8 @@
  * Island.tsx —— 圆角有厚度的小岛基座 + 一圈浅水。
  * 岛体：圆角矩形挤出（顶面草地色、侧面奶油色，挤出的 bevel 给出圆润倒角），
  * 底部垫一圈更宽的浅滩沿 + 一片大水面。程序化几何，玩具积木感。
+ * M4.5.7（ART_3D §9.9）：水面径向渐变（近岸浅蓝透亮→外缘深一档）+
+ * 岸白沫线（贴岛沿的白色泡沫双环，呼吸微动）。
  */
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -83,6 +85,77 @@ function Ripples() {
   );
 }
 
+/** 水面径向渐变贴图：中心浅（被岛遮住）→ 近岸浅水色 → 外缘深水色（ART §9.9） */
+function waterGradientTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, SCENE.waterShallow);
+  grad.addColorStop(0.45, SCENE.waterShallow);
+  grad.addColorStop(0.95, SCENE.waterDeep);
+  grad.addColorStop(1, SCENE.waterDeep);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** 岸白沫线：贴岛沿的白色泡沫环（扁平环 ×2，透明度/缩放呼吸微动，ART §9.9） */
+function FoamRing() {
+  // 泡沫环 = 圆角矩形外轮廓 − 略小于浅滩沿的内孔（内缘藏进滩沿下）
+  const geoNear = useMemo(() => {
+    const s = roundedRectShape(17.4, 13.6, 3.0);
+    s.holes.push(
+      new THREE.Path(roundedRectShape(16.55, 12.75, 3.1).getPoints(64).reverse()),
+    );
+    return new THREE.ShapeGeometry(s, 10);
+  }, []);
+  const geoFar = useMemo(() => {
+    const s = roundedRectShape(18.5, 14.7, 3.2);
+    s.holes.push(
+      new THREE.Path(roundedRectShape(16.45, 12.65, 3.05).getPoints(64).reverse()),
+    );
+    return new THREE.ShapeGeometry(s, 10);
+  }, []);
+  const nearMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: SCENE.foam,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+      }),
+    [],
+  );
+  const farMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: SCENE.foam,
+        transparent: true,
+        opacity: 0.3,
+        depthWrite: false,
+      }),
+    [],
+  );
+  const near = useRef<THREE.Mesh>(null);
+  const far = useRef<THREE.Mesh>(null);
+  useAmbient(90, (t) => {
+    const k = Math.sin(t * 2.1); // ~3s 一轮呼吸
+    nearMat.opacity = 0.45 + k * 0.12;
+    farMat.opacity = 0.26 + Math.sin(t * 2.1 + 1.3) * 0.08;
+    near.current?.scale.setScalar(1 + k * 0.012);
+    far.current?.scale.setScalar(1 + Math.sin(t * 2.1 + 1.3) * 0.018);
+  });
+  return (
+    <group rotation-x={-Math.PI / 2} position-y={-0.68}>
+      <mesh ref={near} geometry={geoNear} material={nearMat} renderOrder={1} />
+      <mesh ref={far} geometry={geoFar} material={farMat} renderOrder={1} />
+    </group>
+  );
+}
+
 export function Island({ shadows }: { shadows: boolean }) {
   // 岛体：挤出的圆角矩形（材质 0=上下盖、1=侧壁）
   const islandGeo = useMemo(() => {
@@ -128,13 +201,19 @@ export function Island({ shadows }: { shadows: boolean }) {
         <meshStandardMaterial attach="material-1" color={SCENE.islandRim} {...TOY_MAT} />
       </mesh>
 
-      {/* 大水面：一块大圆盘，托住整座岛 */}
+      {/* 大水面：一块大圆盘，托住整座岛（径向渐变：近岸浅→外缘深） */}
       <mesh position-y={-0.72} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[14.5, 48]} />
-        <meshStandardMaterial color={SCENE.water} roughness={0.6} metalness={0} />
+        <meshStandardMaterial
+          map={waterGradientTexture()}
+          roughness={0.62}
+          metalness={0}
+          envMapIntensity={0.3}
+        />
       </mesh>
 
-      {/* 涟漪环（水面微微闪光） */}
+      {/* 岸白沫线 + 涟漪环（水面波光） */}
+      <FoamRing />
       <Ripples />
     </group>
   );
