@@ -300,6 +300,12 @@
   border: 2px solid var(--color-line-strong);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-md);
+  /* T0（M4.5.9 复验）：竖栏内不放 popup-rise 入场动画。hud.css 的
+     popup-rise 从 translateY(26px) 起步——浮动对话框无妨，但竖栏内
+     面板是流内布局，位移直接把底部按钮顶出安全区（实测：动画进行中
+     Done 下沿 390 > 383；动画结束回到 364）。慢设备/低帧率下这 0.3s
+     会被拉长到数秒，断言窗口内必现。桌面浮动弹窗的入场动画不受影响。 */
+  animation: none;
 }
 
 .phone-rail .popup-head {
