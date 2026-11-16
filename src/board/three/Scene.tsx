@@ -184,7 +184,9 @@ export function Scene({
       {/* HDRI 环境反光（Poly Haven CC0）：给塑料材质高光层次，不作背景 */}
       {flags.env && <EnvironmentLite url="./env/spruit_sunrise_512.hdr" />}
 
-      <fog attach="fog" args={['#E7F1F7', 40, 90]} />
+      {/* fog 只做地平线柔化：起点必须在 T5 fit 距离（≈40–52）之外，
+          否则整岛被雾洗白（首版 fit 实拍教训） */}
+      <fog attach="fog" args={['#E7F1F7', 60, 120]} />
 
       <Island shadows={shadows} />
       <StreetLoop stations={board.stations} shadows={shadows} />

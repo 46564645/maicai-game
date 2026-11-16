@@ -17,6 +17,9 @@ export type ToneMap = 'neutral' | 'aces';
 export interface QualityFlags {
   /** 后期链整体（EffectComposer；含移轴/泛光/N8AO/调色） */
   post: boolean;
+  /** 手机档廉价镜头（T4：CSS backdrop-filter 上下虚化带 + 暗角，
+   *  近似移轴；仅 medium 档，?fx=0 与 low 档关） */
+  lens: boolean;
   /** N8AO 脚下接触影（仅 post 内） */
   ao: boolean;
   /** 实时阴影贴图尺寸；0 = 关实时阴影改贴片影 */
@@ -41,6 +44,7 @@ export function flagsFor(q: Quality): QualityFlags {
     case 'high':
       return {
         post: true,
+        lens: false,
         ao: true,
         shadowMapSize: 2048,
         dpr: [1, 1.75],
@@ -51,6 +55,7 @@ export function flagsFor(q: Quality): QualityFlags {
     case 'medium':
       return {
         post: false,
+        lens: true,
         ao: false,
         shadowMapSize: 1024,
         dpr: [1, 2],
@@ -61,6 +66,7 @@ export function flagsFor(q: Quality): QualityFlags {
     case 'low':
       return {
         post: false,
+        lens: false,
         ao: false,
         shadowMapSize: 0,
         dpr: [1, 1],
@@ -104,7 +110,11 @@ export function QualityProvider({ children }: { children: ReactNode }) {
   const value = useMemo<QualityCtx>(() => {
     const flags = { ...flagsFor(quality) };
     const p = urlParams();
-    if (p.get('fx') === '0') flags.post = false; // 低配排查/e2e 兜底
+    if (p.get('fx') === '0') {
+      flags.post = false; // 低配排查/e2e 兜底
+      flags.lens = false;
+    }
+    if (p.get('ao') === '0') flags.ao = false; // T3 接地对照：只关 N8AO，其余后期不变
     if (p.get('env') === '0') flags.env = false;
     const tm = p.get('tonemap');
     if (tm === 'aces' || tm === 'neutral') flags.toneMap = tm;

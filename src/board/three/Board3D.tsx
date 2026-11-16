@@ -11,8 +11,26 @@ import type { ReactNode } from 'react';
 import { strings } from '../../data/strings';
 import { fmt } from '../../game/stations/shared';
 import type { BoardViewProps } from '../BoardView';
-import { QualityProvider } from './QualityProvider';
+import { QualityProvider, useQuality } from './QualityProvider';
 import { Scene } from './Scene';
+
+/**
+ * T4 手机档廉价镜头：不用后期链（零 WebGL 成本、不新增分包），
+ * 用 CSS backdrop-filter 在画布上下各铺一条渐隐虚化带 + 一层暗角，
+ * 近似桌面移轴的「桌上模型」感。仅 medium 档渲染（flags.lens）；
+ * PerformanceMonitor 降到 low 或 ?fx=0 时自动消失。
+ */
+function PhoneLens() {
+  const { flags } = useQuality();
+  if (!flags.lens) return null;
+  return (
+    <div className="board3d-lens" aria-hidden="true">
+      <div className="board3d-lens-band board3d-lens-band--top" />
+      <div className="board3d-lens-band board3d-lens-band--bottom" />
+      <div className="board3d-lens-vignette" />
+    </div>
+  );
+}
 
 export default function Board3D(
   props: BoardViewProps & {
@@ -46,6 +64,7 @@ export default function Board3D(
             <Scene board={props} resetKey={resetKey} />
           </Canvas>
         </div>
+        <PhoneLens />
       </div>
 
       <p className="board3d-status">

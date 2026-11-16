@@ -171,6 +171,43 @@
   outline: none;
 }
 
+/* T4 手机档廉价镜头（Board3D PhoneLens）：上下渐隐虚化带 + 暗角。
+   backdrop-filter 只作用于画布合成结果，不进 WebGL 渲染管线；
+   mask 让虚化在清晰带边缘渐隐，不出现硬边。 */
+.board3d-lens {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.board3d-lens-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24%;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.board3d-lens-band--top {
+  top: 0;
+  mask-image: linear-gradient(to bottom, black 25%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 25%, transparent 100%);
+}
+
+.board3d-lens-band--bottom {
+  bottom: 0;
+  mask-image: linear-gradient(to top, black 25%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, black 25%, transparent 100%);
+}
+
+.board3d-lens-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 90px rgba(30, 30, 42, 0.16);
+}
+
 /* 「回默认视角」：收在底部 overlay 里的小胶囊钮（DOM，≥48px 可点；
    全屏后画布 z-index:0，放 overlay 内才不会被两侧浮层挡住） */
 .board3d-reset {

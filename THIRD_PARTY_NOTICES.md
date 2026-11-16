@@ -76,6 +76,50 @@ SOFTWARE.
 
 本步新增（`CoinFly.tsx`、`ambient.ts`、贴片影纹理、彩纸/涟漪/烟尘/棚飘动效、面板与抽卡 DOM 动效）均为自写代码与程序化素材，未新增任何第三方代码或素材，无新登记项。
 
+## 四之二、M4.5.7「画质：织梦岛风」新增登记（2026-11-16 核对安装包原文）
+
+### 5. postprocessing（pmndrs）— Zlib
+- 项目：https://github.com/pmndrs/postprocessing ；本项目用版本 6.39.6（经 `@react-three/postprocessing` 的 EffectComposer 使用 TiltShift / Bloom / ToneMapping / HueSaturation 等效果）。
+- 许可：Zlib License，Copyright © 2015 Raoul van Rüschen。原文（取自安装包 `LICENSE.md`）：
+
+```
+Copyright © 2015 Raoul van Rüschen
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use of
+this software.
+
+Permission is granted to anyone to use this software for any purpose, including
+commercial applications, and to alter it and redistribute it freely, subject to
+the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim
+   that you wrote the original software. If you use this software in a product,
+   an acknowledgment in the product documentation would be appreciated but is
+   not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+```
+
+### 6. @react-three/postprocessing — MIT
+- 项目：https://github.com/pmndrs/react-postprocessing ；本项目用版本 2.19.1。
+- 许可：MIT License，Copyright (c) 2020 react-spring。许可全文与本文件
+  第一节所载 MIT 文本相同（版权行以上述为准）。
+
+### 7. n8ao — CC0 1.0（README 与 LICENSE 文件；package.json 元数据标注 ISC）
+- 项目：https://github.com/N8python/n8ao ；本项目用版本 1.10.3（桌面后期链的接触阴影）。
+- 许可核对：安装包 `LICENSE` 文件为 CC0 1.0 Universal 全文，README「License」
+  节亦写明 "A CC0 license is used for this project"；其 `package.json` 的
+  `license` 字段标注为 ISC。三者均为宽松许可，在此一并记录以备查。
+
+### 8. Spruit Sunrise HDRI — CC0
+- 素材：Poly Haven「Spruit Sunrise」环境贴图，https://polyhaven.com （Poly Haven 全部素材以 CC0 发布）。
+- 本项目文件：`public/env/spruit_sunrise_512.hdr`（由 1k 原图以 ffmpeg 缩至 512×256），
+  仅作 PBR 环境反光（PMREM），不作背景图。
+
 ## 四、M4.5.6 自绘素材登记（版权归本项目，非第三方）
 
 - `src/components/CardIcon.tsx` 内的 **豆腐 SVG**（`svg:tofu`）：自绘暖色玩具风插画——
