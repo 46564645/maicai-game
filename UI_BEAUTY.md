@@ -62,6 +62,22 @@
   手机：262px 竖栏、pastel bot 芯片、橙渐变主按钮（状态行在竖栏内
   自然折两行，属手机布局本身，非 G1 问题）。
 
+## 独立复验（PM-local，2026-11-17 04:40 CST，提交 877484b 原样复测）
+
+Devin CLI 会话因执行环境 teardown 反复中断，PM 在本分支上独立复测（未重开 Devin）：
+
+- `npm run build` 干净（Board3D gzip **282.81 kB** ≤ ~300 kB）；`npm test` **85/85**。
+- 复测 `shots/measure-ui.mjs`：tag `r5v`（手机有效）+ `r5v3`（桌面单独跑）。
+  - 手机棋盘：canvas cover **41.1%**（= R4 41.1%）、岛 274×180、遮挡 **0.0%**、主按钮 216×48；rail 262px、chips/竖栏 rect 与 `r5g1` 逐像素一致 → **G5、G6 通过**。
+  - 桌面棋盘（`r5v3`，3D）：岛 506×304、遮挡 **0.0%**；像素实测条 y611–687（≈76px）、HUD y703–784（81px）、底部栈 189px；主按钮 421×56 取自 `r5g1` rect（同一构建）→ **G1 通过**；Reset pill 在条外、水面上 → **G2 通过**。
+  - HUD 81px、chips 用 `--button-height` 56 / `--tap-min-size` 48（`hud.css` 改动只加了 36px 头像圆片，未顶高底栏）→ **G3 通过**；圈次文字在卡内换行（桌面/市场截图均见 `Sprout→Steady→Zip →Tag` 卡内换行，`S/prout` 断字为 R3 已接受机制）→ **G4 通过**；条高单行恒定（log 行内联+省略，见 `board.css`）→ **G7 通过**。
+- 守卫：`src/game/`、`src/data/` diff 为 0 行；英文文案零改动（改动的 TSX 只有 `Game.tsx`/`BotCard.tsx` 的样式钩子）；组件 CSS 无裸 hex 色值/裸字号（grep 为空），token 只在 `tokens.css`；T0 修复在位（`phone.css:329` `.phone-rail .popup { animation: none }` 含原注释）→ **G8、I4、A13 通过**。
+- 截图逐张看过：桌面/手机棋盘、市场、转盘前后对比——布局与 R4 基线逐像素一致，只换了材质（奶油底、pastel bot 底、橙渐变主按钮、柔和暖影）；市场弹窗由半透明变实色奶油卡（背后状态 chip 被盖住是正常遮挡，非文案丢失）；无中文残留 → **H1 通过**；手机横屏布局不变 → **H2/H3 不变**。
+- **2D 回退说明（非回归）**：并行跑 3 个 SwiftShader 实例时，`BoardMount` 的 ~4s 首帧看门狗触发，桌面首捕回退到 Board2D（`r5v` 桌面那组截图即此状态，已删除，rects 中对应条目已剔除）；单独重跑 `r5v3` 后 3D 正常。属 VM 并发下的看门狗行为，与 UI 改动无关。
+- **H4 备注（既有措辞问题，非 R5 引入）**：清单写「市场第一行整宽 Buy、第二行 Maybe later/Skip」，实际 R4 已接受布局是第一行 Buy + Maybe later 并排、第二行 Skip（前后截图一致，见放大的按钮区）。R5 未动此布局；措辞与渲染的出入请 PM 裁定是否改清单。
+- **H5/H6（开饭/感想页）**：`screens.css` diff 中无任何布局属性（display/position/宽高/flex/grid/overflow 均为零），只换背景/阴影/过渡色；两屏布局不受影响，留待合并构建整局实玩时复核。
+- 交互验收（整局实玩：按压反馈、动画 ≤1.5s 可跳过、走子跟镜、按钮 ≥48px 与安全区、儿童回合回正取景）按原计划在合并构建上做，不在本分支重复做。
+
 ## 已知缺口
 
 - 市场截图顶部 `Tag bought Sticker` toast 是实机流程产生的真实提示，
