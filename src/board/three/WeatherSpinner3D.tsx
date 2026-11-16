@@ -13,7 +13,7 @@ import { useFrame } from '@react-three/fiber';
 import type { MutableRefObject } from 'react';
 import { cards } from '../../data/cards';
 import type { CardId } from '../../game/types';
-import { PALETTE, SCENE, TOY_MAT } from './materials';
+import { PALETTE, PLASTIC, SCENE } from './materials';
 import { forwardDelta, mod360, sectorTargetAngle, spinAngleAt } from './spinMath';
 
 const WINDUP = 0.16; // 蓄力（反向小回带）秒
@@ -393,22 +393,22 @@ export function WeatherSpinner3D({
       {/* 底座：奶油色圆碟托 */}
       <mesh position-y={0.12} castShadow={shadows} receiveShadow={shadows}>
         <cylinderGeometry args={[1.66, 1.82, 0.24, 40]} />
-        <meshStandardMaterial color={SCENE.islandSide} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.islandSide} {...PLASTIC} />
       </mesh>
       <mesh position-y={0.28} receiveShadow={shadows}>
         <cylinderGeometry args={[1.6, 1.66, 0.12, 40]} />
-        <meshStandardMaterial color="#FFFDF6" {...TOY_MAT} />
+        <meshPhysicalMaterial color="#FFFDF6" {...PLASTIC} />
       </mesh>
 
       {/* 转轮（children 全随 rotation.y 转） */}
       <group ref={wheel}>
         <mesh position-y={0.35} castShadow={shadows}>
           <cylinderGeometry args={[1.5, 1.54, 0.14, 40]} />
-          <meshStandardMaterial color="#FFFDF6" {...TOY_MAT} />
+          <meshPhysicalMaterial color="#FFFDF6" {...PLASTIC} />
         </mesh>
         <mesh position-y={0.425} rotation-x={-Math.PI / 2}>
           <circleGeometry args={[1.44, 48]} />
-          <meshStandardMaterial map={face} {...TOY_MAT} />
+          <meshPhysicalMaterial map={face} {...PLASTIC} />
         </mesh>
         {/* 分区图标（独立平面：落定后结果图标可放大弹） */}
         {items.map((w, i) => (
@@ -434,14 +434,14 @@ export function WeatherSpinner3D({
               castShadow={shadows}
             >
               <cylinderGeometry args={[0.045, 0.055, 0.3, 10]} />
-              <meshStandardMaterial color={SCENE.wood} {...TOY_MAT} />
+              <meshPhysicalMaterial color={SCENE.wood} {...PLASTIC} />
             </mesh>
           );
         })}
         {/* 中轴帽 */}
         <mesh position-y={0.52} scale={[1, 0.62, 1]} castShadow={shadows}>
           <sphereGeometry args={[0.28, 18, 12]} />
-          <meshStandardMaterial color={PALETTE.purple} {...TOY_MAT} />
+          <meshPhysicalMaterial color={PALETTE.purple} {...PLASTIC} />
         </mesh>
       </group>
 
@@ -449,11 +449,11 @@ export function WeatherSpinner3D({
       <group ref={flapper} position={[0, 0, -1.84]}>
         <mesh position-y={0.42} castShadow={shadows}>
           <cylinderGeometry args={[0.13, 0.17, 0.44, 16]} />
-          <meshStandardMaterial color="#FFFDF6" {...TOY_MAT} />
+          <meshPhysicalMaterial color="#FFFDF6" {...PLASTIC} />
         </mesh>
         <mesh position={[0, 0.6, 0.25]} rotation-x={Math.PI / 2} castShadow={shadows}>
           <coneGeometry args={[0.13, 0.5, 4]} />
-          <meshStandardMaterial color={PALETTE.orange} {...TOY_MAT} />
+          <meshPhysicalMaterial color={PALETTE.orange} {...PLASTIC} />
         </mesh>
       </group>
 

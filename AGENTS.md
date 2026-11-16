@@ -6,6 +6,7 @@
 > 3. `docs/ADAPTATION.md` —— ww 的参考游戏改编核对表（14 条必须改的点：无骰子、每回合固定走 1 站、转盘只转天气、无地产/破产/排名、孩子之间不借钱不送钱、钱不为负用待付夹、摊位必有「先等等」且诱惑品混在食材里、不用参考项目的美术等）。每个阶段交付都要逐条满足。
 >
 > 当前阶段 **M4.5（3D 棋盘）**：任务见 `docs/REQUIREMENTS.md` 第 14 节，开发说明见 `docs/DEVELOPMENT.md` 第 9 节，详细计划见 `docs/PLAN.md` 第 4.2 节；动手前还须读 `/workspace/maicai-logs/m4_5_addendum.txt` 与 `/workspace/maicai-design/ART_3D.md`（第 8 节逐条验收）。
+> 当前子阶段 **M4.5.7「画质：织梦岛风」**：必读 `docs/DEVELOPMENT.md` 第 9.7 节（技术路线：three.js+R3F 不换引擎、塑料材质 clearcoat+CC0 HDRI、亮绿+NeutralToneMapping、pmndrs postprocessing 移轴+泛光、斜阳长阴影+N8AO、InstancedMesh 花草、双端零描边、手机关移轴/泛光自动降档、3D 分包 gzip ≤300KB）与 `ART_3D.md` 第 9 节（10 项逐条验收）。
 > 如果存在 `docs/PLAN.md`（里程碑计划），也要读，并按里程碑顺序推进。
 > 需求与本文件冲突时，以 `docs/REQUIREMENTS.md` 为准。
 

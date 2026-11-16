@@ -1,15 +1,16 @@
 /**
- * Scene.tsx —— 3D 场景组装：暖色主光 + 柔和环境光、岛、街道环路、棋子、
- * 岛缘小树/石头点缀、中央天气转盘（M4.5.3，转时相机推近）、相机、画质桥。
- * 风格：圆润低模玩具感，暖光不刺眼；背景渐变由 .board3d 的 CSS 提供
- * （canvas 透明），场景内不放文字。
+ * Scene.tsx —— 3D 场景组装：斜阳长影 + 半球光补环境、岛、街道环路、棋子、
+ * 球簇树/石头/花点缀、中央天气转盘（M4.5.3）、相机、画质桥、HDRI 环境反光、
+ * 花草灌木撒布（M4.5.7 Flora）、桌面后期链（Effects，React.lazy 子包）。
+ * 风格：织梦岛塑料玩具感（ART_3D §9），场景内不放文字。
  */
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
+import { RGBELoader } from 'three-stdlib';
 import type { BoardViewProps } from '../BoardView';
-import { SCENE, TOY_MAT } from './materials';
+import { PLASTIC, SCENE } from './materials';
 import { Island } from './Island';
 import { StreetLoop } from './StreetLoop';
 import { StationProps } from './StationProps';
@@ -18,25 +19,71 @@ import { WeatherSpinner3D } from './WeatherSpinner3D';
 import type { SpinCtl } from './WeatherSpinner3D';
 import { CoinFly } from './CoinFly';
 import { CameraRig } from './CameraRig';
+import { Flora } from './Flora';
 import { useQuality } from './QualityProvider';
 import { useAmbient } from './ambient';
 
-/** 画质桥：把 context 档位同步到 renderer（低档关阴影、锁 dpr） */
-function QualityBridge() {
-  const { quality, setQuality } = useQuality();
+/** 桌面后期链（N8AO+Bloom+TiltShift+调色）子分包：仅 high 档加载，手机永不下载 */
+const Effects = lazy(() => import('./Effects'));
+
+/** 画质桥：把 flags 同步到 renderer（阴影/dpr/toneMapping），掉帧逐档降 */
+function QualityBridge({ sunRef }: { sunRef: React.RefObject<THREE.DirectionalLight | null> }) {
+  const { flags, degrade } = useQuality();
   const gl = useThree((s) => s.gl);
   const setDpr = useThree((s) => s.setDpr);
+  const invalidate = useThree((s) => s.invalidate);
 
   useEffect(() => {
-    gl.shadowMap.enabled = quality === 'high';
-    setDpr(quality === 'high' ? Math.min(window.devicePixelRatio, 1.75) : 1);
-  }, [quality, gl, setDpr]);
+    gl.shadowMap.enabled = flags.shadowMapSize > 0;
+    setDpr(Math.min(window.devicePixelRatio, flags.dpr[1]));
+    gl.toneMapping =
+      flags.toneMap === 'aces' ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
+    gl.toneMappingExposure = 1.0;
+    const sun = sunRef.current;
+    if (sun) {
+      sun.shadow.mapSize.setScalar(flags.shadowMapSize || 1024);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null; // 让 three 按新尺寸重建
+    }
+    invalidate(); // demand 模式：档位变化也要重绘
+  }, [flags, gl, setDpr, sunRef, invalidate]);
 
-  // 持续掉帧 → 自动降低档（仍不行时 BoardMount 的看门狗/报错兜底回 2D）
-  return <PerformanceMonitor onDecline={() => setQuality('low')} />;
+  // 持续掉帧 → 自动逐档降（仍不行时 BoardMount 的看门狗/报错兜底回 2D）
+  return <PerformanceMonitor onDecline={degrade} />;
 }
 
-/** 岛缘小树：圆锥树冠 + 圆柱树干，树冠轻轻摇（ART_3D §8.6） */
+/** 轻量环境反光：equirect HDR → PMREM → scene.environment
+ * （等价 drei <Environment files>，但不拉 GroundProjectedEnv/presets，省分包体积） */
+function EnvironmentLite({ url }: { url: string }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    let cancelled = false;
+    let env: THREE.Texture | null = null;
+    new RGBELoader().load(url, (hdr) => {
+      if (cancelled) {
+        hdr.dispose();
+        return;
+      }
+      const pm = new THREE.PMREMGenerator(gl);
+      env = pm.fromEquirectangular(hdr).texture;
+      hdr.dispose();
+      pm.dispose();
+      scene.environment = env;
+      invalidate(); // demand 模式：反光就绪后补一帧
+    });
+    return () => {
+      cancelled = true;
+      scene.environment = null;
+      env?.dispose();
+      invalidate();
+    };
+  }, [url, gl, scene, invalidate]);
+  return null;
+}
+
+/** 岛缘球簇树（ART §9.8 一切都圆润：树像一团团球），塑料光泽、轻轻摇 */
 function Tree({ x, z, s = 1, shadows }: { x: number; z: number; s?: number; shadows: boolean }) {
   const crown = useRef<THREE.Group>(null);
   const phase = x * 0.7 + z * 1.3;
@@ -48,18 +95,22 @@ function Tree({ x, z, s = 1, shadows }: { x: number; z: number; s?: number; shad
   });
   return (
     <group position={[x, 0, z]} scale={s}>
-      <mesh position-y={0.28} castShadow={shadows}>
-        <cylinderGeometry args={[0.09, 0.12, 0.55, 10]} />
-        <meshStandardMaterial color={SCENE.trunk} {...TOY_MAT} />
+      <mesh position-y={0.3} castShadow={shadows}>
+        <cylinderGeometry args={[0.09, 0.13, 0.6, 10]} />
+        <meshPhysicalMaterial color={SCENE.trunk} {...PLASTIC} />
       </mesh>
       <group ref={crown}>
-        <mesh position-y={0.82} castShadow={shadows}>
-          <coneGeometry args={[0.42, 0.9, 12]} />
-          <meshStandardMaterial color={SCENE.leaf} {...TOY_MAT} />
+        <mesh position-y={0.95} castShadow={shadows}>
+          <sphereGeometry args={[0.52, 16, 12]} />
+          <meshPhysicalMaterial color={SCENE.leaf} {...PLASTIC} />
         </mesh>
-        <mesh position-y={1.28} castShadow={shadows}>
-          <coneGeometry args={[0.28, 0.6, 12]} />
-          <meshStandardMaterial color={SCENE.leaf} {...TOY_MAT} />
+        <mesh position={[0.34, 0.7, 0.12]} castShadow={shadows}>
+          <sphereGeometry args={[0.3, 14, 10]} />
+          <meshPhysicalMaterial color={SCENE.leaf} {...PLASTIC} />
+        </mesh>
+        <mesh position={[-0.3, 0.74, -0.1]} castShadow={shadows}>
+          <sphereGeometry args={[0.26, 14, 10]} />
+          <meshPhysicalMaterial color={SCENE.bush} {...PLASTIC} />
         </mesh>
       </group>
     </group>
@@ -100,32 +151,40 @@ export function Scene({
   board: BoardViewProps;
   resetKey: number;
 }) {
-  const { quality } = useQuality();
-  const shadows = quality === 'high';
+  const { flags } = useQuality();
+  const shadows = flags.shadowMapSize > 0;
   // 转盘演出 → 相机焦点（推近）；孩子一拖动画布 → skip 跳过演出
   const [spinning, setSpinning] = useState(false);
   const spinCtl = useRef<SpinCtl>({ skip: () => {} });
+  const sunRef = useRef<THREE.DirectionalLight | null>(null);
 
   return (
     <>
-      {/* 暖色主光 + 柔和环境光（ART_3D §4） */}
-      <ambientLight intensity={0.6} color="#FFF1DD" />
-      <hemisphereLight args={['#CFE8F5', '#F7E8D0', 0.45]} />
+      {/* 斜阳长影（ART §9.5）：暖色低角度主光仰角约 40°，影软而长；
+          半球光补环境，ambient 压低保对比 */}
+      <ambientLight intensity={0.35} color="#FFF1DD" />
+      <hemisphereLight args={['#BFE3FF', '#E8D7B0', 0.6]} />
       <directionalLight
-        position={[7, 12, 6]}
-        intensity={1.15}
-        color="#FFE3B8"
+        ref={sunRef}
+        position={[9.5, 8, 4.5]}
+        intensity={2.6}
+        color="#FFF1D6"
         castShadow={shadows}
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
+        shadow-mapSize={[flags.shadowMapSize || 1024, flags.shadowMapSize || 1024]}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
         shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+        shadow-radius={2}
       />
-      <directionalLight position={[-6, 7, -5]} intensity={0.28} color="#CFE0FF" />
+      <directionalLight position={[-6, 7, -5]} intensity={0.25} color="#CFE0FF" />
 
-      <fog attach="fog" args={['#E7F1F7', 36, 72]} />
+      {/* HDRI 环境反光（Poly Haven CC0）：给塑料材质高光层次，不作背景 */}
+      {flags.env && <EnvironmentLite url="./env/spruit_sunrise_512.hdr" />}
+
+      <fog attach="fog" args={['#E7F1F7', 40, 90]} />
 
       <Island shadows={shadows} />
       <StreetLoop stations={board.stations} shadows={shadows} />
@@ -139,35 +198,22 @@ export function Scene({
         spinCtl={spinCtl}
       />
 
-      {/* 岛缘点缀：几棵树 + 石头 + 花（不堆满） */}
+      {/* 岛缘球簇树 + 石头（花草灌木撒布交给 Flora，不堆满） */}
       <Tree x={-6.7} z={-4.4} s={1.05} shadows={shadows} />
       <Tree x={6.8} z={-4.6} s={0.85} shadows={shadows} />
       <Tree x={-6.6} z={4.6} s={0.9} shadows={shadows} />
       <Tree x={6.7} z={4.5} s={1.15} shadows={shadows} />
       <mesh position={[-5.9, 0.16, 5.0]} castShadow={shadows}>
         <sphereGeometry args={[0.22, 12, 10]} />
-        <meshStandardMaterial color={SCENE.stone} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.stone} {...PLASTIC} />
       </mesh>
       <mesh position={[6.1, 0.13, -5.0]} castShadow={shadows}>
         <sphereGeometry args={[0.18, 12, 10]} />
-        <meshStandardMaterial color={SCENE.stone} {...TOY_MAT} />
+        <meshPhysicalMaterial color={SCENE.stone} {...PLASTIC} />
       </mesh>
-      {[
-        [-5.4, -4.9],
-        [5.6, 4.9],
-        [0.4, 5.15],
-      ].map(([fx, fz], i) => (
-        <group key={i} position={[fx, 0, fz]}>
-          <mesh position-y={0.1}>
-            <sphereGeometry args={[0.09, 10, 8]} />
-            <meshStandardMaterial color={SCENE.flower} {...TOY_MAT} />
-          </mesh>
-          <mesh position-y={0.035}>
-            <cylinderGeometry args={[0.02, 0.02, 0.1, 6]} />
-            <meshStandardMaterial color={SCENE.leaf} {...TOY_MAT} />
-          </mesh>
-        </group>
-      ))}
+
+      {/* 地面花草灌木栅栏（ART §9.7：沿路撒满、不留大片空白） */}
+      <Flora density={flags.flora} shadows={shadows} />
 
       {/* 两朵小云：压扁的圆球拼的棉花糖云，慢慢漂给天空一点活气 */}
       <Cloud p={[-10.5, 5.2, -8]} s={0.9} />
@@ -195,7 +241,14 @@ export function Scene({
         compact={board.compact ?? false}
         onUserGesture={() => spinCtl.current.skip()}
       />
-      <QualityBridge />
+      <QualityBridge sunRef={sunRef} />
+
+      {/* 桌面后期链：移轴虚化上下两端 + 泛光 + 接触影 + 调色（仅 high 档） */}
+      {flags.post && (
+        <Suspense fallback={null}>
+          <Effects board={board} toneMap={flags.toneMap} ao={flags.ao} />
+        </Suspense>
+      )}
     </>
   );
 }
