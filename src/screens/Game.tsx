@@ -61,11 +61,15 @@ export function Game({
   // 看卡后放行，回来再滚到底即可点（不吸底覆盖、不挡点击）。
   const railRef = useRef<HTMLElement | null>(null);
   const stickBottom = useRef(true);
-  // T0（M4.5.9 复验）：上次量到的栏高——内容增高前竖栏若本就在底部，
-  // 即使 scroll 事件抢先把 stickBottom 误锁为 false（scrollTop 设定后、
-  // 事件到达前内容又变高，onScroll 按旧高度算出「离底 ≥16px」），
-  // ResizeObserver 也要据此恢复吸底，否则选中卡新增的 Picked 行会把
-  // 「Done with this stop」永久留在屏底之外（基线复现：下沿 y=424 > 383）。
+  // T0（M4.5.9 复验）：上次量到的栏高——内容增高前竖栏若还在底部
+  // 160px 内，即使 scroll 事件已把 stickBottom 误锁为 false（scrollTop
+  // 设定后、事件到达前内容又变高，onScroll 按旧高度算出「离底 ≥16px」；
+  // 或点击前的 scroll-into-view 把竖栏带离底部几十 px），观察器也要
+  // 据此恢复吸底，否则选中卡新增的 Picked 行会把「Done with this stop」
+  // 留在屏底之外。恢复带 160px：卡片阅读区离面板底部 ≥150–200px，
+  // 孩子主动上滚看卡不被误拉回。
+  // 注：本轮 safearea 失败的主因是 popup-rise 入场动画的位移
+  // （translateY 26px），已在 phone.css 竖栏内禁用；此处为次因加固。
   const lastScrollHeight = useRef(0);
   const railKey = `${state.lap}:${state.stationIndex}:${state.turn?.turnPhase ?? ''}:${state.pendingDecision.kind}`;
   const pinRail = () => {
@@ -88,21 +92,21 @@ export function Game({
   useEffect(() => {
     const rail = railRef.current;
     if (!rail || !phoneLand) return;
-    const ro = new ResizeObserver(() => {
-      // T0：增高前本就在底部（按上次栏高算）→ 恢复吸底并追到新底；
-      // 孩子主动上滚看卡（离底远）时不打扰。
-      const wasAtBottom =
-        rail.scrollTop + rail.clientHeight >= lastScrollHeight.current - 16;
-      if (stickBottom.current || wasAtBottom) {
+    const recoverPin = () => {
+      // T0：增高前还在底部 160px 内（按上次栏高算）→ 恢复吸底并追到
+      // 新底；孩子主动上滚看卡（离底更远）时不打扰。
+      const wasNearBottom =
+        rail.scrollTop + rail.clientHeight >= lastScrollHeight.current - 160;
+      if (stickBottom.current || wasNearBottom) {
         stickBottom.current = true;
         rail.scrollTop = rail.scrollHeight;
       }
       lastScrollHeight.current = rail.scrollHeight;
-    });
+    };
+    const ro = new ResizeObserver(recoverPin);
     const mo = new MutationObserver(() => {
       for (const c of rail.children) ro.observe(c);
-      pinRail();
-      lastScrollHeight.current = rail.scrollHeight;
+      recoverPin();
     });
     for (const c of rail.children) ro.observe(c);
     lastScrollHeight.current = rail.scrollHeight;
