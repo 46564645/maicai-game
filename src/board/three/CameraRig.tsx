@@ -23,6 +23,66 @@ const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0.4);
 const SPINNER_TARGET = new THREE.Vector3(0, 0.5, -0.4);
 const SPINNER_POS = new THREE.Vector3(0, 9.4, 8.3);
 
+/**
+ * T5 fit-solved 取景（ART_3D §8.1「整座岛都在画面里」，借参考桌游的
+ * fit-solve 做法）：不再用经验倍率猜距离，而是把小岛包围盒的 8 个角
+ * （浅滩沿外廓 ±8.55×±6.65、含 rim 树高 1.7）投影到 NDC，沿默认机位
+ * 方向二分求出「任一跟随目标下、所有角都落进可用画幅」的最小距离。
+ * 可用画幅按 DOM 浮层内缩：桌面左右 bot 列 + 顶条 + 底栏；手机横屏
+ * 画布已被竖栏切走，只再让顶部头像排与底部圆钮。
+ */
+const FIT_BOUNDS = { x: 8.55, z: 6.65, top: 1.7 };
+const FIT_RECT = {
+  // 桌面实测（离线求解对比）：严格内缩会把距离推到 47+ 并撞进 fog 起雾段；
+  // 放宽到左右 10% / 上 6% / 下 10% 时距离 ≈40，整岛仍在 bot 列之间
+  desktop: { l: 0.1, r: 0.1, t: 0.06, b: 0.1 },
+  compact: { l: 0.04, r: 0.04, t: 0.16, b: 0.14 },
+} as const;
+
+function fitDistance(aspect: number, compact: boolean): number {
+  const rect = compact ? FIT_RECT.compact : FIT_RECT.desktop;
+  const minX = -1 + 2 * rect.l;
+  const maxX = 1 - 2 * rect.r;
+  const minY = -1 + 2 * rect.b;
+  const maxY = 1 - 2 * rect.t;
+  const dir = DEFAULT_POS.clone().normalize();
+  const cam = new THREE.PerspectiveCamera(27, Math.max(0.5, aspect), 0.5, 400);
+  const mix = compact ? 0.72 : 0.45;
+  const goals: THREE.Vector3[] = [DEFAULT_TARGET.clone()];
+  for (let i = 0; i < 8; i++) {
+    const a = stationAnchor(i);
+    goals.push(new THREE.Vector3(a.x * mix, 0, a.z * mix + 0.4));
+  }
+  const corners: THREE.Vector3[] = [];
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      corners.push(new THREE.Vector3(sx * FIT_BOUNDS.x, 0, sz * FIT_BOUNDS.z));
+      corners.push(new THREE.Vector3(sx * FIT_BOUNDS.x, FIT_BOUNDS.top, sz * FIT_BOUNDS.z));
+    }
+  const v = new THREE.Vector3();
+  const fits = (d: number): boolean => {
+    cam.position.copy(DEFAULT_TARGET).addScaledVector(dir, d);
+    for (const g of goals) {
+      cam.lookAt(g);
+      cam.updateMatrixWorld();
+      for (const c of corners) {
+        v.copy(c).project(cam);
+        if (v.x < minX || v.x > maxX || v.y < minY || v.y > maxY) return false;
+      }
+    }
+    return true;
+  };
+  let lo = 14;
+  let hi = 90;
+  if (!fits(hi)) return hi;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
 export function CameraRig({
   followStation,
   resetKey,
@@ -48,23 +108,25 @@ export function CameraRig({
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
 
-  // 窄画布自动拉远：保证岛宽（含水面一圈）能完整入画；
-  // 手机横屏（compact）相反——镜头推近 0.8 倍，棋子更大、岛站得下即可
+  // T5：home 距离由 fit-solve 按当前画幅/档位求出（见 fitDistance）；
+  // 转盘推近距离按同一比例缩放，保持推近的相对幅度
   const aspect = size.width / Math.max(1, size.height);
-  const fit = Math.min(1.9, Math.max(1, 1.3 / aspect)) * (compact ? 0.8 : 1);
-  const homePos = useRef(
-    new THREE.Vector3().copy(DEFAULT_POS).multiplyScalar(fit),
-  ).current;
-  const spinnerPos = useRef(
-    new THREE.Vector3().copy(SPINNER_POS).multiplyScalar(Math.min(fit, 1.5)),
-  ).current;
+  const fitD = fitDistance(aspect, compact);
+  const homePos = DEFAULT_TARGET.clone()
+    .addScaledVector(DEFAULT_POS.clone().normalize(), fitD);
+  const spinnerPos = SPINNER_POS.clone().multiplyScalar(
+    THREE.MathUtils.clamp(fitD / DEFAULT_POS.length(), 1, 1.7),
+  );
+  const interacted = useRef(false);
 
-  // 首帧把相机摆到适配距离（Canvas prop 给的是桌面默认值）
+  // 首帧（及孩子未上手前的画幅变化）把相机摆到 fit 距离
   useEffect(() => {
-    camera.position.copy(homePos);
-    invalidate();
+    if (!interacted.current) {
+      camera.position.copy(homePos);
+      invalidate();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [homePos.x, homePos.y, homePos.z]);
 
   // 「回默认视角」：开始回正动画
   useEffect(() => {
@@ -142,8 +204,9 @@ export function CameraRig({
       minPolarAngle={0.62}
       maxPolarAngle={1.05}
       minDistance={12}
-      maxDistance={40}
+      maxDistance={Math.max(40, fitD * 1.2)}
       onStart={() => {
+        interacted.current = true;
         resetting.current = false;
         returning.current = false; // 孩子自己拖了就不打断
         onUserGesture?.();

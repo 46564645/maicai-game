@@ -67,7 +67,9 @@ function scatter(density: number): FloraItem[] {
     const t0 = stationT(i);
     const t1 = stationT((i + 1) % 8);
     const gap = t1 > t0 ? t1 - t0 : t1 + 1 - t0;
-    const n = Math.min(6, Math.max(3, Math.round((gap * 30) / 1.5)));
+    // T6 密度：候选池加倍撒点，过滤后每段最多保留 6 件（ART §9.7 上限），
+    // 保证每段过滤完仍有 3–6 件，不再出现大片空白草地
+    const n = Math.min(14, Math.max(7, Math.round((gap * 30) / 0.7)));
     const a = stationAnchor(i);
     const prop = propAnchor(i, i === 1 ? 1.08 : 0.98); // 道具锚点（菜市场更大）
     const cands: FloraItem[] = [];
@@ -76,7 +78,7 @@ function scatter(density: number): FloraItem[] {
       const p = loopPoint(t0 + gap * frac);
       const len = Math.hypot(p.x, p.z) || 1;
       const side = rng() < 0.58 ? 1 : -1; // 略偏向街外侧（内侧让位转盘）
-      const dist = 1.05 + rng() * 0.55;
+      const dist = 0.95 + rng() * 0.8; // T6：撒布带略放宽，内侧草地也填上
       const x = p.x + (p.x / len) * side * dist;
       const z = p.z + (p.z / len) * side * dist;
       const blocked =
@@ -96,9 +98,10 @@ function scatter(density: number): FloraItem[] {
         ci: Math.floor(rng() * 3),
       });
     }
-    const m = Math.max(1, Math.round(cands.length * density));
-    for (let j = 0; j < m && cands.length > 0; j++) {
-      items.push(cands[Math.floor((j * cands.length) / m)]);
+    const kept = cands.slice(0, 6); // ART §9.7：每两站之间 3–6 件
+    const m = Math.max(1, Math.round(kept.length * density));
+    for (let j = 0; j < m && kept.length > 0; j++) {
+      items.push(kept[Math.floor((j * kept.length) / m)]);
     }
   }
   return items;
