@@ -5,8 +5,12 @@
 
 
 /* —— 底部真人区 —— */
+/* UI 迭代 R3：底栏瘦身 —— 栏在文档流里，但全屏画布的岛是按屏幕
+   居中取景的，栏带横穿岛的中段；栏高每降 1px，岛就多露 1px。
+   纵向 padding 收一档、头像字号 xl→lg、夹子钮纵向 padding 收一档，
+   栏高 100 → ~81px（实测），文字字号与 ≥48px 可点区不变。 */
 .game-bottom {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
   border: 2px solid var(--color-line);
   border-radius: var(--radius-card);
@@ -17,7 +21,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
 }
 
 .me-name {
@@ -111,7 +115,7 @@
   gap: var(--space-1);
   min-height: var(--button-height);
   white-space: nowrap;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-1) var(--space-4);
   background: var(--color-surface);
   border: 2px solid var(--color-line-strong);
   border-radius: var(--radius-card);

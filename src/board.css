@@ -209,8 +209,14 @@
 }
 
 /* 「回默认视角」：收在底部 overlay 里的小胶囊钮（DOM，≥48px 可点；
-   全屏后画布 z-index:0，放 overlay 内才不会被两侧浮层挡住） */
+   全屏后画布 z-index:0，放 overlay 内才不会被两侧浮层挡住）
+   UI 迭代 R1：桌面横条里只留状态行 + 主按钮，回正钮改为贴在条的
+   右上外侧（棋盘区右下水域上方），不再占条内整行；≤900px 回文档流
+   时恢复静态排布（见底部媒体查询），手机横屏沿用 overlay 定位。 */
 .board3d-reset {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
   min-height: var(--tap-min-size);
   padding: 0 var(--space-4);
   border: 2px solid var(--color-line-strong);
@@ -219,6 +225,7 @@
   color: var(--color-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -226,7 +233,11 @@
 /* 中央偏下 overlay：复用 board-center 的样式气质，半透明奶油底不挡岛。
    桌面锚在棋盘区（.game-board-area）底缘 —— 正好在底栏上方，
    不再盖住「求助牌」下面的字（马教授 M4.5.6 反馈 A）；
-   ≤900px 单列/手机回文档流排在状态行下方（见底部媒体查询） */
+   ≤900px 单列/手机回文档流排在状态行下方（见底部媒体查询）
+   UI 迭代 R1（A/B 实测）：桌面改横排矮条 —— 旧竖排卡 480×184 把岛的
+   上中部整块盖住（岛屿包围盒遮挡 39.3%）。状态行 + 主按钮 + 回正钮
+   同排，日志行整宽折到第二行；高度降到 ~76px（带日志 ~104px），
+   主按钮仍是整排最显眼的元素、≥56px 不变。 */
 .board3d-overlay {
   position: absolute;
   left: 50%;
@@ -234,17 +245,42 @@
   transform: translateX(-50%);
   z-index: 2;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  width: min(88%, 30rem);
-  padding: var(--space-3) var(--space-4);
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  /* 显式宽度：width:auto 的 flex 容器只会缩到最宽单项的宽度，
+     横排会立刻折成竖排（R1 第一版实测），必须给足整排的宽度。
+     R1 第三版：整排只放状态行 + 主按钮（~713px），「回正」钮移出
+     条外（见 .board3d-reset）——三件全塞进一排要 860px+，条宽被迫
+     52rem 时面积反而比旧竖卡还大（R1 第二版实测岛屿遮挡不降反升）。 */
+  width: min(96%, 46rem);
+  padding: var(--space-2) var(--space-3);
   background: color-mix(in srgb, var(--color-bg) 82%, var(--color-surface));
   border: 2px solid var(--color-line-strong);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-md);
   text-align: center;
   pointer-events: none; /* 空处不挡相机拖拽，只有按钮可点 */
+}
+
+.board3d-overlay .board-status {
+  flex: 1 1 auto;
+  font-size: var(--font-size-md);
+  text-align: left;
+}
+
+.board3d-overlay .board-log {
+  flex: 1 1 100%;
+  order: 3;
+}
+
+.board3d-overlay .board-enter {
+  flex: none;
+  /* 整条放得下时主按钮文案不折行（折行会把矮条又撑高）；
+     ≤900px 媒体查询里恢复 normal 折行 */
+  white-space: nowrap;
 }
 
 .board3d-overlay :is(button, a) {
@@ -282,8 +318,25 @@
     bottom: auto;
     transform: none;
     width: 100%;
+    max-width: none;
     margin: var(--space-2) 0 0;
     padding: var(--space-2) var(--space-3);
+    /* R1 的横排矮条只限桌面；窄屏回竖排整宽（R1 前行为） */
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .board3d-overlay .board-status {
+    text-align: center;
+  }
+
+  .board3d-overlay .board-enter {
+    white-space: normal;
+  }
+
+  /* 窄屏回文档流：回正钮回到条内静态排布，不再外挂 */
+  .board3d-reset {
+    position: static;
   }
 
   .board3d-overlay .board-log {
@@ -360,5 +413,9 @@
 
 .lap-card-order {
   color: var(--color-muted);
+  /* UI 迭代 R3：「Sprout→Steady→Zip→Tag」是无空格长串，在 190px 列里
+     放不下会整行溢出卡外甚至顶出屏幕右缘（基线截图实测）——
+     允许在任意位置折行，文案一字不改 */
+  overflow-wrap: anywhere;
 }
 
