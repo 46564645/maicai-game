@@ -9,7 +9,9 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: 'http://localhost:4173',
-    channel: 'chrome',
+    // COPY-ONLY CHANGE (VM has no Google Chrome): use Playwright's bundled
+    // Chromium (npx playwright install chromium) instead of channel 'chrome'.
+    // channel: 'chrome',
     launchOptions: {
       args: [
         '--no-sandbox',
