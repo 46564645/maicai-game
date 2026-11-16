@@ -124,11 +124,95 @@ the current task and dismiss when done).
   `_after.png` pairs for all six screens, plus `_noui` island
   references and `shots/ui_rects_all.json` (all panel rects).
 
+## R4 — desktop prompt bar docked to the bottom (user order, KEPT)
+
+User, after playing the R1–R3 build: the slim bar still lies across
+the middle of the screen and blocks the view — move it to the bottom.
+Root cause was structural, not the bar itself: the whole desktop
+layout only occupied the top ~460px of an 800px viewport (the board
+area's height came from the side columns; the 3D canvas is fixed
+full-screen behind it), so the "bottom" HUD sat at y380 and the bar,
+anchored to the board area's bottom edge, at y280 — across the
+island's upper-middle.
+
+Changes (all scoped to >900px; ≤900px and phone-land untouched):
+- `src/theme/layout.css` — new `@media (min-width: 901px)` block:
+  the layout chain fills the viewport height (`.app-main` /
+  `.game-screen` / `.game-layout` flex:1, grid rows
+  `minmax(0,1fr) auto`), so the HUD lands on the real screen bottom
+  and the bar — still anchored to the board area's bottom edge —
+  docks directly above it. Stack trims: shell bottom padding
+  24 → 16, layout row-gap 16 → 8. Bottom stack is now a constant
+  189px (padding 16 + HUD 81 + gap 8 + bar offset 8 + bar 76).
+  Side columns keep `space-between`, so the bot/lap cards pin to
+  the four corners and frame the island instead of crossing it.
+- `src/board/three/CameraRig.tsx` — `FIT_RECT.desktop` re-centred
+  on the free band between the top bar and the bottom stack:
+  t 0.06 → 0.10 (top bar ends at 72px), b 0.10 → 0.24 (the 189px
+  stack is 0.236 of 800). Offline replica of the fit solver
+  (reproduces the old 39.9 exactly): distance 39.9 → 52.9 — b 0.29+
+  would solve at 67+, inside the fog start (60), and was rejected
+  on that measurement. The island is ~25% smaller on screen; that
+  is the price of a guaranteed-clear band, paid knowingly.
+- `src/board.css` — bar height is now constant in every phase: on
+  desktop the log line moves inline (status fixed-width via
+  `:has(.board-log)`, log takes the remaining row, ellipsis if
+  longer; full text stays in the aria-live log). Previously the
+  log wrapped to a second row (bar 76 → 104) and would have eaten
+  28px of the fit band from below. Reset pill shifted 24px right
+  so it hangs over the shallows at the island's south-east rim.
+
+Measurements (same harness/method; tags `r4_before` / `r4_after`):
+
+| screen | canvas cover | island core | island cover | primary btn |
+|---|---|---|---|---|
+| board desktop before | 30.6% | 680×442 | **35.5%** | 56px |
+| board desktop after | 30.6% | 506×304 | **0.0%** | 56px |
+| board phone before | 41.1% | 276×178 | 0.0% | 48px |
+| board phone after | 41.1% | 276×178 | 0.0% | 48px |
+
+Notes on the numbers:
+- Canvas cover is unchanged (30.6%): the same panels exist, they
+  just sit over water/background instead of the island now.
+- This session's `r4_before` island (680×442, 35.5%) differs from
+  the R1–R3 session's `after` (740×582, 28.4%) although the code
+  was identical — the frame-based follow-lerp settles differently
+  under varying VM load (documented hazard above). The R4 pair was
+  captured back-to-back in one session with the same wait, and the
+  phone row reproduces byte-identically, so the comparison holds.
+- Converged-state check (one-off 25 s wait, not part of the pair):
+  island core 510×348 at y262–610, panel cover still **0.0%**;
+  Reset pill overlap of the island bbox is a 0.1% corner sliver
+  (visually over the shallows). DOM-injected log probe in a
+  faithful play-state layout (no enter button): bar height stays
+  one row with a long log line — the fit band holds in all phases.
+- Rects after: prompt bar y611–687, HUD y703–784 (screen bottom),
+  nothing between the status chip (ends y128) and the bar except
+  the corner-pinned side cards. Middle of the screen is clear.
+
+Verification (R4 tree):
+- `npm run build` — clean. `npm test` — **85/85 passed**.
+- `safearea.spec.ts` — **could not complete on this VM today**:
+  three runs (240s cap set inside the spec) all ended in the
+  documented SwiftShader timeout class with the game progressing
+  normally in every snapshot and zero layout assertions failing
+  (a fourth run was lost to a runtime restart). The same spec
+  passed in 2.7 min in the R1–R3 session on the identical phone
+  layout; R4's diff is entirely ≥901px-scoped (media queries) plus
+  the desktop-only fit rect, and the phone harness row above is
+  byte-identical to the passing round — but the pass itself was
+  not re-earned today, and a GPU/real-device run is still owed.
+- Guardrails by diff: only `src/theme/layout.css`, `src/board.css`,
+  `src/board/three/CameraRig.tsx` changed. Engine, `cards.json`,
+  14 rules, English copy, T0 fix untouched.
+
 ## Left open
 
 - ww acceptance of the slimmer HUD / row-bar prompt and 马教授
   playtest remain the shipping gates, as before.
-- If a future round wants the desktop island cover below ~25%, the
-  remaining lever is structural (re-centring the camera fit on the
-  free area between panels instead of fixed screen fractions) —
-  deliberately out of scope here.
+- ~~Structural fit lever~~ — done in R4: desktop island cover is
+  now 0.0% (was 39.3% at the loop's baseline). The remaining
+  desktop trade-off is island size (~25% smaller than R1–R3) in
+  exchange for the guaranteed-clear middle; if ww wants it bigger,
+  the next lever is shrinking the bottom stack itself (e.g.
+  merging the prompt into the HUD row), not the fit.

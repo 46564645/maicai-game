@@ -307,6 +307,33 @@
   text-align: center;
 }
 
+/* —— UI 迭代 R4（>900px）：吸底后条高必须恒定 ——
+   非 intro 阶段条里是「状态行 + 日志行」，日志原本整宽折到第二行
+   （条高 76 → 104），条一长高就会重新压住拟合带里的岛底。故桌面
+   改为同排：状态行定宽、日志行吃掉余宽、过长省略号（全文仍在
+   aria-live 日志语义里）。条高恒 76，底部栈恒 189px，与
+   CameraRig FIT_RECT.desktop 的 b=0.24 配套。回正钮右移一档，
+   避开拟合后岛核心的右下角，整颗落在浅滩水面上。 */
+@media (min-width: 901px) {
+  .board3d-overlay .board-log {
+    flex: 1 1 0;
+    order: 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+
+  .board3d-overlay:has(.board-log) .board-status {
+    flex: 0 1 auto;
+  }
+
+  .board3d-reset {
+    right: calc(-1 * var(--space-5));
+  }
+}
+
 @media (max-width: 900px) {
   /* ≤900px 单列：overlay 回文档流——竖排布局顶条/bot 卡/底栏从上到下都可能
      压满高度，吸底会被盖住「进入这一站」；排在状态行下、
