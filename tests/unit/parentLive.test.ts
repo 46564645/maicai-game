@@ -13,6 +13,7 @@ import {
   DEFAULT_LLM_BASE_URL,
   DEFAULT_PARENT_MODEL,
   PARENT_CHILD_TURN_CAP,
+  PARENT_MAX_ROUNDS,
   PARENT_MAX_TOKENS,
   PARENT_QUESTION_COUNT,
   PARENT_SYSTEM_PROMPT_EN,
@@ -132,6 +133,33 @@ describe('轮次上限（孩子发言上限 → 结束对话）', () => {
     expect(isGoodbyeTurn(4)).toBe(true);
     expect(isGoodbyeTurn(PARENT_CHILD_TURN_CAP)).toBe(true);
     expect(PARENT_CHILD_TURN_CAP).toBe(5);
+  });
+
+  it('20 轮会话硬顶（业主 2026-11-18）：常量为 20，到顶必道别', () => {
+    expect(PARENT_MAX_ROUNDS).toBe(20);
+    expect(isGoodbyeTurn(PARENT_MAX_ROUNDS)).toBe(true);
+    expect(isGoodbyeTurn(PARENT_MAX_ROUNDS + 5)).toBe(true);
+  });
+
+  it('超过 20 轮：fetchParentReply 直接拒绝，不发请求（面板据此回退离线收尾）', async () => {
+    const fetchFn = vi.fn();
+    await expect(
+      fetchParentReply({
+        history,
+        childTurns: PARENT_MAX_ROUNDS + 1,
+        apiKey: 'test-key-not-real',
+        fetchFn: fetchFn as unknown as typeof fetch,
+        retryDelayMs: 0,
+      }),
+    ).rejects.toThrow('round limit');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('话题锁死（业主 2026-11-18）：双语系统提示词都明示其他话题不答、只拉回买菜', () => {
+    expect(PARENT_SYSTEM_PROMPT_EN).toContain('Topic lock');
+    expect(PARENT_SYSTEM_PROMPT_EN.toLowerCase()).toContain('homework');
+    expect(PARENT_SYSTEM_PROMPT_ZH).toContain('话题锁死');
+    expect(PARENT_SYSTEM_PROMPT_ZH).toContain('作业');
   });
 });
 
