@@ -798,7 +798,8 @@
   border: 1.5px solid var(--color-line-strong);
   background: var(--color-surface);
   font-style: normal;
-  font-size: calc(var(--font-size-xs) * 0.86);
+  /* 五尺寸硬底线（Thong/ww）：文字 ≥14px——原 0.86 倍率 = 12.9px 不达标，改回 xs 15px */
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   color: var(--color-ink);
   line-height: 1.4;

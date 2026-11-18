@@ -308,46 +308,18 @@ export function MarketPanel({
     </div>
   );
 
-  return (
-    <div className="panel-body">
-      {/* R2-1：手机横屏卡扇走 portal 浮到棋盘区（状态/选中/拖拽逻辑
-          仍在本组件一处，投放区按钮留在右竖栏，坐标命中不受影响） */}
-      {handFloatEl ? createPortal(stallFanBlock, handFloatEl) : stallFanBlock}
-
-      <div className="panel-foot">
-        {/* foot 首行只剩金币条：「还能买 N 张」已收口到浮签角标 ×N
-            一处；面板总高仍须压进弹窗内，否则 sticky 的 foot 在
-            初始态就会盖住卡扇下说明行 */}
-        <div className="panel-foot-row">
-          {/* 金币条：菜谱还差/车费/自由花三段；选中卡的价从自由花端点亮。
-              R2-14：算式不在条下渲染——改放投放区同一行（见 drop-row） */}
-          <CoinBar
-            coins={me.coins}
-            missingCost={w.missingCost}
-            busDebt={w.busDebt}
-            spend={sel ? sel.price : 0}
-            hideMath
-          />
-        </div>
-        {sel && (
-          <p className="panel-text panel-selected" aria-live="polite">
-            <span className="panel-selected-line">
-              {strings.panel.selectedMark}
-              <CardIcon icon={sel.icon} /> {sel.name} ({sel.price} {coinWord(sel.price)})
-            </span>
-            <span className="panel-selected-line">
-              {me.coins >= sel.price
-                ? fmt(strings.panel.afterBuy, { n: me.coins - sel.price })
-                : strings.panel.noCoins}
-            </span>
-          </p>
-        )}
-
-        {/* 两个投放区 = tap-tap 的大按钮；有卡选中时亮描边「能收了」 */}
-        {pending.pendingLabel !== null && (
-          <PendingChip label={pending.pendingLabel} onCancel={pending.cancel} />
-        )}
-        <div className="drop-row">
+  /* R2 验收修复（ww 第 2 轮截图验收）：主操作（投放区 + 先等等处理 +
+     Done）抽成一块——手机横屏时跟卡扇一起走 portal 浮到棋盘区
+     （竖栏 402 高塞不下 头+金币条+选中行+三行按钮，Buy/Done 被推出
+     帧外、要滚动才找得到，ww 判不合格）；桌面原地渲染、顺序不变。
+     金币条 + 选中行是状态，留在竖栏 panel-foot。 */
+  const actionBlock = (
+    <>
+      {/* 两个投放区 = tap-tap 的大按钮；有卡选中时亮描边「能收了」 */}
+      {pending.pendingLabel !== null && (
+        <PendingChip label={pending.pendingLabel} onCancel={pending.cancel} />
+      )}
+      <div className="drop-row">
           <button
             type="button"
             ref={basketRef}
@@ -456,6 +428,56 @@ export function MarketPanel({
         >
           {strings.panel.endTurn}
         </Button>
+    </>
+  );
+
+  return (
+    <div className="panel-body">
+      {/* R2-1 + R2 验收修复：手机横屏卡扇 + 主操作走 portal 浮到棋盘区
+          （状态/选中/拖拽逻辑仍在本组件一处，拖拽坐标命中不受影响；
+          投放区按钮与卡扇同层，孩子不用滚动竖栏找主按钮） */}
+      {handFloatEl
+        ? createPortal(
+            <div className="phone-float-stack">
+              {stallFanBlock}
+              {actionBlock}
+            </div>,
+            handFloatEl,
+          )
+        : stallFanBlock}
+
+      <div className="panel-foot">
+        {/* foot 首行只剩金币条：「还能买 N 张」已收口到浮签角标 ×N
+            一处；面板总高仍须压进弹窗内，否则 sticky 的 foot 在
+            初始态就会盖住卡扇下说明行 */}
+        <div className="panel-foot-row">
+          {/* 金币条：菜谱还差/车费/自由花三段；选中卡的价从自由花端点亮。
+              R2-14：算式不在条下渲染——改放投放区同一行（见 drop-row） */}
+          <CoinBar
+            coins={me.coins}
+            missingCost={w.missingCost}
+            busDebt={w.busDebt}
+            spend={sel ? sel.price : 0}
+            hideMath
+          />
+        </div>
+        {sel && (
+          <p className="panel-text panel-selected" aria-live="polite">
+            <span className="panel-selected-line">
+              {strings.panel.selectedMark}
+              <CardIcon icon={sel.icon} /> {sel.name} ({sel.price} {coinWord(sel.price)})
+            </span>
+            <span className="panel-selected-line">
+              {me.coins >= sel.price
+                ? fmt(strings.panel.afterBuy, { n: me.coins - sel.price })
+                : strings.panel.noCoins}
+            </span>
+          </p>
+        )}
+
+        {/* 桌面：主操作原地接在状态行之后（与旧版顺序一致）；
+            手机横屏：已随卡扇 portal 到浮层，这里不再重复渲染 */}
+        {!handFloatEl && actionBlock}
         <p className="panel-keyhelp panel-keyhelp--kbd">{strings.panel.keyHelp}</p>
       </div>
     </div>
