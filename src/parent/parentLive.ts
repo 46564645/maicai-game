@@ -48,7 +48,7 @@ export const DEFAULT_LLM_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-m
 export const DEFAULT_PARENT_MODEL = 'qwen-turbo';
 
 function envTrimmed(
-  name: 'VITE_LLM_API_KEY' | 'VITE_LLM_BASE_URL' | 'VITE_LLM_MODEL',
+  name: 'VITE_LLM_API_KEY' | 'VITE_LLM_BASE_URL' | 'VITE_LLM_MODEL' | 'VITE_LLM_PROXY_URL',
 ): string | undefined {
   const raw = import.meta.env[name] as string | undefined;
   const v = raw?.trim();
@@ -130,8 +130,17 @@ export function getParentApiKey(): string | undefined {
   return envTrimmed('VITE_LLM_API_KEY');
 }
 
+/** 中转代理地址（业主 2026-11-19 拍板）：公开网页版专用——网页里不放
+ *  key，请求发给自家代理（阿里云函数计算），由代理加 key 转发百炼。
+ *  配置了代理即视为真对话可用（代理模式不带 Authorization，key 在
+ *  代理侧）；本地带 key 的构建仍走直连，互不影响。见 proxy/README.md。 */
+export function getParentProxyUrl(): string | undefined {
+  const v = envTrimmed('VITE_LLM_PROXY_URL');
+  return v ? v.replace(/\/+$/, '') : undefined;
+}
+
 export function parentLiveAvailable(): boolean {
-  return getParentApiKey() !== undefined;
+  return getParentApiKey() !== undefined || getParentProxyUrl() !== undefined;
 }
 
 /** 组装发给 LLM 的 messages：[业主系统提示, 节奏 system, ...对话历史] */
@@ -199,24 +208,27 @@ function isAbortError(err: unknown): boolean {
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/** 单次尝试：自带独立 AbortController + 计时器；成功 → 清洗后文本，失败 → throw */
+/** 单次尝试：自带独立 AbortController + 计时器；成功 → 清洗后文本，失败 → throw。
+ *  key 为 undefined 时走代理模式：URL 用代理地址、不带 Authorization
+ *  （代理侧会注入真 key；网页里永远不出现 key）。 */
 async function fetchParentReplyOnce(
-  key: string,
+  key: string | undefined,
   args: FetchParentReplyArgs,
 ): Promise<string> {
   const lang = args.lang ?? getLang();
   const fetchFn = args.fetchFn ?? fetch;
   const timeoutMs = args.timeoutMs ?? PARENT_TIMEOUT_MS;
+  const proxyUrl = key ? undefined : getParentProxyUrl();
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetchFn(getParentChatUrl(), {
+    const res = await fetchFn(proxyUrl ?? getParentChatUrl(), {
       method: 'POST',
       signal: ctrl.signal,
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`,
+        ...(key ? { Authorization: `Bearer ${key}` } : {}),
       },
       body: JSON.stringify(buildParentRequestBody(lang, args.history, args.childTurns)),
     });
@@ -246,7 +258,9 @@ export async function fetchParentReply(args: FetchParentReplyArgs): Promise<stri
     throw new Error('parent-live: session round limit reached');
   }
   const key = args.apiKey ?? getParentApiKey();
-  if (!key) throw new Error('parent-live: no api key configured');
+  if (!key && !getParentProxyUrl()) {
+    throw new Error('parent-live: no api key configured');
+  }
   try {
     return await fetchParentReplyOnce(key, args);
   } catch (err) {
