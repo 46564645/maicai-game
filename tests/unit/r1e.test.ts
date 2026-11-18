@@ -18,9 +18,14 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   BOT_TURN_BUDGET_MS,
+  BOT_TURN_HARD_CAP_MS,
+  botCommandDelayCappedMs,
   botCommandDelayMs,
+  botTurnTotalCappedMs,
   botTurnTotalMs,
 } from '../../src/ui/botTiming';
+import { awaitingHumanKind } from '../../src/ui/awaitingHuman';
+import type { PendingDecision } from '../../src/game/types';
 import {
   botWeatherSettleMs,
   weatherCardDelayMs,
@@ -62,6 +67,83 @@ describe('botTiming (E3)', () => {
   });
   it('长回合不失控：8 条也只在 ~2s 量级', () => {
     expect(botTurnTotalMs(8, base)).toBeLessThanOrEqual(2100);
+  });
+});
+
+/* ============ E3 团队第 1 轮反馈：bot 自控段硬上限 ============ */
+describe('botTiming hard cap (E3 round-1 feedback)', () => {
+  const base = gameConfig.timing.botDelayMs;
+  it('硬上限 = 3000ms（Thong 拍板口径）', () => {
+    expect(BOT_TURN_HARD_CAP_MS).toBe(3000);
+  });
+  it('钳制后任何命令数的回合总时长都 ≤ 硬上限', () => {
+    for (const n of [1, 3, 5, 8, 20, 50]) {
+      expect(botTurnTotalCappedMs(n, base), `${n} 条`).toBeLessThanOrEqual(
+        BOT_TURN_HARD_CAP_MS,
+      );
+    }
+    // 典型回合在上限内，钳制不改变原阶梯总时长
+    expect(botTurnTotalCappedMs(5, base)).toBe(botTurnTotalMs(5, base));
+  });
+  it('单条延迟被剩余空间钳制：快到上限只给剩余量、到上限给 0', () => {
+    expect(botCommandDelayCappedMs(0, base, 0)).toBe(base);
+    expect(botCommandDelayCappedMs(1, base, 100)).toBe(250);
+    expect(botCommandDelayCappedMs(0, base, 2900)).toBe(100);
+    expect(botCommandDelayCappedMs(0, base, 3000)).toBe(0);
+    expect(botCommandDelayCappedMs(4, base, 9999)).toBe(0);
+  });
+  it('驱动层接线：useBotDriver 按硬上限走快进通道排空', () => {
+    const driver = readSrc('ui/useBotDriver.ts');
+    expect(driver).toContain('BOT_TURN_HARD_CAP_MS');
+    expect(driver).toContain('botCommandDelayCappedMs');
+    expect(driver).toContain('turnStartRef');
+    expect(driver).toContain('ffKeyRef.current = key');
+  });
+});
+
+/* ============ E3 团队第 1 轮反馈：等真人回应提议的状态行口径 ============ */
+describe('awaitingHumanKind (round-1 feedback)', () => {
+  const me = 'p-human';
+  const bot = 'p-bot';
+  it('等真人回应换菜 → swap；一起买 → invite', () => {
+    const swapPd: PendingDecision = {
+      kind: 'swapResponse',
+      proposalId: 'x',
+      playerId: me,
+    };
+    const invitePd: PendingDecision = {
+      kind: 'inviteResponse',
+      proposalId: 'y',
+      playerId: me,
+    };
+    expect(awaitingHumanKind(swapPd, me)).toBe('swap');
+    expect(awaitingHumanKind(invitePd, me)).toBe('invite');
+  });
+  it('回应者是 bot、或其他决策种类 → null（不覆盖状态行）', () => {
+    expect(
+      awaitingHumanKind(
+        { kind: 'swapResponse', proposalId: 'x', playerId: bot },
+        me,
+      ),
+    ).toBeNull();
+    expect(
+      awaitingHumanKind({ kind: 'marketTurn', playerId: me }, me),
+    ).toBeNull();
+    expect(awaitingHumanKind({ kind: 'none' }, me)).toBeNull();
+  });
+  it('Game 接线：状态行覆盖 + 浮签短指令 + 不再亮 bot 思考态', () => {
+    expect(gameTsx).toContain('awaitingHumanKind(pd, state.humanId)');
+    expect(gameTsx).toContain('strings.bubble.swapWait');
+    expect(gameTsx).toContain('strings.bubble.inviteWait');
+    expect(gameTsx).toContain('board-await-pill');
+    expect(gameTsx).toContain('!awaitKind');
+    // 10s 轻跳提醒在位，且没有任何超时替孩子回应的命令
+    expect(gameTsx).toContain('bumpProposalBubble');
+    expect(gameTsx).toContain('10_000');
+  });
+  it('浮签样式复用舞台浮签 token', () => {
+    expect(boardCss).toContain('.board-await-pill {');
+    expect(boardCss).toContain('var(--stage-pill-bg)');
   });
 });
 

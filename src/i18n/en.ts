@@ -239,6 +239,9 @@ export const enStrings = {
     inviteAsk: '"{name} — want to join?"',
     note: 'No lending or giving coins here.',
     fromSuffix: ' · Friends Stop',
+    /* 等真人回应提议时状态行的短指令（团队第 1 轮反馈） */
+    swapWait: '{name} wants to swap with you. Tap OK or No in the bubble.',
+    inviteWait: '{name} wants to buy together. Tap OK or No on the cards.',
   },
 
   /* 朗读按钮（speechSynthesis 不可用时隐藏） */
