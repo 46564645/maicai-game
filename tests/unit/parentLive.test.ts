@@ -26,6 +26,7 @@ import {
   getParentBaseUrl,
   getParentChatUrl,
   getParentModel,
+  getParentProxyUrl,
   isGoodbyeTurn,
   parentLiveAvailable,
   parentSystemPrompt,
@@ -52,6 +53,7 @@ beforeEach(() => {
   vi.stubEnv('VITE_LLM_API_KEY', '');
   vi.stubEnv('VITE_LLM_BASE_URL', '');
   vi.stubEnv('VITE_LLM_MODEL', '');
+  vi.stubEnv('VITE_LLM_PROXY_URL', '');
 });
 
 afterEach(() => {
@@ -190,6 +192,38 @@ describe('服务商配置（VITE_LLM_*，切换只改 .env.local、不改代码�
     expect(getParentChatUrl()).toBe(
       'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
     );
+  });
+});
+
+describe('代理模式（公开网页版：无 key 走自家代理，业主 2026-11-19）', () => {
+  it('配了代理：无 key 也判定真对话可用', () => {
+    vi.stubEnv('VITE_LLM_PROXY_URL', 'https://proxy.example.com/parent-chat/');
+    expect(getParentProxyUrl()).toBe('https://proxy.example.com/parent-chat');
+    expect(getParentApiKey()).toBeUndefined();
+    expect(parentLiveAvailable()).toBe(true);
+  });
+
+  it('未配代理且无 key：不可用（走离线版）', () => {
+    expect(getParentProxyUrl()).toBeUndefined();
+    expect(parentLiveAvailable()).toBe(false);
+  });
+
+  it('代理模式发请求：打到代理地址、不带 Authorization、请求体形状不变', async () => {
+    vi.stubEnv('VITE_LLM_PROXY_URL', 'https://proxy.example.com/parent-chat');
+    const fetchFn = vi.fn(async () => okResponse('That sounds yummy!'));
+    const reply = await fetchParentReply({
+      lang: 'en',
+      history,
+      childTurns: 1,
+      fetchFn: fetchFn as unknown as typeof fetch,
+    });
+    expect(reply).toBe('That sounds yummy!');
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://proxy.example.com/parent-chat');
+    const headers = init.headers as Record<string, string>;
+    expect(headers.Authorization).toBeUndefined();
+    const body = JSON.parse(init.body as string);
+    expect(body.messages[0].content).toBe(PARENT_SYSTEM_PROMPT_EN);
   });
 });
 
