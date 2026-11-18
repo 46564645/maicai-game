@@ -30,6 +30,7 @@ export function StationPopup({
   title,
   tag,
   aside,
+  badge,
   goal,
   recipe,
   onClose,
@@ -39,6 +40,8 @@ export function StationPopup({
   title: string;
   tag?: string;
   aside?: string;
+  /** R2-6：浮签右边的内容角标（如市场「金币 ×N」），渲染在头部右侧 */
+  badge?: ReactNode;
   /** R10D：站点学习目标小片（「练 · …」） */
   goal?: string;
   /** R10D：迷你菜谱进度条（食材图标 + 买到 ✓ / 还缺口） */
@@ -89,6 +92,7 @@ export function StationPopup({
             )}
           </div>
           {tag && <span className="popup-tag">{tag}</span>}
+          {badge}
           {aside && <span className="popup-aside">{aside}</span>}
           {onClose && (
             <button type="button" className="popup-close" onClick={onClose} aria-label={strings.actions.close}>

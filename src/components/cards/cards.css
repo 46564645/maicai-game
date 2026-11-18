@@ -1679,19 +1679,20 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  flex-wrap: wrap;
 }
+/* R2-3：性格/头衔标签必须完整显示——撤掉 max-width + 省略号，
+   放不下就整片折行，绝不截断成「Care…」 */
 .pc-badge {
   padding: 1px var(--space-2);
   border-radius: var(--radius-button);
   background: var(--color-surface-dim);
   border: 1.5px solid var(--color-line-strong);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   color: var(--color-ink);
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .pc-status {
   display: inline-flex;
@@ -1722,10 +1723,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   border-radius: var(--radius-card);
-  font-size: 40px;
+  font-size: 48px;
   line-height: 1;
   background: var(--pc-backdrop, var(--color-surface-dim));
   border: 2px solid var(--pc-rim);
@@ -1747,6 +1748,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  flex-wrap: wrap;
   padding-top: var(--space-2);
   border-top: 1.5px solid var(--color-line-soft);
 }
@@ -1838,4 +1840,202 @@
   .pc .tc-foil {
     opacity: calc(var(--pc-holo-strength) * 0.5);
   }
+}
+
+/* ==========================================================================
+   R2 市场站批次（ww 定稿）：卡扇拉开 + 卡扇下唯一说明行 + 金币旁数字 +
+   Done 藏青次钮 + 已买角标 + 算式与按钮同行
+   ========================================================================== */
+
+/* —— 卡扇 + 说明行是一个整体（手机横屏一起走 portal 浮到棋盘区） —— */
+.stall-fan-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* R2-16：桌面扇拉开——相邻卡只留 4px 间隙（不再叠到只剩一条边），
+   转角/下沉收到三成半，卡名横幅在拥挤态也恢复显示：每张卡的
+   完整卡名 + 标签都露得出来。手机横屏的网格档/浮层档选择器
+   特异性更高，不受这组规则影响。 */
+.stall-hand {
+  --fan-expose: calc(var(--hand-card-w) + 4px);
+  --fan-push: 14px;
+  /* 边缘卡下沉溢出容器底——留出量，免得压住下方说明行/金币条
+     （下沉已减半且只在扇两端，居中说明行不与之相交，space-1 够） */
+  padding-bottom: var(--space-1);
+}
+.stall-hand.hand--crowded .card-view-banner {
+  display: block;
+}
+.stall-hand .card-view-name {
+  font-size: var(--font-size-sm);
+}
+.stall-hand .hand-item {
+  transform: rotate(calc(var(--fan-rot) * 0.35))
+    translateY(calc(var(--fan-drop) * 0.5));
+}
+.stall-hand .hand-item:focus-within,
+.stall-hand .hand-item--sel {
+  transform: rotate(0deg) translateY(calc(var(--hand-lift) * -1)) scale(1.06);
+  z-index: 10;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stall-hand .hand-item:hover {
+    transform: rotate(0deg) translateY(calc(var(--hand-lift) * -1)) scale(1.06);
+    z-index: 10;
+  }
+  .stall-hand .hand-item:hover + .hand-item {
+    transform: rotate(calc(var(--fan-rot) * 0.35))
+      translateY(calc(var(--fan-drop) * 0.5)) translateX(var(--fan-push));
+  }
+  .stall-hand .hand-item:has(+ .hand-item:hover) {
+    transform: rotate(calc(var(--fan-rot) * 0.35))
+      translateY(calc(var(--fan-drop) * 0.5))
+      translateX(calc(var(--fan-push) * -1));
+  }
+}
+.stall-hand .hand-item:focus-within + .hand-item,
+.stall-hand .hand-item--sel + .hand-item {
+  transform: rotate(calc(var(--fan-rot) * 0.35))
+    translateY(calc(var(--fan-drop) * 0.5)) translateX(var(--fan-push));
+}
+.stall-hand .hand-item:has(+ .hand-item:focus-within),
+.stall-hand .hand-item:has(+ .hand-item--sel) {
+  transform: rotate(calc(var(--fan-rot) * 0.35))
+    translateY(calc(var(--fan-drop) * 0.5))
+    translateX(calc(var(--fan-push) * -1));
+}
+
+/* 选中卡整张抬起之外还要变亮（R2-16）：即使它此刻不可打（变灰态），
+   选中也恢复全亮度 + 轻提亮，不许「选中反而变淡」 */
+.stall-hand .hand-item--sel .card-view {
+  filter: brightness(1.07) saturate(1.05);
+}
+.stall-hand .hand-item--sel .pglow--dim {
+  opacity: 1;
+}
+.stall-hand .hand-item--sel .pglow--dim .card-view-art {
+  filter: none;
+}
+.stall-hand .hand-item--sel .pglow--dim .card-view-gem {
+  background: var(--gem-gem-grad);
+  color: var(--color-surface);
+}
+
+/* —— 卡扇下方唯一说明行（R2-6）：缺菜小图标 + 一句话，浮丸底
+   与其他舞台小字同口径（--stage-note-bg + 毛玻璃） —— */
+.stall-guide {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--stage-note-bg);
+  backdrop-filter: blur(var(--stage-blur));
+  -webkit-backdrop-filter: blur(var(--stage-blur));
+  color: var(--color-ink);
+}
+.stall-guide-icons {
+  display: inline-flex;
+  gap: var(--space-1);
+  flex: none;
+}
+.stall-guide-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 2px solid var(--color-ink);
+  font-size: 16px;
+  line-height: 1;
+}
+.stall-guide-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.stall-guide-text {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+/* —— 已买角标（R2-10）：卡面顶部居中一条薄荷片，不变灰、不挡名 —— */
+.card-view-bought {
+  position: absolute;
+  top: var(--space-1);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-button);
+  background: var(--color-mint);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heavy);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* —— 金币条分段数字（R2-13）：金币点右侧的等宽计数 —— */
+.cb-cells-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.cb-num {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+/* —— 金币条独占 foot 首行（R2-6 收高；「还能买 N 张」文字行已
+   撤，只留浮签角标 ×N 一处）：面板内容总高仍须压进弹窗 88vh
+   内，免得 sticky 的 panel-foot 在初始态就骑到卡扇下说明行上
+   （ZH 选中行在场时实测溢出约 45px） —— */
+.panel-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.panel-foot-row .coin-bar {
+  margin-bottom: 0;
+}
+
+/* —— 算式与按钮同行（R2-14）：投放区行内的一枚静态数字组 —— */
+.cb-math--inrow {
+  flex: 0 0 auto;
+  align-self: center;
+  white-space: nowrap;
+}
+
+/* —— Done 藏青次钮（R2-10）：Button 的 className 修饰，
+   颜色对走舞台墨色（藏青），键帽反色与主按钮同口径 —— */
+.btn.btn--navy {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
+  box-shadow: var(--shadow-btn-quiet);
+}
+.btn.btn--navy .key-hint {
+  background: var(--key-hint-bg-on-primary);
+  color: var(--key-hint-fg-on-primary);
+}
+.btn.btn--navy:disabled {
+  background: var(--color-surface-dim);
+  color: var(--color-disabled);
+  border-color: var(--color-line);
+  box-shadow: none;
 }

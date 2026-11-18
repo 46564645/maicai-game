@@ -1,17 +1,33 @@
 /**
- * fitSolver.test.ts —— R8 自适应取景求解器（RESPONSIVE_R8.md）。
+ * fitSolver.test.ts —— 自适应取景求解器。
  *
- * 每个验收视口一组：自由矩形取自 R8 后的实测 chrome（harness
- * shots/r8-capture.mjs 的 free 字段口径：桌面 = bot 列内缘 × 顶条
- * 下沿 → 底部栈顶；手机 = 头像排下沿 → 圆钮顶、右到竖栏左缘）。
- * 断言钉住口径：填充（FIT_BOUNDS rim 投影 ÷ 自由矩形）落 0.60–0.70
- * 带内；rim 在自由矩形内（整岛不钻面板）；rim 在视口内（整岛入画）。
- * 参考视口另断言与 R5 实测相符（桌面 d≈42.9、手机 d≈36.7、填充
- * ≈0.662/0.665，容差内不回退）。
+ * R8 旧口径（已被 R2-E8 取代，仅留作对照）：填充（FIT_BOUNDS rim
+ * 投影 ÷ 自由矩形）落 0.60–0.70 带、rim 整个塞进自由矩形、参考
+ * 视口 d≈42.9/36.7、填充 ≈0.662/0.665。
+ *
+ * R2-E8 新口径（ww 定稿；本轮 E8 标「待定」，整屏 60% 下轮再验）：
+ * 求解器在两条底线内把距离推到最小——
+ *   底线 1：站占位框（锚点+地砖四角+高点，全部跟随目标下）落在
+ *     自由矩形内（站点不被四角人物框/顶栏/底栏/手机右栏挡）；
+ *   底线 2：rim 并集框落在 rim 允许区内（岛缘完整可见）。
+ * ww 反馈回调（覆盖初版底线 2 的 rim 部分）：初版允许区 = 画面，
+ * 桌面 rim 贴边（左/右 5px）、手机 rim 右缘藏右栏后约 70px；回调
+ * 后允许区收紧——桌面左/右/上 ≥24px 海面（底边不设），手机右缘
+ * 止于右栏左缘 −16px、左缘同样内缩 ≥16px（追加回调，两边对称
+ * 收）。断言随之改为：rimAll ⊆ rimRegionFor 给出的允许区、
+ * stationPadBox ⊆ 自由矩形；旧口径 fill 只作参考照报，参考视口
+ * 钉住回调后的新解（d、fill）防回退。
  */
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { solveFit, type FreeRect } from '../../src/board/three/fitSolver';
+import {
+  solveFit,
+  rimRegionFor,
+  RIM_SEA_MARGIN,
+  RIM_RAIL_GAP,
+  RIM_PHONE_LEFT_GAP,
+  type FreeRect,
+} from '../../src/board/three/fitSolver';
 
 const DIR = new THREE.Vector3(0, 21, 18).normalize();
 const MIX = { desktop: 0.12, compact: 0.05 };
@@ -36,32 +52,41 @@ const CASES: Case[] = [
   { name: 'desktop-1920x1080', w: 1920, h: 1080, phone: false, free: { x: 350, y: 72, w: 1220, h: 807 } },
 ];
 
-describe('solveFit — R8 验收视口矩阵', () => {
+describe('solveFit — R2-E8 两条底线视口矩阵', () => {
   for (const c of CASES) {
-    it(`${c.name}: 填充 0.60–0.70、rim 在自由矩形与视口内`, () => {
+    it(`${c.name}: 岛缘落在 rim 允许区内、站点占位不进面板区`, () => {
       const r = solveFit({
         width: c.w,
         height: c.h,
         free: c.free,
         mix: c.phone ? MIX.compact : MIX.desktop,
         dir: DIR,
+        compact: c.phone,
       });
-      expect(r.fill).toBeGreaterThanOrEqual(0.6);
-      expect(r.fill).toBeLessThanOrEqual(0.7);
-      // rim 在自由矩形内（1.5px 容差）→ 整岛不钻面板
-      expect(r.rim.x).toBeGreaterThanOrEqual(c.free.x - 1.5);
-      expect(r.rim.y).toBeGreaterThanOrEqual(c.free.y - 1.5);
-      expect(r.rim.x + r.rim.w).toBeLessThanOrEqual(c.free.x + c.free.w + 1.5);
-      expect(r.rim.y + r.rim.h).toBeLessThanOrEqual(c.free.y + c.free.h + 1.5);
-      // 整岛入画
-      expect(r.rim.x).toBeGreaterThanOrEqual(-1.5);
-      expect(r.rim.y).toBeGreaterThanOrEqual(-1.5);
-      expect(r.rim.x + r.rim.w).toBeLessThanOrEqual(c.w + 1.5);
-      expect(r.rim.y + r.rim.h).toBeLessThanOrEqual(c.h + 1.5);
+      const region = rimRegionFor(c.phone, c.w, c.h, c.free);
+      expect(r.rimRegion).toEqual(region);
+      // 底线 2（回调口径）：rim 并集框（全部跟随目标）在 rim 允许区
+      // 内（1.5px 容差）——桌面左/右/上 ≥24px 海面、手机右缘不进
+      // 右栏且留 ≥16px 海，都由这组包含断言一并钉住
+      expect(r.rimAll.x).toBeGreaterThanOrEqual(region.x - 1.5);
+      expect(r.rimAll.y).toBeGreaterThanOrEqual(region.y - 1.5);
+      expect(r.rimAll.x + r.rimAll.w).toBeLessThanOrEqual(region.x + region.w + 1.5);
+      expect(r.rimAll.y + r.rimAll.h).toBeLessThanOrEqual(region.y + region.h + 1.5);
+      // 底线 1：站占位框在自由矩形内（站点不被面板挡）
+      expect(r.stationPadBox.x).toBeGreaterThanOrEqual(c.free.x - 1.5);
+      expect(r.stationPadBox.y).toBeGreaterThanOrEqual(c.free.y - 1.5);
+      expect(r.stationPadBox.x + r.stationPadBox.w).toBeLessThanOrEqual(c.free.x + c.free.w + 1.5);
+      expect(r.stationPadBox.y + r.stationPadBox.h).toBeLessThanOrEqual(c.free.y + c.free.h + 1.5);
+      // 站锚点框自然也在自由矩形内
+      expect(r.stationBox.x).toBeGreaterThanOrEqual(c.free.x - 1.5);
+      expect(r.stationBox.x + r.stationBox.w).toBeLessThanOrEqual(c.free.x + c.free.w + 1.5);
+      // binding 必须是真实约束而非兜底（仍在两条底线内推到最近；
+      // fill/screenFill 随允许区收紧而回落，只在参考视口钉值照报）
+      expect(['station', 'rim']).toContain(r.binding);
     });
   }
 
-  it('参考视口不回退：1280×800 桌面 d≈42.9、填充≈0.662', () => {
+  it('参考视口回调新解：1280×800 桌面 d≈29.7、旧口径 fill≈1.55、rim 左/右海面 ≥24', () => {
     const r = solveFit({
       width: 1280,
       height: 800,
@@ -69,20 +94,33 @@ describe('solveFit — R8 验收视口矩阵', () => {
       mix: MIX.desktop,
       dir: DIR,
     });
-    expect(Math.abs(r.distance - 42.9)).toBeLessThanOrEqual(1.5);
-    expect(Math.abs(r.fill - 0.662)).toBeLessThanOrEqual(0.01);
+    expect(Math.abs(r.distance - 29.7)).toBeLessThanOrEqual(1.0);
+    expect(Math.abs(r.fill - 1.55)).toBeLessThanOrEqual(0.05);
+    // ww 回调点名项：rim 离画面左/右/上至少 24px 海面（容差 1.5）
+    expect(r.rimAll.x).toBeGreaterThanOrEqual(RIM_SEA_MARGIN - 1.5);
+    expect(r.rimAll.y).toBeGreaterThanOrEqual(RIM_SEA_MARGIN - 1.5);
+    expect(1280 - (r.rimAll.x + r.rimAll.w)).toBeGreaterThanOrEqual(RIM_SEA_MARGIN - 1.5);
   });
 
-  it('参考视口不回退：874×402 手机 d≈36.7、填充≈0.665', () => {
+  it('参考视口回调新解：874×402 手机 d≈30.8、旧口径 fill≈1.02、rim 右缘与右栏海面 ≥16、左缘海面 ≥16', () => {
+    const free: FreeRect = { x: 0, y: 56, w: 612, h: 282 };
     const r = solveFit({
       width: 874,
       height: 402,
-      free: { x: 0, y: 56, w: 612, h: 282 },
+      free,
       mix: MIX.compact,
       dir: DIR,
+      compact: true,
     });
-    expect(Math.abs(r.distance - 36.7)).toBeLessThanOrEqual(1.5);
-    expect(Math.abs(r.fill - 0.665)).toBeLessThanOrEqual(0.01);
+    expect(Math.abs(r.distance - 30.8)).toBeLessThanOrEqual(1.0);
+    expect(Math.abs(r.fill - 1.02)).toBeLessThanOrEqual(0.05);
+    // ww 回调点名项：rim 右缘完整在右栏（左缘 = free 右缘 612）左侧，
+    // 且与栏之间至少留 RIM_RAIL_GAP 海面（容差 1.5）
+    const railLeft = free.x + free.w;
+    expect(railLeft - (r.rimAll.x + r.rimAll.w)).toBeGreaterThanOrEqual(RIM_RAIL_GAP - 1.5);
+    // ww 追加回调点名项：rim 左缘离画面左缘至少 RIM_PHONE_LEFT_GAP
+    // 海面（容差 1.5），不贴边
+    expect(r.rimAll.x).toBeGreaterThanOrEqual(RIM_PHONE_LEFT_GAP - 1.5);
   });
 
   it('退化自由矩形不抛错、回兜底', () => {

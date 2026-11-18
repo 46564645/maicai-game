@@ -19,6 +19,8 @@ import { getLang, setLang } from '../../src/i18n/store';
 import { strings, coinWord } from '../../src/data/strings';
 import {
   cardName,
+  joinCardNames,
+  localizeLogText,
   parentQuestionText,
   playerDisplayName,
   reflectionOptionLabel,
@@ -123,7 +125,8 @@ describe('R6 中英文切换', () => {
     expect(html).toContain('Buy');
     setLang('zh');
     html = renderToStaticMarkup(React.createElement(MarketPanel, { state: s, send: noop }));
-    expect(html).toContain('翻开 6 张卡：食材和诱惑混在一起。点一张，再选怎么做。');
+    /* R2-6（ww 定稿）：市场说明句改为卡扇下唯一一句，原长句断言随之更新 */
+    expect(html).toContain('点一张卡，先买菜谱上的菜。');
     expect(html).toContain('先等等');
     expect(html).toContain('买下');
     expect(html).not.toContain('Maybe later');
@@ -166,6 +169,38 @@ describe('R6 中英文切换', () => {
     expect(reflectionOptionLabel('rho-4', 'x')).toBe('我先付了车费');
     const human = boot().players.find((p) => p.isHuman)!;
     expect(playerDisplayName(human)).toBe('小禾');
+  });
+
+  it('R2-7 joinCardNames：英文逗号拼接、中文顿号拼接', () => {
+    const ids = ['ing-scallion', 'ing-ginger', 'ing-garlic'];
+    expect(joinCardNames(ids)).toBe('Green Onion, Ginger, Garlic');
+    setLang('zh');
+    expect(joinCardNames(ids)).toBe('葱、姜、蒜');
+  });
+
+  it('R2-7 localizeLogText：中文界面把日志槽位的英文名换成中文名', () => {
+    setLang('zh');
+    /* 中文模板 + 英文槽位（同语言局内烘焙） */
+    expect(localizeLogText('Sprout买了Fish')).toBe('小禾买了鱼');
+    expect(localizeLogText('Steady在小卖部买了Sticker')).toBe('小稳在小卖部买了贴纸');
+    /* 英文模板整句（切语言前烘焙）→ 按中文模板重渲染；
+       holdBought/storeBought 不得被短模板 bought 截胡 */
+    expect(localizeLogText('Tag bought Sticker')).toBe('小跟买了贴纸');
+    expect(localizeLogText('Zip bought Fish at the old price')).toBe('小冲按原价买下鱼');
+    expect(localizeLogText('Sprout traded food with Zip')).toBe('小禾和小冲换了菜');
+    expect(localizeLogText('Sprout spun Sunny: "Heavy rain"')).toBe(
+      '小禾转到晴天：「大雨」',
+    );
+    /* 匹配不上日志模板的条目（家长台词/自由文本）原样返回 */
+    expect(localizeLogText('好，说清楚了，给你 3 个币。')).toBe('好，说清楚了，给你 3 个币。');
+  });
+
+  it('R2-7 localizeLogText：英文界面保持英文整句', () => {
+    expect(localizeLogText('Sprout bought Fish')).toBe('Sprout bought Fish');
+    expect(localizeLogText('Sprout买了Fish')).toBe('Sprout bought Fish');
+    expect(localizeLogText('Zip bought Fish at the old price')).toBe(
+      'Zip bought Fish at the old price',
+    );
   });
 
   it('localStorage 持久化：写入 + 新会话读回 + 无记录默认 en', async () => {

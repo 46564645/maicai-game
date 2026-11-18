@@ -156,11 +156,16 @@
   position: fixed;
   top: var(--space-2);
   left: var(--space-2);
-  right: calc(var(--rail-w) + 88px); /* 给「回默认视角」胶囊让位 */
+  /* R2-2：旧值另留 88px 给「回默认视角」胶囊——胶囊早已挪到棋盘
+     右下角（.board3d-overlay 是 bottom 定位），顶行右侧并无他人；
+     而头像条内容（圈牌+进度簇+3 头像片 ≈644px）比旧盒宽（454px）
+     多出一截，flex 子项不裁剪、直接画到右竖栏上空，盖住中英切换
+     与栏首内容。改贴到竖栏左缘为止，配合下面各处收紧让内容装进盒里 */
+  right: var(--rail-w);
   z-index: 10;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .phone-lap {
@@ -168,7 +173,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-min-size);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   background: var(--color-surface);
   border: 2px solid var(--color-line);
   border-radius: var(--radius-button);
@@ -190,7 +195,10 @@
   align-items: center;
   gap: var(--space-1);
   min-height: var(--tap-min-size);
-  padding: 0 var(--space-2);
+  /* R2-2：头像条装盒收紧——横 padding 降一档；金币点在小头像片里
+     再小一号（作用域变量覆盖，数字仍在点旁，E4 口径不变） */
+  padding: 0 var(--space-1);
+  --coin-dot-size-sm: 7px;
   background: var(--color-surface);
   border: 2px solid var(--color-line);
   border-radius: var(--radius-button);
@@ -216,8 +224,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--icon-size);
-  height: var(--icon-size);
+  /* R2-2：头像条装盒收紧——圆片比桌面 --icon-size 小一档（24px） */
+  width: calc(var(--icon-size) * 0.75);
+  height: calc(var(--icon-size) * 0.75);
   border-radius: var(--radius-button);
   font-size: var(--font-size-md);
   line-height: 1;
@@ -253,7 +262,7 @@
 .phone-bot-coins-row {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 .phone-bot-num {
   font-weight: var(--font-weight-bold);
@@ -383,10 +392,20 @@
 }
 
 /* R10E：栏内头丸缩小一档（仍是半透明墨丸） */
+/* R2-2 ③：桌面 .popup-head 是 align-self:center 的内容宽浮丸——
+   栏内内容区只有 ~182px，丸的最小内容宽（站名 + 不换行的目标小片
+   + 菜谱条同排 ≈246px）比栏宽，居中后左右各溢出 ~32px，左半被
+   竖栏滚动盒裁掉（站名牌左边缺一截）。栏内改拉满宽：丸宽=栏宽，
+   目标小片在丸内换行、菜谱条换到下一行，都不许再把丸撑宽。 */
 .phone-rail .popup-head {
+  align-self: stretch;
   margin-bottom: var(--space-1);
   padding: 2px var(--space-1) 2px var(--space-3);
   gap: var(--space-2);
+}
+
+.phone-rail .popup-goal {
+  white-space: normal;
 }
 
 /* R10E：栏内 foot 与内容之间连发丝线也不需要了 */
@@ -404,7 +423,6 @@
 }
 
 .game-screen--phone-land .panel-text,
-.game-screen--phone-land .panel-buysleft,
 .game-screen--phone-land .panel-selected {
   font-size: var(--font-size-sm);
 }
@@ -531,6 +549,63 @@
 
 .game-screen--phone-land .speech-bubble-actions {
   flex-direction: column;
+}
+
+/* R2-2 ①：心里话气泡（.think-bubble--phone）在 board.css 里以头像片
+   为中心绝对定位 + nowrap——最右一片的气泡会横跨进右竖栏，盖住
+   「轮到你了」。最后一片改右缘锚定：气泡右缘与头像片右缘齐平，
+   结构上不可能越过竖栏左缘；入场动画换无横移的一版配套。 */
+.game-screen--phone-land .phone-bot-wrap:last-child .think-bubble--phone {
+  left: auto;
+  right: 0;
+  transform: none;
+  animation-name: think-pop-phone-end;
+}
+
+@keyframes think-pop-phone-end {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ==========================================================================
+   R2-1：市场卡扇浮层（棋盘区压暗 + 居中浮卡，右竖栏只留按钮/状态）
+   Game.tsx 常驻挂载点 .phone-market-float（棋盘区上方），MarketPanel
+   用 portal 把 .stall-hand 送进来。压暗/毛玻璃与桌面 .popup-backdrop
+   同一套 token；层本身 pointer-events:none 不拦点、只有卡扇可点
+   （与桌面 backdrop/popup 的分工一致）。空层（市场弹窗未开）不渲染。
+   ========================================================================== */
+.phone-market-float {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: var(--rail-w);
+  z-index: 7; /* 棋盘（0）之上、右竖栏（8）与左上/左下 chrome（10）之下 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-backdrop);
+  backdrop-filter: blur(var(--stage-blur));
+  -webkit-backdrop-filter: blur(var(--stage-blur));
+  pointer-events: none;
+}
+
+.phone-market-float:empty {
+  display: none;
+}
+
+.phone-market-float .stall-hand {
+  pointer-events: auto;
+}
+
+/* 浮层里卡扇用桌面卡尺寸（棋盘区 612 宽放得下整幅卡），排布仍走
+   栏内紧凑档的网格（不叠扇、每卡完整露出），只放大 --hand-card-*；
+   特异性压过 cards.css 的 .game-screen--phone-land .stall-hand */
+.game-screen--phone-land .phone-market-float .stall-hand {
+  --hand-card-w: var(--card-w);
+  --hand-card-h: var(--card-h);
 }
 
 /* —— 左下：钱包（常显币数）+ 求助牌 圆钮 —— */
@@ -973,17 +1048,18 @@
   padding: var(--space-1);
 }
 .phone-bots .lap-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 .phone-bots .stop-pip {
-  width: 7px;
-  height: 7px;
+  /* R2-2：头像条装盒收紧——站点格再小 1px（簇宽由这一行 8 格决定） */
+  width: 6px;
+  height: 6px;
   border-radius: 2px;
 }
 .phone-bots .stop-pip--here {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   margin: -1px;
 }
 

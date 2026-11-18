@@ -37,6 +37,7 @@ export function BotCard({
   thinking,
   expanded,
   autoSpot,
+  lapGain,
   onOpen,
 }: {
   player: Player;
@@ -45,6 +46,9 @@ export function BotCard({
   expanded?: boolean;
   /** R1-E3：轮到它时的自动角落高光（~1s，不开全屏帘） */
   autoSpot?: boolean;
+  /** R2-9：这一圈拿到的钱（lapGainOf 派生，与右侧名单顺序片同源同值）；
+   * >0 才显示「+n」，这是 HUD 里唯一的「+数字」语义 */
+  lapGain?: number;
   /** 点徽章 → ProfileCard 高光（桌面 spotlight / 手机同帘） */
   onOpen?: (id: PlayerId) => void;
 }) {
@@ -82,10 +86,16 @@ export function BotCard({
             <span className="bot-card-thinking">{strings.game.thinking}</span>
           )}
         </span>
-        {/* R1-E4：金币点只作辅助，旁边一直有可见数字（读屏仍走按钮 aria-label） */}
+        {/* R1-E4：金币点只作辅助，旁边一直有可见数字（读屏仍走按钮 aria-label）
+            R2-5：窄列里点排 + 数字曾整行溢出面板——CoinDots 关掉溢出
+            尾徽（R2-9：+ 只表示这一圈拿到的钱）、整行可折行，全部留在卡内；
+            R2-9：这一圈拿到的钱（与顺序片同源 lapGainOf） */}
         <span className="bot-card-coins">
-          <CoinDots n={player.coins} cap={8} />
+          <CoinDots n={player.coins} cap={8} hideExtra />
           <span className="bot-coin-num" aria-hidden="true">{player.coins}</span>
+          {lapGain !== undefined && lapGain > 0 && (
+            <span className="bot-lap-gain" aria-hidden="true">+{lapGain}</span>
+          )}
         </span>
         {bought.length > 0 && (
           <span className="bot-thumbs" aria-hidden="true">

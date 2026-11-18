@@ -34,6 +34,12 @@ const SPINNER_POS = new THREE.Vector3(0, 9.4, 8.3);
  * 实测真实 DOM chrome 得到，求解器直接解出「rim 在自由矩形内居中、
  * 面积 = 0.66 × 自由矩形、且全部跟随目标下不越界」的基点与距离，
  * 任意视口同一套机制（见 RESPONSIVE_R8.md）。
+ * R2-E8 口径更新（ww 定稿）：不再以 0.66 填充为目标——求解器改为
+ * 在两条底线内推到最近：站点占位（全部跟随目标下）不进面板区
+ * （自由矩形外）、rim 外廓落在 rim 允许区内；旧 0.66 口径只照报
+ * 作参考。ww 反馈回调：rim 允许区由 fitSolver.rimRegionFor 按
+ * compact 给出——桌面岛缘离画面左/右/上 ≥24px 海面、手机 rim 右
+ * 缘止于右栏左缘 −16px（不藏栏后），故此处把 compact 透传求解器。
  */
 
 /**
@@ -168,8 +174,9 @@ export function CameraRig({
     };
   }, [compact]);
 
-  // R8：home 取景由 solveFit 按实测自由矩形连续求解（居中 + 填充
-  // 0.66 + 跟随不越界）；转盘推近距离按同一比例缩放，保持相对幅度
+  // home 取景由 solveFit 按实测自由矩形连续求解（R8 的居中/填充
+  // 已被 R2-E8 两条底线取代，见 fitSolver.ts）；转盘推近距离按同
+  // 一比例缩放，保持相对幅度
   const fit = useMemo(
     () =>
       solveFit({
@@ -178,6 +185,7 @@ export function CameraRig({
         free: freeRect,
         mix: compact ? FOLLOW_MIX.compact : FOLLOW_MIX.desktop,
         dir: DEFAULT_POS.clone().normalize(),
+        compact,
       }),
     [size.width, size.height, freeRect, compact],
   );

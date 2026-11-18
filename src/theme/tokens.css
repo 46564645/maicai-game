@@ -263,9 +263,12 @@
   /* 物理金币点：徽章列迷你枚 / 底栏币堆大枚 */
   --coin-dot-size: 14px;
   --coin-dot-size-sm: 9px;
-  /* ProfileCard 竖版 ID 卡：宽高、描边高光、holo 强度（owner：≤0.8 的克制） */
-  --pc-w: 188px;
-  --pc-h: 296px;
+  /* ProfileCard 竖版 ID 卡：宽高、描边高光、holo 强度（owner：≤0.8 的克制）
+     R2-3（团队第 2 轮）：桌面卡宽 ≥280px——188px 时性格标签被省略号
+     截断（Care…）、金币行被裁半；放大到 288×400（竖版比例放宽），
+     手机横屏档在 board.css 里另给一档（250×330，不缩水到不可读） */
+  --pc-w: 288px;
+  --pc-h: 400px;
   --pc-rim: color-mix(in srgb, var(--color-surface) 62%, transparent);
   --pc-holo-strength: 0.55;
   /* 天气布景：DOM 洗色 + 弹窗遮罩调温共用（rainy 偏蓝、windy 偏薄荷、sunny 暖黄） */
@@ -274,6 +277,9 @@
   --weather-tint-windy: color-mix(in srgb, var(--color-mint) 20%, transparent);
   /* 大卡时刻：世界中心弹出 340ms（recipe/weather/dish/story 共用） */
   --moment-pop-ms: 340ms;
+  /* R2-4：事件提示条可见时长（2.5s 后自动消失）——与 Toast.tsx 的
+     TOAST_VISIBLE_MS 同值，JS 计时读不到 CSS 变量，两处要调一起调 */
+  --toast-visible-ms: 2500ms;
   /* 徽章列买到卡缩略图（迷你卡砖） */
   --thumb-w: 22px;
   --thumb-h: 30px;
