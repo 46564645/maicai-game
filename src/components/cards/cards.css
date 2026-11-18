@@ -1829,6 +1829,11 @@
 .pc .tc-foil {
   opacity: var(--pc-holo-strength);
 }
+/* PM 验收补记（Slice E）：glare 光斑默认停在卡面正中，正压在头像/名字上，
+   名字被冲成银灰低对比——ID 卡以认人认名为先，光斑压到三成。 */
+.pc .tc-glare {
+  opacity: 0.3;
+}
 @media (prefers-reduced-motion: reduce) {
   .pc .tc-foil {
     opacity: calc(var(--pc-holo-strength) * 0.5);
