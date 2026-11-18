@@ -14,6 +14,8 @@ import { BoardMount } from '../board/BoardMount';
 import { toBoardView } from '../board/boardModel';
 import { LangToggle } from '../i18n/LangToggle';
 import { cardName, playerDisplayName, stationGoal, stationName } from '../i18n/cardText';
+import { awaitingHumanKind } from '../ui/awaitingHuman';
+import { bumpProposalBubble } from '../ui/hudNudge';
 import { botThinkLine } from '../ui/botThink';
 import { botTrait } from '../ui/botTrait';
 import { nextActorId } from '../ui/nextActor';
@@ -336,6 +338,29 @@ export function Game({
     ? state.players.find((p) => p.id === proposal.from)
     : undefined;
 
+  /* 团队第 1 轮反馈：等真人回应提议（换菜/一起买）时，驱动已停摆
+     但 currentActorId 仍是发起的 bot——状态行必须覆盖成「轮到你了」
+     + 一句短指令，发起者的 BotCard 也不再亮「正在想…」。
+     回应入口不变（换菜=SpeechBubble 的 RESPOND_SWAP；一起买=面板
+     选择卡的 RESPOND_INVITE），绝不超时替孩子回应。 */
+  const awaitKind = awaitingHumanKind(pd, state.humanId);
+  const awaitProposal =
+    awaitKind && 'proposalId' in pd
+      ? state.proposals.find((p) => p.id === pd.proposalId)
+      : undefined;
+  const awaitFrom = awaitProposal
+    ? state.players.find((p) => p.id === awaitProposal.from)
+    : proposalFrom;
+  const awaitProposalId = awaitProposal?.id ?? null;
+
+  /* 等超过 10s 还没回应 → 提议气泡轻跳一次提醒（只提醒，不代答）；
+     一起买没有气泡（走面板卡片），bumpProposalBubble 找不到就静默 */
+  useEffect(() => {
+    if (!awaitKind) return undefined;
+    const t = window.setTimeout(bumpProposalBubble, 10_000);
+    return () => window.clearTimeout(t);
+  }, [awaitKind, awaitProposalId]);
+
   const renderBotSlot = (b: (typeof bots)[number]) => {
     // R10C（education #3）：bot 心里话气泡——最新一条日志归它时，
     // 用 spend.kind + 性格映成一句短理由（复用日志时序，不加事件）
@@ -346,7 +371,7 @@ export function Game({
       <div className="bot-slot" key={b.id}>
         <BotCard
           player={b}
-          thinking={board.activePlayerId === b.id}
+          thinking={board.activePlayerId === b.id && !awaitKind}
           expanded={spot?.id === b.id}
           autoSpot={spot?.id === b.id && !spot.manual}
           onOpen={openBotSpot}
@@ -470,12 +495,26 @@ export function Game({
     <>
       <p className="board-town">{strings.game.townAlt}</p>
       <p className="board-status">
-        {activePlayer
-          ? activePlayer.isHuman
-            ? strings.game.yourTurn
-            : fmt(strings.game.botTurn, { name: playerDisplayName(activePlayer) })
-          : fmt(strings.game.pawnAt, { name: stationName(station.id) })}
+        {awaitKind
+          ? strings.game.yourTurn
+          : activePlayer
+            ? activePlayer.isHuman
+              ? strings.game.yourTurn
+              : fmt(strings.game.botTurn, { name: playerDisplayName(activePlayer) })
+            : fmt(strings.game.pawnAt, { name: stationName(station.id) })}
       </p>
+      {awaitKind && awaitFrom && (
+        /* 等真人回应提议的短指令浮签：复用舞台浮签的墨底/前景
+           token，挂在棋盘中央（手机横屏时随 boardOverlay 进右竖栏） */
+        <p className="board-await-pill" aria-live="polite">
+          {fmt(
+            awaitKind === 'swap'
+              ? strings.bubble.swapWait
+              : strings.bubble.inviteWait,
+            { name: playerDisplayName(awaitFrom) },
+          )}
+        </p>
+      )}
       {shownLog && (
         <p className="board-log" aria-live="polite">
           {shownLog.text}

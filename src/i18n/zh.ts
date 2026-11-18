@@ -233,6 +233,9 @@ export const zhStrings: StringsDict = {
     inviteAsk: '「{name}，一起来吗？」',
     note: '这里不能借钱，也不能送钱。',
     fromSuffix: ' · 伙伴站',
+    /* 等真人回应提议时状态行的短指令（团队第 1 轮反馈） */
+    swapWait: '{name}想跟你换菜，点气泡里的「好呀」或「不用了」。',
+    inviteWait: '{name}想跟你一起买，点卡片上的「好呀」或「不用了」。',
   },
 
   speech: {
