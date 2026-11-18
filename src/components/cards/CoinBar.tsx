@@ -18,6 +18,7 @@ export function CoinBar({
   missingCost,
   busDebt,
   spend = 0,
+  hideMath = false,
 }: {
   coins: number;
   /** 菜谱还差的菜价总额（walletSummary.missingCost） */
@@ -26,6 +27,8 @@ export function CoinBar({
   busDebt: number;
   /** 选中卡的单价：从自由花端点亮 spend 格，溢出段警示脉动 */
   spend?: number;
+  /** R2-14：算式不渲染在金币条下（市场站改由面板放进按钮同一行） */
+  hideMath?: boolean;
 }) {
   // 段长 clamp：币不够时菜谱段先占位，车费/自由花依次收缩
   const recipe = Math.max(0, Math.min(missingCost, coins));
@@ -51,10 +54,14 @@ export function CoinBar({
   const seg = (name: Cell['seg'], label: string) =>
     segCells(name).length > 0 && (
       <span className={`cb-seg cb-seg--${name}`} key={name}>
-        <span className="cb-cells" aria-hidden="true">
-          {segCells(name).map((c) => (
-            <i key={c.key} className={`cb-cell cb-cell--${c.lit}`} />
-          ))}
+        {/* R2-13（E4 口径）：物理金币点旁一律带等宽数字 */}
+        <span className="cb-cells-row">
+          <span className="cb-cells" aria-hidden="true">
+            {segCells(name).map((c) => (
+              <i key={c.key} className={`cb-cell cb-cell--${c.lit}`} />
+            ))}
+          </span>
+          <span className="cb-num">{segCells(name).length}</span>
         </span>
         <span className="cb-label">{label}</span>
       </span>
@@ -71,7 +78,7 @@ export function CoinBar({
         {seg('bus', strings.coinbar.bus)}
         {seg('free', strings.coinbar.free)}
       </div>
-      {spend > 0 && (
+      {spend > 0 && !hideMath && (
         <p className="cb-math" aria-hidden="true">
           {fmt(strings.coinbar.math, { a: coins, b: spend, c: Math.max(0, coins - spend) })}
         </p>

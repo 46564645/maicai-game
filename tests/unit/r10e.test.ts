@@ -152,10 +152,14 @@ describe('de-panel CSS', () => {
     expect(b).not.toContain('border-radius');
     expect(b).not.toContain('box-shadow');
   });
-  it('.popup-backdrop 压暗 + 毛玻璃；天气时刻放轻', () => {
+  it('.popup-backdrop 压暗 + 毛玻璃；R2-11 天气时刻同层压暗（不再放轻）', () => {
     const b = cssBlock(hudCss, '.popup-backdrop {');
+    expect(b).toContain('background: var(--color-backdrop)');
     expect(b).toContain('backdrop-filter: blur(var(--stage-blur))');
-    expect(hudCss).toContain('.popup-backdrop:has(.weather-moment)');
+    /* 团队第 2 轮 R2-11：天气 spin/card 与其它卡同一 --color-backdrop 口径，
+       旧的 :has(.weather-moment) 稀释（42%）+ 去模糊覆盖必须不存在 */
+    expect(hudCss).not.toContain('.popup-backdrop:has(.weather-moment)');
+    expect(hudCss).not.toContain('var(--color-backdrop) 42%');
   });
   it('头丸=半透明墨底（--stage-pill-* token）', () => {
     const b = cssBlock(hudCss, '.popup-head {');

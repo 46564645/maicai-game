@@ -140,7 +140,9 @@ export function ProfileCard({
               <div className="pc-field">
                 <span className="pc-label">{strings.hud.spotlightCoins}</span>
                 <span className="pc-value">
-                  <CoinDots n={i.coins} cap={8} />
+                  {/* R2-9：关掉金币点溢出尾徽——「+」在 HUD 里只表示
+                      这一圈拿到的钱；精确币数由后面的数字负责 */}
+                  <CoinDots n={i.coins} cap={8} hideExtra />
                   {i.coins}
                 </span>
               </div>

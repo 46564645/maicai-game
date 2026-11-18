@@ -9,10 +9,16 @@ export function CoinDots({
   n,
   cap = 10,
   className = '',
+  hideExtra = false,
 }: {
   n: number;
   cap?: number;
   className?: string;
+  /** R2-9（团队第 2 轮）：「+数字」在 HUD 里只表示这一圈拿到的钱
+   * （lapGain），金币点的溢出尾徽也是「+n」会撞义——带可见余额数字
+   * 的宿主（角落卡/顺序片/手机头像片/高光卡/币堆）一律关掉尾徽，
+   * 精确币数由旁边的数字负责（E4 口径不变） */
+  hideExtra?: boolean;
 }) {
   const { dots, extra } = coinDots(n, cap);
   return (
@@ -20,7 +26,7 @@ export function CoinDots({
       {Array.from({ length: dots }, (_, i) => (
         <i key={i} className="coin-dot" />
       ))}
-      {extra > 0 && <i className="coin-dots-extra">+{extra}</i>}
+      {!hideExtra && extra > 0 && <i className="coin-dots-extra">+{extra}</i>}
     </span>
   );
 }

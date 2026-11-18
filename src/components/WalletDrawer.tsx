@@ -8,7 +8,7 @@ import { getRecipe } from '../data/cards';
 import { coinWord, strings } from '../data/strings';
 import { walletSummary } from '../game/selectors';
 import { fmt, marketPriceOf } from '../game/stations/shared';
-import { cardName } from '../i18n/cardText';
+import { cardName, localizeLogText } from '../i18n/cardText';
 import type { GameState, PlayerId } from '../game/types';
 import { Coins } from './Coins';
 import { MiniCardRow } from './MiniCardRow';
@@ -54,7 +54,8 @@ export function WalletDrawer({
           <div className="wallet-lines">
             {w.recentLogs.map((e) => (
               <p key={e.id} className="wallet-line">
-                {e.text}
+                {/* R2-7：同 Toast，流水里的日志也按当前语言重渲染槽位名 */}
+                {localizeLogText(e.text)}
               </p>
             ))}
             <p className="wallet-line">

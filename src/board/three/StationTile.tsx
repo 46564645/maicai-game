@@ -51,9 +51,12 @@ export function StationTile({
         />
       </RoundedBox>
 
-      {/* 站点识别色点（不放文字：一块斜放的小圆片） */}
+      {/* 站点识别色点（不放文字：一块斜放的小圆片）。半径按 ww R2
+          站点标识口径定：手机 874×402 取景下色点投影宽须 ≥24px——
+          原 0.2（市场 0.3）在该视口仅 10–15px，放大到 0.48（市场
+          0.55）后逐站投影宽 24–29px（求解器同款投影实测） */}
       <mesh position-y={y + 0.125} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[isMarket ? 0.3 : 0.2, 24]} />
+        <circleGeometry args={[isMarket ? 0.55 : 0.48, 32]} />
         <meshStandardMaterial color={accent} {...TOY_MAT} />
       </mesh>
     </group>

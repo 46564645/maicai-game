@@ -7,7 +7,7 @@ import { strings } from '../data/strings';
 import { helpHints } from '../game/selectors';
 import { fmt } from '../game/stations/shared';
 import { gameConfig } from '../config/gameConfig';
-import { canDoLabel, cardName, stationName } from '../i18n/cardText';
+import { canDoLabel, cardName, stationGoal, stationName } from '../i18n/cardText';
 import type { GameState, PlayerId } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { StationPopup } from './StationPopup';
@@ -47,6 +47,14 @@ export function HelpCard({
             {state.phase === 'station'
               ? stationName(gameConfig.stations[state.stationIndex].id)
               : hints.stationName}
+          </p>
+        )}
+        {/* R2-6（团队第 2 轮）：本站的「Practice: …」练习标签从站点
+            顶部挪进这张「How to play」卡里——顶部只留站名 + 一句说明，
+            练习目标想看时来这里看（当前站的 goal，stationGoal 既有口径） */}
+        {state.phase === 'station' && (
+          <p className="help-line">
+            {stationGoal(gameConfig.stations[state.stationIndex].id)}
           </p>
         )}
         {hints.canDo.length > 0 && (

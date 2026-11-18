@@ -38,21 +38,39 @@ const tagMatch = rectsArg?.match(/r8_rects_(.+)\.json$/);
 for (const [name, w, h, phone, est] of CASES) {
   const free = measured[name]?.free ?? est;
   const src = measured[name]?.free ? 'measured' : 'estimated';
-  const r = solveFit({ width: w, height: h, free, mix: phone ? MIX.compact : MIX.desktop, dir: DIR });
+  const r = solveFit({ width: w, height: h, free, mix: phone ? MIX.compact : MIX.desktop, dir: DIR, compact: phone });
   const inX = r.rim.x >= free.x - 1 && r.rim.x + r.rim.w <= free.x + free.w + 1;
   const inY = r.rim.y >= free.y - 1 && r.rim.y + r.rim.h <= free.y + free.h + 1;
+  // rim 并集框四边余量：相对画面边（左/上/右/下）与相对 rim 允许区
+  const m = {
+    left: r.rimAll.x,
+    top: r.rimAll.y,
+    right: w - (r.rimAll.x + r.rimAll.w),
+    bottom: h - (r.rimAll.y + r.rimAll.h),
+  };
+  const railGap = phone ? free.x + free.w - (r.rimAll.x + r.rimAll.w) : null;
   fitOut[name] = {
     distance: r.distance,
     fill: r.fill,
+    screenFill: r.screenFill,
     free,
     rim: { x: r.rim.x, y: r.rim.y, w: r.rim.w, h: r.rim.h },
+    rimAll: { x: r.rimAll.x, y: r.rimAll.y, w: r.rimAll.w, h: r.rimAll.h },
+    rimRegion: r.rimRegion,
+    rimMargins: m,
+    railGap,
+    binding: r.binding,
+    bindingEdge: r.bindingEdge,
     inside: inX && inY,
   };
   console.log(
     `${name.padEnd(18)} free=${free.w}x${free.h}@(${free.x},${free.y}) [${src}] ` +
       `d=${r.distance.toFixed(1)} base=(${r.base.x.toFixed(2)},${r.base.z.toFixed(2)}) ` +
       `rim=${r.rim.w.toFixed(0)}x${r.rim.h.toFixed(0)}@(${r.rim.x.toFixed(0)},${r.rim.y.toFixed(0)}) ` +
-      `fill=${r.fill.toFixed(3)} inside=${inX && inY ? 'yes' : 'NO'}`,
+      `fill=${r.fill.toFixed(3)} screenFill=${r.screenFill.toFixed(3)} inside=${inX && inY ? 'yes' : 'NO'} ` +
+      `rimAllMargins L${m.left.toFixed(0)}/T${m.top.toFixed(0)}/R${m.right.toFixed(0)}/B${m.bottom.toFixed(0)}` +
+      (railGap !== null ? ` railGap=${railGap.toFixed(0)}` : '') +
+      ` binding=${r.binding}/${r.bindingEdge ?? '-'}`,
   );
 }
 

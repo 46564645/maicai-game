@@ -126,8 +126,10 @@ test('874×402 + 安全区：整局所有主按钮完整可见', async ({ page }
         done.marketUnsel = true;
         await expectInSafeAreaSoon(railButtons(p), '菜市场栏内按钮');
         // 选一张卡 → Buy 接管主按钮并显示「Buy (N coins)」（与小卖部一致）
+        // R2-1：市场卡已 portal 到棋盘浮层（.phone-market-float），
+        // 不在右栏内——选择器同步为浮层作用域
         const card = p
-          .locator('.phone-rail [data-testid^="action-stall-"]:not([disabled])')
+          .locator('.phone-market-float [data-testid^="action-stall-"]:not([disabled])')
           .first();
         if ((await card.count()) > 0) {
           done.marketSel = true;

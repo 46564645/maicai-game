@@ -360,9 +360,17 @@ export function Island({ shadows }: { shadows: boolean }) {
 
       {/* 外海玩具点缀：船与浮标都在浅滩沿之外的水面上，不遮岛与站点。
           配色只用蓝/紫/奶油白——避免绿/暖色被岛屿像素分割误算进岛体
-          （测量口径 green/tan），白壳船在蓝海上反而更跳 */}
-      <ToyBoat x={-13.5} z={-8.5} ry={0.7} hull={PALETTE.cream} sail={PALETTE.cream} flag={PALETTE.blue} />
-      <ToyBoat x={15.5} z={-4} ry={-1.1} hull={PALETTE.blue} sail={PALETTE.cream} flag={PALETTE.purple} />
+          （测量口径 green/tan），白壳船在蓝海上反而更跳。
+          R2-E8 硬指标（海/岛/船三项一起判）：桌面与手机横屏各至少
+          一艘船完整可见、不被任何面板挡。旧锚点在 R2 取景下三艘都
+          滑出画面/栏后；按 solveFit 相机模型投影船体点云选点（脚本
+          shots/boat-proj-check.ts）：白船移岛左上外海——桌面投影
+          包围盒 212..290×75..138 ⊆ 自由矩形；蓝船移岛右上外海——
+          手机投影包围盒 566..601×89..122 ⊆ 自由矩形（右栏左侧）。
+          两锚点到浅滩轮廓的带符号距离 ≈1.5 ≥ 船体包围圆 1.35，
+          全船在水里、不压浅滩。 */}
+      <ToyBoat x={-8.25} z={-7.38} ry={0.7} hull={PALETTE.cream} sail={PALETTE.cream} flag={PALETTE.blue} />
+      <ToyBoat x={10} z={-5.25} ry={-1.1} hull={PALETTE.blue} sail={PALETTE.cream} flag={PALETTE.purple} />
       <ToyBoat x={-15} z={3.5} ry={1.35} hull={PALETTE.purple} sail={PALETTE.cream} flag={PALETTE.blue} />
       <Buoy x={13.5} z={-9.5} c={PALETTE.blue} />
       <Buoy x={-12.5} z={9.5} c={PALETTE.purple} />
