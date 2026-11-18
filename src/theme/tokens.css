@@ -255,7 +255,7 @@
 
   /* —— R10 Slice E：去框舞台 / 物理金币点 / ProfileCard / 天气布景 —— */
   /* 舞台顶信息丸：半透明墨底 + 毛玻璃（压得住岛面、又不抢卡） */
-  --stage-pill-bg: color-mix(in srgb, var(--color-ink) 60%, transparent);
+  --stage-pill-bg: color-mix(in srgb, var(--color-ink) 75%, transparent); /* R1-E1 复测纠正：60% 时浮签白字在近白衬底（白卡面/竖栏）上实测 4.38–4.46 < 4.5，加深至 75%（对纯白衬底解析 ≈7.1:1）；--color-backdrop 本体未动 */
   --stage-pill-fg: var(--color-surface);
   --stage-blur: 3px;
   /* 内容文字浮丸：半透明奶油底（说明句/副标题浮在压暗岛上仍可读） */
@@ -264,8 +264,8 @@
   --coin-dot-size: 14px;
   --coin-dot-size-sm: 9px;
   /* ProfileCard 竖版 ID 卡：宽高、描边高光、holo 强度（owner：≤0.8 的克制） */
-  --pc-w: 170px;
-  --pc-h: 240px;
+  --pc-w: 188px;
+  --pc-h: 296px;
   --pc-rim: color-mix(in srgb, var(--color-surface) 62%, transparent);
   --pc-holo-strength: 0.55;
   /* 天气布景：DOM 洗色 + 弹窗遮罩调温共用（rainy 偏蓝、windy 偏薄荷、sunny 暖黄） */
