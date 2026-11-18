@@ -368,14 +368,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
+  /* 五尺寸硬底线（Thong/ww）：字形 ≥14px——原 0.66 倍率 = 9.9px 不达标；
+     徽点同步 14→18px 容纳 15px ✓ 字形 */
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--color-mint);
   border: 2px solid var(--color-surface);
   color: var(--color-ink);
   font-style: normal;
-  font-size: calc(var(--font-size-xs) * 0.66);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-heavy);
   line-height: 1;
 }

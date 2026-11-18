@@ -94,8 +94,17 @@ export function Game({
      把卡推到屏外，孩子看不到卡）——Game 在棋盘区上方常驻一层浮层
      挂载点，MarketPanel 用 portal 把卡扇送进去，像桌面一样浮在
      压暗棋盘上；右竖栏只留弹窗头 + 状态 + 操作按钮。挂载点元素
-     经 state 回填（ref 首帧为 null 时卡扇先留在栏内，回填后迁移）。 */
+     经 state 回填（ref 首帧为 null 时卡扇先留在栏内，回填后迁移）。
+     R2 验收修复：主操作（投放区/Done）也随卡扇进浮层——竖栏 402
+     高里头+状态+三行按钮同屏放不下，Buy/Done 曾被推出帧外。 */
   const [marketHandEl, setMarketHandEl] = useState<HTMLDivElement | null>(null);
+  /* R2 验收修复（ww 第 2 轮截图验收）：手机天气时刻同市场卡扇的病——
+     结果卡塞在右竖栏里、棋盘不压暗、站名浮签被栏内滚动截出屏。
+     同一味药：棋盘区上方再常驻一层天气浮层挂载点，EventPanel 用
+     portal 把 .weather-moment（spin + card 两相位）送进去浮在压暗
+     棋盘上；站名浮签留在竖栏弹窗头里（浮层不进栏、栏不再滚动，
+     浮签自然整颗入镜）。 */
+  const [weatherFloatEl, setWeatherFloatEl] = useState<HTMLDivElement | null>(null);
   const openSpot = (id: PlayerId) => setSpot({ id, manual: true });
   const closeSpot = () => setSpot(null);
   /* R1-E3 快进入口：点「正在行动的 bot」的角落小卡 = 先给它的回合
@@ -465,6 +474,7 @@ export function Game({
           revealed={eventRevealed}
           onReveal={() => setEventRevealed(true)}
           onWeatherDone={setWeatherDress}
+          momentFloatEl={phoneLand ? weatherFloatEl : null}
         />
       );
       break;
@@ -793,6 +803,9 @@ export function Game({
           {/* R2-1：市场卡扇浮层挂载点（棋盘区上方、压暗层 + 居中浮卡；
               空时 CSS :empty 隐藏，市场弹窗关掉卡扇随面板卸载自动清空） */}
           <div className="phone-market-float" ref={setMarketHandEl} />
+          {/* R2 验收修复：天气时刻浮层挂载点（与市场浮层同模式，
+              空时 :empty 隐藏；两层不会同时有内容——不同站点） */}
+          <div className="phone-weather-float" ref={setWeatherFloatEl} />
           {/* 左上：一圈小头像排（第几圈 + 3 个电脑人，点头像展开详情） */}
           <div className="phone-bots">
             <span className="phone-lap">
