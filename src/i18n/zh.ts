@@ -153,6 +153,8 @@ export const zhStrings: StringsDict = {
 
   help: {
     title: '小提示',
+    /* R6：求助牌里的类别记号图例标题 */
+    iconLegend: '卡上的记号',
     gentleAdvice: '先买菜谱上的菜，再看小玩意。',
     stationTips: {
       drawTask: '记住菜谱上要买的菜。',
@@ -192,6 +194,8 @@ export const zhStrings: StringsDict = {
     tagNeeded: '菜谱里有',
     tagIngredient: '食材',
     tagTemptation: '诱惑',
+    /* R6：第一次进市场时提示条播一遍类别记号的意思（仅一次） */
+    iconsIntro: '卡上的记号：绿勾 = 菜谱里有 · 胡萝卜 = 食材 · 星星 = 诱惑',
     keyHelp: '←→ 选卡 · 1/2/3 选操作',
     lookTitle: '看一眼你的菜谱卡',
     recipeMissing: '还缺：{items}',

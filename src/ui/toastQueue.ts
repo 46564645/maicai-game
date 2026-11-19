@@ -20,6 +20,9 @@ export interface ToastItem {
   texts: string[];
   /** true = bot 动作条，可继续吃后续连续的 bot 动作 */
   mergeable: boolean;
+  /** true = UI 直给的说明条（如类别记号首访说明）：texts 已是当前
+   *  语言成品，渲染时不再走日志文本本地化 */
+  raw?: boolean;
 }
 
 /** 一条组合行最多合并几条 bot 动作（防一长串不可读），再来的开新条排队 */
