@@ -1777,7 +1777,8 @@
   flex-wrap: wrap;
 }
 /* R2-3：性格/头衔标签必须完整显示——撤掉 max-width + 省略号，
-   放不下就整片折行，绝不截断成「Care…」 */
+   放不下就整片折行，绝不截断成「Care…」；
+   折行只走词界（break-word 会把「Goes along」从词中间断开，已撤） */
 .pc-badge {
   padding: 1px var(--space-2);
   border-radius: var(--radius-button);
@@ -1787,7 +1788,7 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-ink);
   white-space: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
 }
 .pc-status {
   display: inline-flex;
