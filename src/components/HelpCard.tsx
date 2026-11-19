@@ -10,6 +10,7 @@ import { gameConfig } from '../config/gameConfig';
 import { canDoLabel, cardName, stationGoal, stationName } from '../i18n/cardText';
 import type { GameState, PlayerId } from '../game/types';
 import { CardIcon } from './CardIcon';
+import { MetaIcon } from './cards/MetaIcon';
 import { StationPopup } from './StationPopup';
 
 export function HelpCard({
@@ -63,6 +64,23 @@ export function HelpCard({
             {hints.canDo.map(canDoLabel).join(', ')}
           </p>
         )}
+        {/* R6（ww Part 2.4）：类别记号图例——与卡面记号同图同名，
+            孩子在卡上看到记号，来这里能查到全名 */}
+        <div className="help-line help-legend">
+          <span className="help-legend-title">{strings.help.iconLegend}</span>
+          <span className="help-legend-item">
+            <MetaIcon kind="list" />
+            {strings.panel.tagNeeded}
+          </span>
+          <span className="help-legend-item">
+            <MetaIcon kind="food" />
+            {strings.panel.tagIngredient}
+          </span>
+          <span className="help-legend-item">
+            <MetaIcon kind="fun" />
+            {strings.panel.tagTemptation}
+          </span>
+        </div>
         <p className="help-line help-line--tip">{hints.tip}</p>
       </div>
     </StationPopup>

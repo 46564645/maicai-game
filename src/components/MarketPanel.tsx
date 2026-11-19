@@ -25,6 +25,7 @@ import { KeyHint } from './KeyHint';
 import { CoinBar } from './cards/CoinBar';
 import { cardArtFor } from './cards/cardArt';
 import { Hand } from './cards/Hand';
+import { metaIconLabel, type MetaIconKind } from './cards/MetaIcon';
 import { PendingChip } from './cards/PendingChip';
 import { PlayableGlow } from './cards/PlayableGlow';
 import { playSparkAt } from './cards/PlaySpark';
@@ -63,7 +64,7 @@ function MissingIcon({ id }: { id: CardId }) {
 function StallCard({
   id,
   needed,
-  tag,
+  catIcon,
   selected,
   playable,
   bought,
@@ -74,7 +75,9 @@ function StallCard({
 }: {
   id: CardId;
   needed: boolean;
-  tag: string;
+  /** R6 决策 2：类别记号（needed→'list' 绿勾 / 食材→'food' / 诱惑→'fun'），
+   *  取代原文字标签（tagNeeded/tagIngredient/tagTemptation） */
+  catIcon: MetaIconKind;
   selected: boolean;
   playable: boolean;
   /** R2-10：本趟已买过同名卡——加「Bought ✓」角标且不整张变灰 */
@@ -111,14 +114,14 @@ function StallCard({
                 icon={info.icon}
                 name={info.name}
                 price={info.price}
-                tag={tag}
+                tagIcon={catIcon === 'list' ? undefined : catIcon}
                 mark={needed}
                 selected={selected}
                 testid={`action-stall-${id}`}
                 ariaLabel={
                   bought
                     ? `${info.name}, ${strings.panel.boughtBadge}`
-                    : `${info.name}, ${info.price} ${coinWord(info.price)}`
+                    : `${info.name}, ${info.price} ${coinWord(info.price)}, ${metaIconLabel(catIcon)}`
                 }
                 onClick={() => onSelect(id)}
                 onFocus={() => onSelect(id)}
@@ -141,12 +144,16 @@ export function MarketPanel({
   state,
   send,
   handFloatEl,
+  onFirstMarketOpen,
 }: {
   state: GameState;
   send: (c: Command) => unknown;
   /** R2-1：手机横屏时卡扇的浮层挂载点（Game 在棋盘区上方提供）；
    *  给了就用 portal 把卡扇送过去浮在压暗棋盘上，桌面不传、原地渲染 */
   handFloatEl?: HTMLElement | null;
+  /** R6（ww 建议）：玩家第一次进市场时回调一次（Game 借此让提示条
+   *  播一遍三枚类别记号的意思）；一次性标记在本组件内落 localStorage */
+  onFirstMarketOpen?: () => void;
 }) {
   const me = state.players.find((p) => p.isHuman)!;
   const sub = state.turn?.sub;
@@ -166,6 +173,22 @@ export function MarketPanel({
   useEffect(() => {
     if (selected !== null && !stall.includes(selected)) setSelected(null);
   }, [stall, selected]);
+
+  // R6（ww 建议，马教授准）：第一次进市场 → 让提示条播一遍三枚
+  // 类别记号的意思，仅此一次。标记与语言选择同法存 localStorage
+  // （键 maicai-icons-seen）；存不上（隐私模式等）就每次进市场
+  // 都播——降级为多播，不报错
+  useEffect(() => {
+    if (!onFirstMarketOpen) return;
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem('maicai-icons-seen') === '1';
+      if (!seen) window.localStorage.setItem('maicai-icons-seen', '1');
+    } catch { /* 存储不可用：按未看过处理 */ }
+    if (!seen) onFirstMarketOpen();
+    // 只在面板挂载时判一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 买下一张后清空选中：摊位可能还摆着同名的一张，留着选中会让人再点一次「买下」
   // 就多买一份（马教授 M3.7 反馈「买了 鱼」出现两次）。再买必须重新点一张卡。
@@ -241,11 +264,9 @@ export function MarketPanel({
       };
     }
     const needed = !isTemptation(id) && missing.includes(id);
-    const tag = isTemptation(id)
-      ? strings.panel.tagTemptation
-      : needed
-        ? strings.panel.tagNeeded
-        : strings.panel.tagIngredient;
+    /* R6 决策 2：类别改记号——诱惑=星星、菜谱里有=绿勾（走 mark）、
+       其余食材=胡萝卜；原文字标签不再上卡面 */
+    const catIcon: MetaIconKind = isTemptation(id) ? 'fun' : needed ? 'list' : 'food';
     const playable = canBuy(id) || canHold(id);
     // 本趟已买过的同名卡：引擎已排除它的买/留命令（selectors 按
     // boughtIds 过滤），扇里剩下的同名张靠角标说明，不靠变灰
@@ -263,7 +284,7 @@ export function MarketPanel({
         <StallCard
           id={id}
           needed={needed}
-          tag={tag}
+          catIcon={catIcon}
           selected={selected === id}
           playable={playable}
           bought={bought}

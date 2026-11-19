@@ -155,6 +155,8 @@ export const enStrings = {
   /* 求助牌 */
   help: {
     title: 'Little hint',
+    /* R6：求助牌里的类别记号图例标题 */
+    iconLegend: 'Card marks',
     gentleAdvice: 'Buy your recipe food first. Then look at fun stuff.',
     /* 各站一句话提示（helpHints 用） */
     stationTips: {
@@ -197,6 +199,8 @@ export const enStrings = {
     tagNeeded: 'On my list',
     tagIngredient: 'Food',
     tagTemptation: 'Fun stuff',
+    /* R6：第一次进市场时提示条播一遍类别记号的意思（仅一次） */
+    iconsIntro: 'Card marks: green check = On my list · carrot = Food · star = Fun stuff',
     keyHelp: '←→ pick a card · 1/2/3 pick an action',
     lookTitle: 'Look at your recipe card',
     recipeMissing: 'Still need: {items}',

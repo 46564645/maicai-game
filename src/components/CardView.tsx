@@ -26,14 +26,19 @@ import { useSpeech } from '../ui/useSpeech';
 import { CardIcon } from './CardIcon';
 import { KeyHint } from './KeyHint';
 import { cardArtFor, cardArtInsetFor, cardBgFor } from './cards/cardArt';
+import { MetaIcon, type MetaIconKind } from './cards/MetaIcon';
 
 export interface CardViewProps {
   icon: string;
   name: string;
   price?: number;
   tag?: string;
-  /** 卡角小 ✓ 标记（ww M4.5.7a：菜谱上的食材，长标签会溢出窄卡） */
+  /** 卡角小 ✓ 标记（ww M4.5.7a：菜谱上的食材，长标签会溢出窄卡）。
+   *  R6 决策 2：渲染成 MetaIcon 'list'（绿圆白勾），文字「On my list」下卡面 */
   mark?: boolean;
+  /** R6 决策 2：类别记号（'food' 胡萝卜 / 'fun' 星星）——替代原
+   *  「Food / Fun stuff」文字标签，与价格丸同排渲染，不另起一行 */
+  tagIcon?: MetaIconKind;
   keyHint?: string;
   selected?: boolean;
   disabled?: boolean;
@@ -127,6 +132,7 @@ export function CardView(props: CardViewProps) {
     props.price !== undefined ||
     kindChip !== undefined ||
     props.tag !== undefined ||
+    props.tagIcon !== undefined ||
     props.mark === true;
   const body = (
     <>
@@ -173,6 +179,11 @@ export function CardView(props: CardViewProps) {
                 {kindChip}
               </span>
             )}
+            {props.tagIcon && (
+              <span className="card-view-tagicon">
+                <MetaIcon kind={props.tagIcon} />
+              </span>
+            )}
             {props.tag && (
               <span className="card-view-tag">
                 {props.tag
@@ -190,8 +201,8 @@ export function CardView(props: CardViewProps) {
               </span>
             )}
             {props.mark && (
-              <span className="card-view-mark" aria-hidden="true">
-                ✓
+              <span className="card-view-mark">
+                <MetaIcon kind="list" />
               </span>
             )}
           </span>

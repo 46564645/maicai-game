@@ -98,6 +98,8 @@ export function Game({
      R2 验收修复：主操作（投放区/Done）也随卡扇进浮层——竖栏 402
      高里头+状态+三行按钮同屏放不下，Buy/Done 曾被推出帧外。 */
   const [marketHandEl, setMarketHandEl] = useState<HTMLDivElement | null>(null);
+  /* R6：类别记号首访说明条（MarketPanel 首访回调喂进来，Toast 只播一次） */
+  const [iconsNotice, setIconsNotice] = useState<{ id: string; text: string } | null>(null);
   /* R2 验收修复（ww 第 2 轮截图验收）：手机天气时刻同市场卡扇的病——
      结果卡塞在右竖栏里、棋盘不压暗、站名浮签被栏内滚动截出屏。
      同一味药：棋盘区上方再常驻一层天气浮层挂载点，EventPanel 用
@@ -441,6 +443,9 @@ export function Game({
           state={state}
           send={send}
           handFloatEl={phoneLand ? marketHandEl : null}
+          onFirstMarketOpen={() =>
+            setIconsNotice({ id: 'icons-intro', text: strings.panel.iconsIntro })
+          }
         />
       );
       break;
@@ -787,6 +792,7 @@ export function Game({
       <Toast
         entries={eventVeiled ? state.log.slice(0, -1) : state.log}
         humanId={state.humanId}
+        notice={iconsNotice}
       />
 
       {phoneLand ? (

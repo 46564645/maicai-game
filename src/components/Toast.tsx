@@ -29,9 +29,13 @@ const JOIN_SEP = ' · ';
 export function Toast({
   entries,
   humanId,
+  notice,
 }: {
   entries: LogEntry[];
   humanId?: PlayerId;
+  /** R6：一次性 UI 说明条（类别记号首访说明）——id 变了才入队，
+   *  同一条只播一次；走同一队列同一 4s 口径，不叠条 */
+  notice?: { id: string; text: string } | null;
 }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const [leavingId, setLeavingId] = useState<string | null>(null);
@@ -53,6 +57,17 @@ export function Toast({
     if (base === null && fresh.length === 0) return;
     setItems((prev) => enqueueToastEntries(base ?? prev, fresh, humanId));
   }, [entries, humanId]);
+
+  /* 一次性说明条入队（key -1 与日志 id 永不撞；raw 直渲染） */
+  const noticeSeenRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!notice || noticeSeenRef.current === notice.id) return;
+    noticeSeenRef.current = notice.id;
+    setItems((prev) => [
+      ...prev,
+      { key: -1, rev: 0, texts: [notice.text], mergeable: false, raw: true },
+    ]);
+  }, [notice]);
 
   const current = items[0];
   /* key+rev 合一作条实例标识：并入新内容 rev 变 → 视作新实例重计 4s */
@@ -108,8 +123,11 @@ export function Toast({
       >
         <span className="toast-text">
           {/* R2-7：引擎烘焙的日志槽位是英文原文名，显示层按当前语言重渲染；
-              合并条的 bot 动作原文各自本地化后以间隔点连成一行 */}
-          {current.texts.map(localizeLogText).join(JOIN_SEP)}
+              合并条的 bot 动作原文各自本地化后以间隔点连成一行。
+              raw 条（UI 说明）已是成品文案，直出 */}
+          {current.raw
+            ? current.texts.join(JOIN_SEP)
+            : current.texts.map(localizeLogText).join(JOIN_SEP)}
         </span>
         <span className="toast-x" aria-hidden="true">
           ×
