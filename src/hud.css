@@ -966,6 +966,14 @@
   min-width: 3em;
 }
 
+/* 伙伴站详情里的全词性格名（图标+缩写小徽已撤）：名字下方的淡色副行 */
+.swap-row-trait {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-muted);
+}
+
 /* —— 天气转盘（结果由引擎先定，这里只演出）—— */
 .weather-spin {
   display: flex;

@@ -1,15 +1,14 @@
 /**
  * BotCard.tsx —— R10 Slice E（§4 HUD 节食）：电脑玩家从「信息小卡」
- * 收成一枚徽章——头像（带性格小徽）+ 名签 + 物理金币点 + 买到的
- * 迷你卡砖缩略图；币数/买了什么不再写字。徽章本身是按钮：
- * 点一下弹出 ProfileCard 高光卡（Spotlight），性格徽与头像淡彩
- * 照旧（形状/文字是非色彩线索）。轮到它时仍显示「正在想…」高亮。
+ * 收成一枚徽章——头像 + 名签 + 物理金币点 + 买到的迷你卡砖缩略图；
+ * 币数/买了什么不再写字。徽章本身是按钮：点一下弹出 ProfileCard
+ * 高光卡（Spotlight——性格全词只活在那个详情层里，常驻面上不再
+ * 摆图标+缩写小徽）。轮到它时仍显示「正在想…」高亮。
  */
 import { cards, getIngredient } from '../data/cards';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
 import { playerDisplayName } from '../i18n/cardText';
-import { botTrait } from '../ui/botTrait';
 import type { CardId, Player, PlayerId } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { CoinDots } from './CoinDots';
@@ -54,8 +53,6 @@ export function BotCard({
 }) {
   const bot = cards.bots.find((b) => b.id === player.characterId);
   const bought = [...player.collected, ...player.extras, ...player.temptations];
-  // R10D（play #4 / UI #5）：常驻性格小徽章（图标 + 1–2 字，取自既有数据）
-  const trait = botTrait(player);
   return (
     <button
       type="button"
@@ -75,9 +72,6 @@ export function BotCard({
     >
       <span className="bot-card-avatar" aria-hidden="true">
         {bot?.icon ?? '●'}
-        {trait && (
-          <i className={'bot-trait bot-trait--' + trait.key}>{trait.label}</i>
-        )}
       </span>
       <span className="bot-card-body">
         <span className="bot-card-name">
