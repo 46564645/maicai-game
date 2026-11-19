@@ -691,15 +691,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-backdrop);
-  backdrop-filter: blur(var(--stage-blur));
-  -webkit-backdrop-filter: blur(var(--stage-blur));
+  /* R6 N8：压暗底移到 ::before 全视口垫（见下方 :empty 后一段）——
+     元素本体不再自带底色/模糊，避免垫层与本体底双重压暗出色差 */
   pointer-events: none;
 }
 
 .phone-market-float:empty,
 .phone-weather-float:empty {
   display: none;
+}
+
+/* R6 N8（ww/Prof 必改）：浮层盒收在安全区内（R3），它的压暗底也只
+   盖到安全区——左右安全带（各 62px）里的棋盘格（Home/The Shop）
+   以全亮度从缝里透出来（874 实测 293 个采样点未被遮罩命中）。
+   补一层全视口压暗垫：绝对定位按安全距反向外扩到屏边，颜色/模糊
+   与浮层底同一套 token，栈的位置与安全区口径不变 */
+.phone-market-float::before,
+.phone-weather-float::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--safe-t));
+  left: calc(-1 * var(--safe-l));
+  right: calc(-1 * var(--rail-w));
+  bottom: calc(-1 * var(--safe-b));
+  background: var(--color-backdrop);
+  backdrop-filter: blur(var(--stage-blur));
+  -webkit-backdrop-filter: blur(var(--stage-blur));
+  z-index: -1;
 }
 
 .phone-market-float .stall-hand {
@@ -805,6 +823,12 @@
   .phone-weather-float {
     right: 0;
     z-index: 9;
+  }
+
+  /* R6 N8 配套：≤700 浮层盒右缘本就在屏边，压暗垫不再向右外扩 */
+  .phone-market-float::before,
+  .phone-weather-float::before {
+    right: 0;
   }
 
   /* S-3（Critiquito 实测）：667×375 下浮层栈高 348 在 375 高里居中，
@@ -1382,6 +1406,15 @@
   top: 0;
   align-self: flex-end;
   z-index: 2;
+}
+
+/* R6 N2 续：弹窗在场时竖栏必滚动，sticky 开关会压住滑到栏顶的
+   内容——实测市场景栏 scrollTop 70 时开关盖住回合卡里的行动日志
+   「Tag bought Sticker」右段（∩ ≈ 90×19px）。弹窗期间开关改回
+   随栏滚动（static）：与任何栏内文字零重叠；无弹窗时（栏基本
+   不滚）sticky 便利不变 */
+.game-screen--phone-land:has(.popup) .phone-rail .lang-toggle {
+  position: static;
 }
 
 /* ==========================================================================
