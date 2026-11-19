@@ -743,6 +743,25 @@
   }
 }
 
+/* R6 N2（ww 必改）：弹窗在场时 toast 原车道（顶中 88）正撞浮在
+   舞台顶中的站名签（.popup-head，R10E），且 z 5 被弹窗（z 21）
+   压住——实测 1440 市场景 toast∩站名签 = 7285px²、消息读不清，
+   关闭 × 也被背板盖住点不到。修法分两层：
+   ① 层级：弹窗在场时 toast 升到弹窗之上（z 30，仍低于高光层
+   40）——消息永远读得到、× 点得到，不再从卡/签后「探头」；
+   ② 几何（市场景专属）：市场弹窗是全高纵列（签在顶、摊位帖在
+   底），中段是空的压暗岛面——toast 挪到 33vh 的空段，与签、
+   开关、扇上卡名零重叠（其余弹窗的签在盒内顶端、原车道实测
+   不相交，保持原位只升层级）。
+   无弹窗时（bot 回合主场景）原车道原层级不变；手机横屏 toast
+   锚在岛左下、与竖栏里的签/开关天然不相交，不走此规则 */
+.app-shell:has(.popup-backdrop):not(:has(.game-screen--phone-land)) .toast-stack {
+  z-index: 30;
+}
+.app-shell:has(.popup[data-testid='panel-market']):not(:has(.game-screen--phone-land)) .toast-stack {
+  top: 33vh;
+}
+
 /* 合并条换行时行距收紧（单条仍是一行药丸的观感） */
 .toast-text {
   line-height: 1.35;
