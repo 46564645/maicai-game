@@ -8,8 +8,11 @@
  * 每枚记号带 aria-label（全名）+ data-tip（桌面悬停/聚焦时出
  * 14px 提示条，样式在 cards.css）；图例在求助牌（HelpCard），
  * 第一次进市场时提示条会把三枚记号的意思播一遍（仅一次）。
- * 视觉尺寸 22px（≥20px 口径），与卡底对比 ≥3:1（逐卡实测见
- * R10_DESIGN R6 节）。
+ * 视觉尺寸：布局 26px——手机市场卡扇整扇 zoom 0.79（T-1 口径），
+ * 26×0.79≈20.5px 渲染，桌面 26px，都 ≥20px（Part 2.1）。
+ * 配色按 Part 2.3 定：记号主色 vs 最浅卡底（#fcf1df）对比 ≥3:1
+ * （首测绿 #1e9e57=2.87:1、橙 #f06423=2.50:1 不达标，已加深；
+ * 逐卡实测见 R10_DESIGN R6 节）。
  */
 import { strings } from '../../data/strings';
 
@@ -35,7 +38,7 @@ export function MetaIcon({ kind }: { kind: MetaIconKind }) {
     >
       {kind === 'list' && (
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <circle cx="12" cy="12" r="11" fill="#1e9e57" />
+          <circle cx="12" cy="12" r="11" fill="#14713a" />
           <path
             d="M7 12.5 L10.5 16 L17 8.5"
             fill="none"
@@ -50,15 +53,15 @@ export function MetaIcon({ kind }: { kind: MetaIconKind }) {
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path
             d="M13.5 3.5 C15 2 17.5 2.2 18.6 3.6 C17.2 4.2 16.4 4.9 15.9 6 L14.4 5.2 C14.7 4.4 14.3 3.8 13.5 3.5 Z"
-            fill="#2f9e44"
+            fill="#1f7a33"
           />
           <path
             d="M14.8 6.2 C16.4 7.3 16.9 9.6 15.7 12.4 C13.9 16.6 9.9 20.3 6.9 21.2 C5.9 21.5 5 20.6 5.3 19.6 C6.2 16.6 9.3 11.9 12.4 8.9 C13.9 7.4 13.9 7.4 14.8 6.2 Z"
-            fill="#f06423"
+            fill="#cf4a0e"
           />
           <path
             d="M9.5 13.5 L12 12 M8 16.5 L10.8 15.2"
-            stroke="#c24e12"
+            stroke="#a63e0a"
             strokeWidth="1.6"
             strokeLinecap="round"
             fill="none"
