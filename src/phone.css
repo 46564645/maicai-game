@@ -740,6 +740,16 @@
     padding-top: 0;
     padding-bottom: 0;
   }
+
+  /* S-4（Critiquito 实测 1615.5px²）：≤700 整屏片模式下浮层栈横跨
+     右栏，导引句的横带（y≈207..241）正压在右栏金币条的文字标签带
+     （y≈216..239）上——竖直方向无处可让（扇+导引的高度由内容定）。
+     浮层打开期间右栏金币条的文字标签让位隐藏（visibility 保持
+     布局不跳；金币点与数字仍在，买卡算术在浮层投放行里同样可见），
+     导引句与标签不再同屏相叠 */
+  .game-screen--phone-land:has(.phone-market-float:not(:empty)) .phone-rail .cb-label {
+    visibility: hidden;
+  }
 }
 
 /* R3 修复（必改 3）：右栏里的事件舞台必须折行——天气卡一行、故事卡

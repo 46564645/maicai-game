@@ -536,6 +536,12 @@
   padding-top: var(--space-2);
 }
 
+/* S-4：市场说明行在桌面档进 foot 首行（MarketPanel）——丸形居中，
+   不随 foot 的 stretch 拉满 */
+.panel-foot .stall-guide {
+  align-self: center;
+}
+
 .panel-keyhelp {
   font-size: var(--font-size-xs);
   color: var(--color-muted);
