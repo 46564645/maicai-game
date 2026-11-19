@@ -39,6 +39,9 @@ export interface CardViewProps {
   /** R6 决策 2：类别记号（'food' 胡萝卜 / 'fun' 星星）——替代原
    *  「Food / Fun stuff」文字标签，与价格丸同排渲染，不另起一行 */
   tagIcon?: MetaIconKind;
+  /** R6（ww Part 1.4）：暂时拿不到的卡挂锁记号（≥20px）——卡不变灰、
+   *  不压透明度，只是不抬升；取代旧 pglow--dim 灰化 */
+  locked?: boolean;
   keyHint?: string;
   selected?: boolean;
   disabled?: boolean;
@@ -133,6 +136,7 @@ export function CardView(props: CardViewProps) {
     kindChip !== undefined ||
     props.tag !== undefined ||
     props.tagIcon !== undefined ||
+    props.locked === true ||
     props.mark === true;
   const body = (
     <>
@@ -182,6 +186,25 @@ export function CardView(props: CardViewProps) {
             {props.tagIcon && (
               <span className="card-view-tagicon">
                 <MetaIcon kind={props.tagIcon} />
+              </span>
+            )}
+            {props.locked && (
+              <span
+                className="card-view-lock"
+                role="img"
+                aria-label={strings.panel.lockedLabel}
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M7.5 10.5V7.8a4.5 4.5 0 0 1 9 0v2.7"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <rect x="4.8" y="10.2" width="14.4" height="10" rx="2.4" fill="currentColor" />
+                  <circle cx="12" cy="15" r="1.9" fill="#fff" opacity="0.92" />
+                </svg>
               </span>
             )}
             {props.tag && (

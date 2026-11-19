@@ -79,6 +79,7 @@ function ShelfCard({
                 name={cardName(id)}
                 price={cost}
                 mark={needed}
+                locked={!playable}
                 selected={selected}
                 disabled={disabled}
                 testid={`action-store-${id}`}

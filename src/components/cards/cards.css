@@ -240,17 +240,47 @@
   right: -6px;
   transform: none;
 }
-/* 买不起/不可打：美术区灰化 + 宝石转灰 + 整卡 65%（.pglow--dim 挂在
-   PlayableGlow 包裹层上，透进内层卡面；卡不 disabled——仍可点选看价） */
-.pglow--dim {
-  opacity: 0.65;
+/* —— 可点卡的按压/悬停反馈（R6，ww Part 1.2）——
+   可点 = <button class=card-view>：悬停（真指针）抬 2px、按下抬 3px，
+   投影同步加深到 --shadow-md；过渡 100ms（口径 ≤100ms）。
+   TiltCard 内的卡不走这条：倾斜面 overflow 裁切、抬升会露底——
+   它的反馈是卡扇包装层的抬升 + 倾斜 + 可打光晕。
+   不可点的卡（<div> 或带锁）没有这组规则：不抬、不变影（Part 1.4） */
+button.card-view {
+  transition:
+    transform 100ms ease,
+    box-shadow 100ms ease;
 }
-.pglow--dim .card-view-art {
-  filter: grayscale(0.72) brightness(0.94);
+@media (hover: hover) and (pointer: fine) {
+  button.card-view:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md), var(--inset-light);
+  }
 }
-.pglow--dim .card-view-gem {
-  background: var(--gem-disabled);
-  color: var(--color-muted);
+button.card-view:active {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md), var(--inset-light);
+}
+.tc-face button.card-view:hover,
+.tc-face button.card-view:active {
+  transform: none;
+  box-shadow: var(--shadow-card);
+}
+
+/* 买不起/不可打（R6，ww Part 1.4 改口径）：不再变灰、不再压透明度——
+   整卡保持原色原亮度，只是不可点不抬升，并挂一把锁（.card-view-lock，
+   ≥20px）。旧 .pglow--dim 的三条灰化规则（整卡 opacity .65 / 美术区
+   grayscale / 价格丸转灰）就此删除；.pglow--dim 类名只留作状态钩子，
+   无任何视觉效果。选中态的「恢复全亮」豁免规则随之无的放矢，一并删 */
+/* 锁记号：与类别记号同排（order 1），墨色小锁 22px */
+.card-view-meta .card-view-lock {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.card-view-lock {
+  line-height: 1;
+  color: var(--color-ink);
 }
 
 /* 刚打出：短暂薄荷绿闪（命令落地后 600ms 内挂该类） */
@@ -2102,20 +2132,11 @@
     translateX(calc(var(--fan-push) * -1));
 }
 
-/* 选中卡整张抬起之外还要变亮（R2-16）：即使它此刻不可打（变灰态），
-   选中也恢复全亮度 + 轻提亮，不许「选中反而变淡」 */
+/* 选中卡整张抬起之外还要变亮（R2-16）：轻提亮强化选中感。
+   R6 起不可打卡已不再变灰（Part 1.4），原「选中恢复全亮」的三条
+   .pglow--dim 豁免规则随灰化一并删除 */
 .stall-hand .hand-item--sel .card-view {
   filter: brightness(1.07) saturate(1.05);
-}
-.stall-hand .hand-item--sel .pglow--dim {
-  opacity: 1;
-}
-.stall-hand .hand-item--sel .pglow--dim .card-view-art {
-  filter: none;
-}
-.stall-hand .hand-item--sel .pglow--dim .card-view-gem {
-  background: var(--gem-gem-grad);
-  color: var(--color-surface);
 }
 
 /* —— 卡扇下方唯一说明行（R2-6）：缺菜小图标 + 一句话，浮丸底
