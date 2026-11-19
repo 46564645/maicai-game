@@ -587,7 +587,7 @@
 }
 
 .bot-card-avatar {
-  position: relative; /* R10D：性格小徽标锚在头像角上 */
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -621,22 +621,12 @@
 
 .bot-card-name {
   font-weight: var(--font-weight-bold);
-  /* R8：名字文本节点与性格 span 之间没有空格（JSX 相邻渲染），
-     「Steady Careful」连成一个不可断的长词，在 190px（窄桌面
-     168px）列里最后一字母溢出卡外（1280×800 与 1600×1000
-     实测均有）。改 flex 可折行：放得下同排、放不下性格整词
-     折到下一行——不从词中断、不溢出，文案一字不改。 */
+  /* R8：名签可折行——名字与「正在想…」span 是同级盒，
+     窄列里放不下的整词折到下一行，不从词中断、不溢出。 */
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: var(--space-2);
-}
-
-.bot-card-personality {
-  /* 间距改由 .bot-card-name 的 flex column-gap 提供 */
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-muted);
 }
 
 .bot-card-line {
@@ -787,44 +777,10 @@
   background: var(--color-primary-soft);
 }
 
-/* —— bot 性格徽标（play #4）：图标+1–2字小片，按性格色描边——
-   色彩只是第三通道，形状/文字才是线索（小徽本身即非色彩线索） —— */
-.bot-trait {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  padding: 0 4px;
-  border-radius: var(--radius-button);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
-  font-style: normal;
-  /* 五尺寸硬底线（Thong/ww）：文字 ≥14px——原 0.86 倍率 = 12.9px 不达标，改回 xs 15px */
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-ink);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.bot-trait--steady {
-  border-color: var(--bot-accent-steady);
-}
-.bot-trait--impulsive {
-  border-color: var(--bot-accent-impulsive);
-}
-.bot-trait--follower {
-  border-color: var(--bot-accent-follower);
-}
-/* 头像角上的徽标只留 1–2 字（图标=头像本体） */
-.bot-card-avatar > .bot-trait {
-  position: absolute;
-  right: -7px;
-  bottom: -5px;
-  padding: 0 3px;
-  box-shadow: var(--shadow-sm);
-}
-
-/* —— 心里话气泡按人配色（play #4）：描边色=该 bot 性格色；
-   气泡头的 .think-trait 小徽把「谁在说」摆成非色彩线索 —— */
+/* —— bot 性格小徽已撤（图标+1–2字缩写孩子读不懂）：全词性格只活在
+   详情层——点头像的 ProfileCard 高光卡（pc-badge）与伙伴站详情
+   （swap-row-trait）。心里话气泡保留按人描边色：与头像淡彩、3D
+   棋子同色的「谁在说」非文字线索 —— */
 .think-bubble {
   display: inline-flex;
   align-items: center;
@@ -838,23 +794,6 @@
 }
 .think-bubble--follower {
   border-color: var(--bot-accent-follower);
-}
-.think-trait {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-heavy);
-  color: var(--color-muted);
-}
-.think-bubble--steady .think-trait {
-  color: var(--bot-accent-steady);
-}
-.think-bubble--impulsive .think-trait {
-  color: var(--color-ink); /* 黄底深字对比才够——小冲片用墨字不用黄字 */
-}
-.think-bubble--follower .think-trait {
-  color: var(--bot-accent-follower);
 }
 
 

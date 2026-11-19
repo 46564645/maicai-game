@@ -1296,14 +1296,7 @@
   background: var(--color-primary-soft);
 }
 
-/* 性格小徽标别在小头像片左上角（图标+1–2字；色彩只是第三通道） */
-.phone-bot .bot-trait {
-  position: absolute;
-  top: -9px;
-  left: -5px;
-  padding: 0 3px;
-  box-shadow: var(--shadow-sm);
-}
+/* 性格小徽已撤：性格全词只在点头像的 ProfileCard 高光卡里 */
 
 /* 「全部食材」栏内标签撤掉——该词挪进弹窗头 aside 位（Game.tsx），
    省出的竖直空间留给格子卡（UI #7） */
