@@ -261,6 +261,13 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* R6 必改（item 4，ww/Prof）：光斑全强度（--glow-sweep = 88% 白）
+     停在卡面正中时把整卡连名带图冲成银灰——市场扇实测卡名像素对比
+     1.9–2.8:1（Fish/Potato/Ginger/Carrot/Tofu 全中，选中卡也中）。
+     Slice E 已为 ID 卡（.pc）把光斑压到 0.3 并注明「名字被冲成银灰
+     低对比」，普通卡面一直漏了这一档——现全卡统一 0.3，光泽保留、
+     卡名回到墨色（修复后实测 7:1 以上，见 R10_DESIGN R6 节） */
+  opacity: 0.3;
   background: radial-gradient(
     circle at var(--tc-gx, 50%) var(--tc-gy, 50%),
     var(--glow-sweep),
@@ -1977,6 +1984,15 @@
 .stall-hand .hand-tag {
   /* 字号档位实测：xl=32px 比 hero 28 还大；md=20px 才是要收的一档 */
   font-size: var(--font-size-md);
+}
+/* R6 必改（item 4）：摊位扇里卡面自带完整卡名（拥挤态横幅也显示），
+   选中/悬停时浮出的名签与卡面名一字不差地重复（Prof 实测 Fish
+   双名）——扇内禁用名签，选中卡已整张抬起、名字全露，不需要它。
+   其他手牌（感想手牌的名签是整句、与横幅短名不同）不受影响。
+   特异性抬到 (0,3,0)：压过 .hand-item--sel/:focus-within/:hover/
+   --inspect 四条 (0,2,0) 的 display:block 显示规则，不靠源码顺序 */
+.stall-hand .hand-item .hand-tag {
+  display: none;
 }
 .stall-hand.hand--crowded .card-view-banner {
   display: block;
