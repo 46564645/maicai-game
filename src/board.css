@@ -970,3 +970,14 @@ button.bot-card:focus-visible {
     animation: moment-pop 140ms var(--ease-out) backwards;
   }
 }
+
+/* 缓冲期 3D 暖机容器（SceneWarmup）：全尺寸但完全隐身——
+   opacity:0 不影响 WebGL 真渲，z-index:-1 垫在壳内容之下
+   （静态 splash 本就不透底盖住）；不拦截任何指针事件 */
+.scene-warmup {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
