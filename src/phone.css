@@ -788,6 +788,15 @@
   visibility: hidden;
 }
 
+/* R3 修复（必改 2）：浮层打开时提示条同让位——旧版提示条（z 15）浮在
+   浮层（z 7）之上，真人买卡的日志条正好压住投放区的「Maybe later」。
+   现在提示条层级已降到 5（hud.css），浮层期间再直接藏条：日志在竖栏
+   board-log 里照样可读，浮层关掉条自然回来（2.5s 生命周期不变） */
+.game-screen--phone-land:has(.phone-market-float:not(:empty)) .toast-stack,
+.game-screen--phone-land:has(.phone-weather-float:not(:empty)) .toast-stack {
+  visibility: hidden;
+}
+
 /* —— 左下：钱包（常显币数）+ 求助牌 圆钮 —— */
 .phone-quick {
   position: fixed;
