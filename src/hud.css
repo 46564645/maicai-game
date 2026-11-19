@@ -710,21 +710,44 @@
   /* R3 修复（必改 2）：宽度封顶 560——1024 宽下居中占 232..792，
      进不了两侧 bot 列（≤190）与顶栏动作区 */
   max-width: min(90vw, 560px);
+  /* toast-4s：整条是关闭钮——文字+× 横排居中，点击区 ≥48px
+     （全局 button 重置也给 --tap-min-size，此处显式再钉一遍） */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min-size);
   padding: var(--space-2) var(--space-4);
   background: var(--color-ink);
   color: var(--color-bg);
   border-radius: var(--radius-button);
   font-size: var(--font-size-sm);
+  text-align: center;
   box-shadow: var(--shadow-md);
+  /* 条本体吃点击（点按即关）；stack 整层仍 pointer-events:none，
+     条外一切按钮照常可点 */
+  pointer-events: auto;
   /* R2-4：消失前 300ms 淡出（Toast.tsx 的 TOAST_FADE_MS 同值） */
   transition: opacity 300ms var(--motion-ease);
+}
+
+/* 合并条换行时行距收紧（单条仍是一行药丸的观感） */
+.toast-text {
+  line-height: 1.35;
+}
+
+.toast-x {
+  flex: none;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  opacity: 0.7;
 }
 
 .toast--leaving {
   opacity: 0;
 }
 
-/* R5：新提示轻轻落下——200ms 内，pointer-events 本就关闭不挡操作 */
+/* R5：新提示轻轻落下——200ms 内；stack 层 pointer-events 关闭不挡条外操作 */
 @media (prefers-reduced-motion: no-preference) {
   .toast {
     animation: toast-in 200ms var(--motion-ease);
