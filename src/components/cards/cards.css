@@ -123,13 +123,16 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 22px;
+  /* R6 item A（ww/马教授）：价格数字 ≥18px——丸高 22→26、币面点
+     12→14 跟着放大一档；丸仍在元行流内，108px 卡宽下不溢出、
+     不压右侧 ✓（实测见 R10_DESIGN R6 节） */
+  height: 26px;
   padding: 0 var(--space-2);
   border: 1.5px solid var(--color-ink);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-price);
   font-weight: var(--font-weight-heavy);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -137,8 +140,8 @@
 .card-view-gem::before {
   content: '';
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background:
     radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), transparent 55%),
