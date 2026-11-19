@@ -52,9 +52,15 @@ await page.waitForTimeout(1500);
 const firstCard = page.locator('.stall-hand .hand-item .card-view').first();
 await firstCard.click().catch(() => {});
 await page.waitForTimeout(900);
+/* 等吐司离场再拍/再采样：停留中的吐司会盖住扇上卡名，
+   像素采样会读出假低对比（实测 1.06:1 即此） */
+for (let i = 0; i < 24; i++) {
+  if ((await page.locator('.toast').count()) === 0) break;
+  await page.waitForTimeout(500);
+}
 
 const shotPath = `shots/r6_market_${W}.png`;
-await page.screenshot({ path: shotPath, timeout: 90_000 });
+await page.screenshot({ path: shotPath, timeout: 150_000 });
 const { readFileSync } = await import('node:fs');
 const shotB64 = readFileSync(shotPath).toString('base64');
 

@@ -48,6 +48,7 @@ async function freshPage(seed) {
 async function jump(page, n) {
   await page.locator(`[data-testid="demo-station-${n}"]`).dispatchEvent('click');
   await page.locator('[data-testid="demo-jump"]').dispatchEvent('click');
+  await page.keyboard.press('d'); /* 关演示条，截图不带它 */
   await page.waitForTimeout(400);
 }
 
