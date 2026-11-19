@@ -382,6 +382,13 @@ export function inviteText(card: InviteCard): string {
 export function inviteSplitNote(card: InviteCard): string {
   return zh() && zhInvite[card.id] ? zhInvite[card.id].splitNote : card.splitNote;
 }
+/** R6 邀请卡面短签（ww 必改）：卡面只留分摊说明的第一段
+ *  （EN "Buy together" / 中文「一起买」），完整规则（everyone pays
+ *  their own）移进点开后的邀请台说明行（PartnerPanel 邀请台）。
+ *  从数据原文切分，不新造文案 */
+export function inviteFaceTag(card: InviteCard): string {
+  return inviteSplitNote(card).split(/ — |，/)[0].trim();
+}
 
 export function parentIntro(): string {
   return zh() ? zhParent.intro : cards.parentStation.intro;

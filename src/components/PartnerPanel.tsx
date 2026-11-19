@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { cards } from '../data/cards';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
-import { botPersonalityLabel, cardName, inviteSplitNote, inviteText, playerDisplayName } from '../i18n/cardText';
+import { botPersonalityLabel, cardName, inviteFaceTag, inviteSplitNote, inviteText, playerDisplayName } from '../i18n/cardText';
 import type { CardId, Command, GameState, PlayerId } from '../game/types';
 import { Button } from './Button';
 import { CardView } from './CardView';
@@ -175,7 +175,7 @@ export function PartnerPanel({
                 cardId={invite.giveCardId}
                 icon={invite.icon}
                 name={cardName(invite.giveCardId)}
-                tag={inviteSplitNote(invite)}
+                tag={inviteFaceTag(invite)}
               />
             }
           />
@@ -184,6 +184,9 @@ export function PartnerPanel({
             <span aria-hidden="true">{strings.partner.inviteAvatars}</span>{' '}
             {fmt(strings.partner.inviteCount, { a: joined, b: invite.minPlayers })}
           </span>
+          {/* R6（ww 必改）：完整分摊规则从卡面移进邀请台说明行——
+              卡面只剩短签「Buy together」，规则全文在这里读得到 */}
+          <p className="panel-text invite-split-note">{inviteSplitNote(invite)}</p>
         </div>
         <div className="panel-foot">
           <Hand
