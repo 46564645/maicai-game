@@ -614,9 +614,9 @@ button.card-view:active {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-height: var(--button-height);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2);
   border-radius: var(--radius-button);
   border: 3px dashed transparent;
   font-size: var(--font-size-md);
@@ -665,6 +665,14 @@ button.card-view:active {
 .drop-zone .dz-icon {
   font-size: var(--font-size-lg);
   line-height: 1;
+}
+/* R6 S1：≥1024 视口下投放区按钮文案不折行——「Buy (3 coins)」
+   「Maybe later」必须整行（1280 实测原先各折两行）。窄屏（手机）
+   行宽不够，保持可折行现状，不冒溢出险 */
+@media (min-width: 1024px) {
+  .drop-zone {
+    white-space: nowrap;
+  }
 }
 /* 打出成功：区轻弹确认（300ms 内摘除） */
 .drop-zone--pop:not(:disabled) {
