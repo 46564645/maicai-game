@@ -75,8 +75,9 @@
   display: block;
   max-width: 100%;
 }
-/* 卡名：16px 不缩（S-1 口径）；放不下按音节软连字符/词界折两行，
-   不省略、不裁剪。keep-all + manual：只在词界与 &shy; 处断 */
+/* 卡名：16px 基线；只在空格处折行（R6 口径：连字符断词关闭——
+   keep-all + hyphens:none + 不插 &shy;）；放不下由 CardView 的
+   useNameFit 逐级缩字号（地板 14px、最多三行），不省略、不裁剪 */
 .card-view-banner .card-view-name {
   display: block;
   font-size: var(--font-size-sm);
@@ -87,7 +88,7 @@
   white-space: normal;
   word-break: keep-all;
   overflow-wrap: normal;
-  hyphens: manual;
+  hyphens: none;
 }
 /* 元行：价格丸 / 类别签 / 标签 / ✓ / 键位徽标的横排。
    行序受控（量测实证：无序 wrap 时 gem/tag/✓ 各占一行 = 67px，
@@ -607,7 +608,7 @@
 .deck .card-view-name {
   white-space: normal;
   word-break: keep-all;
-  hyphens: manual;
+  hyphens: none;
 }
 .deck-under,
 .deck-top {
@@ -1088,7 +1089,7 @@
 .event-weather .card-view-name {
   white-space: normal;
   word-break: keep-all;
-  hyphens: manual;
+  hyphens: none;
 }
 /* 名可用宽再腾一档：底板内边距 space-2→space-1、横幅横向内边距归零
    ——88 卡内名宽 40→64px，「Sunny」20px 全名单行放得下（实测 dW 10→0） */
@@ -1157,7 +1158,7 @@
 .event-story-art .card-view-name {
   white-space: normal;
   word-break: keep-all;
-  hyphens: manual;
+  hyphens: none;
 }
 .event-story-text {
   flex: 1 1 140px;
@@ -1310,7 +1311,7 @@
   --hand-card-w: var(--card-w);
   --hand-card-h: var(--card-h);
 }
-/* 货架卡：内边距收一档腾名宽，名 sm 号 + 允许在词/音节断点折行 */
+/* 货架卡：内边距收一档腾名宽，名 sm 号 + 只在空格处折行（R6） */
 .store-shelf .card-view {
   padding: var(--space-2);
 }

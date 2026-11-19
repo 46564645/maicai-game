@@ -6,8 +6,10 @@
  * （cardArt.ts 的 cardBgFor 采样表），原图整幅 contain 直接放在卡面
  * 上：无框、无边框盒、无白板、无裁剪；图占上方约 2/3，全部文字
  * （卡名/价格金币/类别/标签/✓/键位徽标）排在下方约 1/3 的文字区
- * （.card-view-text），图上零文字零角标。长名在文字区内按音节软
- * 连字符折两行，不缩字、不省略。人物卡（ProfileCard）不在此列。
+ * （.card-view-text），图上零文字零角标。长名只在空格处折行
+ * （R6 口径：连字符断词关闭，不再插软连字符）；放不下时字号逐级
+ * 下调（地板 14px），最多三行，不省略、不裁剪（拟合逻辑见
+ * useNameFit）。人物卡（ProfileCard）不在此列。
  *
  * 美术区：cards/cardArt.ts 里登过 cardId → 渲染插画 <img>；没登 →
  * 回退原有 emoji/CardIcon（底色用默认卡面色）。
@@ -17,7 +19,7 @@
  * .card-view-board 白底板废止，文字区为 .card-view-text + 元行
  * .card-view-meta。
  */
-import { Fragment } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { strings } from '../data/strings';
 import { useSpeech } from '../ui/useSpeech';
@@ -28,8 +30,6 @@ import { cardArtFor, cardBgFor } from './cards/cardArt';
 export interface CardViewProps {
   icon: string;
   name: string;
-  /** cards.json 音节断点（字符索引）：窄栏放不下时在断点插 &shy; 折行 */
-  nameBreak?: number;
   price?: number;
   tag?: string;
   /** 卡角小 ✓ 标记（ww M4.5.7a：菜谱上的食材，长标签会溢出窄卡） */
@@ -52,28 +52,57 @@ export interface CardViewProps {
   children?: ReactNode;
 }
 
+/** 卡名字号地板（R6 Prof 口径）：逐级下调只到 14px，不再往下 */
+const NAME_MIN_PX = 14;
+/** 卡名最多三行（R6 Prof 口径）：空格折行 + 缩字号后仍超三行才算放不下 */
+const NAME_MAX_LINES = 3;
+
 /**
- * 长菜名在词尾音节处插软连字符 &shy;（ww M4.5.9b）：窄栏放不下时
- * 按音节折成两行（Mush-room、Cucum-ber、Marsh-mallow），放得下时
- * 完全不可见。只作用于卡面名；aria-label、流水、朗读仍用原名。
- * 断点是「可断点」而非「必断点」，位置略偏也只发生在装不下时。
+ * 卡名拟合（R6 item 1，取代 M4.5.9b 的 &shy; 音节断词）：卡名原文
+ * 渲染、只在空格处折行（CSS keep-all + hyphens:none）；挂载后实测
+ * 名元素——横向溢出（单个词宽于栏宽）或行数超过三行时，把字号
+ * 从 CSS 档位逐级下调 1px（地板 14px）直至放下。直接写元素 inline
+ * 样式（名元素无 React style prop，不会被重渲染覆盖）；卡根尺寸
+ * 变化（视口/缩放档切换）时经 ResizeObserver 重测。jsdom 等无
+ * 布局环境下读不到字号则整体跳过（单测不受影响）。
  */
-function nameWithBreaks(name: string): string {
-  return name.replace(/[A-Za-z]{6,}/g, (w) => {
-    const marks =
-      w.length >= 10 ? [w.length - 7, w.length - 4] : [w.length >= 8 ? w.length - 4 : w.length - 3];
-    let out = '';
-    let prev = 0;
-    for (const m of marks) {
-      out += w.slice(prev, m) + '\u00AD';
-      prev = m;
-    }
-    return out + w.slice(prev);
-  });
+function useNameFit(nameRef: React.RefObject<HTMLSpanElement | null>, name: string) {
+  useLayoutEffect(() => {
+    const el = nameRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = '';
+      const base = parseFloat(window.getComputedStyle(el).fontSize);
+      if (!Number.isFinite(base) || base <= 0) return;
+      const fits = () => {
+        const cs = window.getComputedStyle(el);
+        const size = parseFloat(cs.fontSize);
+        const lh = parseFloat(cs.lineHeight);
+        const lineH = Number.isFinite(lh) && lh > 0 ? lh : size * 1.2;
+        const lines = Math.max(1, Math.round(el.scrollHeight / lineH));
+        return el.scrollWidth <= el.clientWidth + 1 && lines <= NAME_MAX_LINES;
+      };
+      let size = base;
+      let guard = 0;
+      while (!fits() && size > NAME_MIN_PX && guard++ < 8) {
+        size -= 1;
+        el.style.fontSize = `${size}px`;
+      }
+      if (size >= base) el.style.fontSize = '';
+    };
+    fit();
+    const host = el.closest('.card-view') ?? el.parentElement;
+    if (typeof ResizeObserver === 'undefined' || !host) return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, [nameRef, name]);
 }
 
 export function CardView(props: CardViewProps) {
   const { supported: speakSupported, speak } = useSpeech();
+  const nameRef = useRef<HTMLSpanElement>(null);
+  useNameFit(nameRef, props.name);
   const cls = ['card-view', props.selected ? 'card-view--selected' : '']
     .filter(Boolean)
     .join(' ');
@@ -115,21 +144,10 @@ export function CardView(props: CardViewProps) {
           底色与卡面同色（继承 --card-bg），与美术区无缝衔接 */}
       <span className="card-view-text">
         <span className="card-view-banner">
-          <span className="card-view-name">
-            {/* nameBreak：cards.json 标的音节断点，放 &shy; 软连字符——
-                放得下时不可见，放不下时按音节折两行（Mush-room、
-                Marsh-mallow），不会像 break-word 那样断出「Carro t」 */}
-            {props.nameBreak !== undefined &&
-            props.nameBreak > 0 &&
-            props.nameBreak < props.name.length ? (
-              <>
-                {props.name.slice(0, props.nameBreak)}
-                {'\u00AD'}
-                {props.name.slice(props.nameBreak)}
-              </>
-            ) : (
-              nameWithBreaks(props.name)
-            )}
+          {/* R6：卡名原文渲染——只在空格处折行，绝不插软连字符断词；
+              放不下由 useNameFit 逐级缩字号（地板 14px、最多三行） */}
+          <span className="card-view-name" ref={nameRef}>
+            {props.name}
           </span>
         </span>
         {hasMeta && (
