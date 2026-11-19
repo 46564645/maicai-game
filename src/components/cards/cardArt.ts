@@ -162,3 +162,17 @@ export const CARD_BACK_BG = '#06113f';
 export function cardBgFor(cardId: string): string | undefined {
   return bgByCardId[cardId];
 }
+
+/** 满幅原画的内缩比例（R6 item 8）：evt-rain-umbrella 的原画本身是
+ *  满幅构图（伞面/雨点/水洼都切到画布边），与其他事件图（主体带
+ *  留白）不同——直接铺满美术区时看起来像「整卡出血」。渲染时把
+ *  这张图缩到 0.86，四周露出卡面底色，回到标准卡面剖面（上图下文、
+ *  图含于美术区）。不改原画文件，伞尖仍是原画自身的形状 */
+const ART_INSET_BY_ID: Record<string, number> = {
+  'evt-rain-umbrella': 0.86,
+};
+
+/** 卡 id → 原画内缩比例；无条目回 undefined（不内缩） */
+export function cardArtInsetFor(cardId: string): number | undefined {
+  return ART_INSET_BY_ID[cardId];
+}
