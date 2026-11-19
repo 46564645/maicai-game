@@ -321,6 +321,12 @@ export function MarketPanel({
   const selName = sel?.name ?? '';
   const stallGuide = (
     <div className="stall-guide">
+      {/* R6 N3：≤700 浮层里栏内弹窗头签让位隐藏，站名由导引句带
+          （.stall-guide-station 只在 ≤700 浮层中显示，CSS 控制；
+          站名与 Game 头签同源 strings.hud.marketTitle + 圈号 ②） */}
+      <span className="stall-guide-station" aria-hidden="true">
+        {'\u2461'} {strings.hud.marketTitle} ·{' '}
+      </span>
       {missing.length > 0 && (
         <span className="stall-guide-icons" aria-hidden="true">
           {missing.map((id) => (
@@ -484,6 +490,25 @@ export function MarketPanel({
         ? createPortal(
             <div className="phone-float-stack">
               {stallFanBlock}
+              {/* R6 N3：≤700 时栏内选中块随弹窗让位隐藏，栈内这份
+                  专行接棒（Picked 行 + 算式；CSS 只在 ≤700 显示，
+                  701+ 栏内 foot 的选中块/算式行是正主） */}
+              {sel && (
+                <div className="panel-selected panel-selected--float">
+                  <span className="panel-selected-line">
+                    {strings.panel.selectedMark}
+                    <CardIcon icon={sel.icon} /> {sel.name} ({sel.price}{' '}
+                    {coinWord(sel.price)})
+                  </span>
+                  <span className="cb-math cb-math--float" aria-hidden="true">
+                    {fmt(strings.coinbar.math, {
+                      a: me.coins,
+                      b: sel.price,
+                      c: Math.max(0, me.coins - sel.price),
+                    })}
+                  </span>
+                </div>
+              )}
               {actionBlock}
             </div>,
             handFloatEl,

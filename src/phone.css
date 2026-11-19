@@ -811,9 +811,11 @@
      Done 下缘距屏底只剩 13.5px、侵入底部 20px 安全区 6.5px。栈高
      必须 ≤335 才能居中后上下都留 ≥20：扇顶留位 64→56（名签实测需
      52，仍够）、栈间隙 space-3→space-2、导引句上下内边距归零，
-     合计 −16 → 栈高 332，Done 下缘距屏底 21.5px ✓ */
+     合计 −16 → 栈高 332，Done 下缘距屏底 21.5px ✓。
+     R6 N3 续：名签已随 ④ 修复隐藏，顶留位只剩选中上抬 + 倾斜
+     余量——56→44 再省 12，给栈内选中/算式行腾位（见下 N3 段） */
   .game-screen--phone-land .phone-market-float .stall-hand {
-    padding-top: 56px;
+    padding-top: 44px;
   }
 
   .phone-float-stack {
@@ -823,6 +825,30 @@
   .phone-market-float .stall-guide {
     padding-top: 0;
     padding-bottom: 0;
+  }
+
+  /* R6 N3（ww 必改）：≤700 市场浮层（z 9）横跨右栏（z 8），栏内市场
+     弹窗的站名签被扇卡盖住只剩残片、选中行被浮层 Done 压住只露
+     右尾（实测：签中心命中 = 扇卡图面、选中行中心命中 = Done 钮）。
+     667 宽里扇（528）与栏信息（232）物理上并存不了——沿 S-4
+     「栏让位」口径收口：浮层打开期间栏内市场弹窗整件让位隐藏，
+     它承载的信息改由浮层栈自带：站名进导引句（.stall-guide-station，
+     仅 ≤700 浮层里显示）、选中行 + 算式进栈内专行
+     （.panel-selected--float，仅 ≤700 显示）；金币数有左下 HUD、
+     菜谱缺口有导引句缺口片，不重复带。栏在浮层关后原样恢复 */
+  .game-screen--phone-land:has(.phone-market-float:not(:empty)) .phone-rail .popup[data-testid='panel-market'] {
+    /* 用 opacity 而非 visibility/display：弹窗结构与 aria-live
+       选中播报保留（浮层专行是视觉接棒），只是视觉上整件让位 */
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* R6 N3 配套：栈里多一行选中/算式（~36px），高度从扇块找：
+     扇 zoom 0.79→0.72（≤700 档；记号布局 28px × 0.72 ≈ 20.2 ✓，
+     见 cards.css 记号尺寸注）+ 扇顶留位 56→44（名签已随 R6 ④
+     隐藏，44 够选中上抬 + 倾斜余量）——栈高回到 ≤335 的 S-3 线 */
+  .game-screen--phone-land .phone-float-stack .stall-fan-block {
+    zoom: 0.72;
   }
 
   /* S-4（Critiquito 实测 1615.5px²）：≤700 整屏片模式下浮层栈横跨
