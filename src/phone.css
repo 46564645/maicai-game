@@ -484,6 +484,61 @@
   display: none;
 }
 
+/* R6 N6（Prof P0）：算式「12 − 3 → 9」在手机浮层里原先被塞在
+   Maybe later 与 Skip 之间的行内余空（实测 79px 宽、16px 字），
+   孩子看不清。浮层栈高在 667 已贴安全区上限、塞不下整行——
+   改法：手机档行内算式隐藏，改在竖栏 foot 的选中块下独占一行
+   （.cb-math--foot，20px 居中，与「After you buy: 9 coins」同列
+   相邻：式子与结果一眼对上）。桌面行内式（R2-14）不变 */
+.game-screen--phone-land .cb-math--inrow {
+  display: none;
+}
+.cb-math--foot {
+  display: none;
+}
+.game-screen--phone-land .cb-math--foot {
+  display: block;
+  text-align: center;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* R6 N3：浮层栈内选中/算式专行与导引句站名段——只在 ≤700 浮层里
+   出现（701+ 时栏内 foot 的选中块/算式行就是正主，栈内这份隐藏；
+   站名段同理，只补 ≤700 让位后缺的那一份） */
+.panel-selected--float {
+  display: none;
+}
+.stall-guide-station {
+  display: none;
+}
+@media (max-width: 700px) {
+  .phone-float-stack .panel-selected--float {
+    /* 一行制：Picked 短句 + 算式同行（算式的结果就是「买后剩」，
+       不再单起一行）——栈高预算 ≤335 里只占 ~36px */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    white-space: nowrap;
+    background: var(--color-surface);
+    border: 2px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: var(--space-1) var(--space-3);
+  }
+  .phone-float-stack .cb-math--float {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-float-stack .stall-guide-station {
+    display: inline;
+    font-weight: var(--font-weight-bold);
+  }
+}
+
 /* 菜市场 6 卡 / 小卖部材料卡：竖栏里排 2 行 3 列（小卖部照样 3 列紧凑），
    图标、名称、价格完整可见，不再盖住整座岛 */
 .game-screen--phone-land .stall-grid,
