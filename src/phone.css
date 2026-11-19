@@ -342,6 +342,31 @@
   display: none;
 }
 
+/* 提议浮签收满栏宽（与 .phone-rail .popup-head 的 R2-2③ 修复同型）：
+   fit-content + 居中时最小内容宽一旦比栏内宽，左右对称溢出、左半
+   先被竖栏滚动盒裁掉；stretch 让浮签盒 = 栏内宽，Yes/No 各拿半条
+   （~85px ≥48px），结构上不越界。 */
+.phone-turn .board-await {
+  align-self: stretch;
+  min-width: 0;
+}
+
+/* 浮签在场时同块的提议日志是重复信息（浮签文案已写清谁要换什么）；
+   收掉 ~22px，浮签在 scroll-padding-top（112px+safe-t）对齐后仍整颗
+   落在 375/402 高的栏口里，不用滚动（窄屏 overlay 藏日志走 Toast，
+   同口径）。 */
+.phone-turn .board-await + .board-log {
+  display: none;
+}
+
+/* 换菜卡扇首卡左扫不裁：.hand-item 绕卡底心转角（110%），最左卡
+   −10° 时左上沿左探 ~28px——扇贴栏内缘排布（.swap-row .swap-hand
+   flex-start）会被竖栏滚动盒裁掉一列。加一拍左 padding 把卡列右移，
+   旋出的部分留在框内（桌面弹窗宽度富余，只收手机档）。 */
+.game-screen--phone-land .swap-hand {
+  padding-left: var(--space-6);
+}
+
 /* 触屏没有键盘：手机横屏下「Enter / 空格」一类按键提示不显示；
    只藏带 --kbd 标记的真键盘提示，AI 家长规则说明等照显 */
 .game-screen--phone-land .btn-kbd-hint,
