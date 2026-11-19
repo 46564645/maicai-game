@@ -25,7 +25,7 @@ import { strings } from '../data/strings';
 import { useSpeech } from '../ui/useSpeech';
 import { CardIcon } from './CardIcon';
 import { KeyHint } from './KeyHint';
-import { cardArtFor, cardBgFor } from './cards/cardArt';
+import { cardArtFor, cardArtInsetFor, cardBgFor } from './cards/cardArt';
 
 export interface CardViewProps {
   icon: string;
@@ -132,7 +132,17 @@ export function CardView(props: CardViewProps) {
     <>
       <span className="card-view-art" aria-hidden="true">
         {art ? (
-          <img className="card-view-art-img" src={art} alt="" draggable={false} />
+          <img
+            className="card-view-art-img"
+            src={art}
+            alt=""
+            draggable={false}
+            style={
+              props.cardId && cardArtInsetFor(props.cardId)
+                ? { transform: `scale(${cardArtInsetFor(props.cardId)})` }
+                : undefined
+            }
+          />
         ) : (
           <span className="card-view-icon">
             <CardIcon icon={props.icon} />
