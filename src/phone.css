@@ -461,6 +461,16 @@
   font-size: var(--font-size-sm);
 }
 
+/* R6 S2：竖栏选中块两行都是完整短句、绝不折成残片——栏内内容宽
+   只有 ~166px（实测），整行 nowrap + 价格括注在手机档不渲染
+   （JSX 里 .sel-price-part 独立成片；价在卡面/买钮/算式三处都在） */
+.game-screen--phone-land .panel-selected-line {
+  white-space: nowrap;
+}
+.game-screen--phone-land .sel-price-part {
+  display: none;
+}
+
 /* 菜市场 6 卡 / 小卖部材料卡：竖栏里排 2 行 3 列（小卖部照样 3 列紧凑），
    图标、名称、价格完整可见，不再盖住整座岛 */
 .game-screen--phone-land .stall-grid,

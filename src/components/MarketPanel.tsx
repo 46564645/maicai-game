@@ -25,7 +25,7 @@ import { KeyHint } from './KeyHint';
 import { CoinBar } from './cards/CoinBar';
 import { cardArtFor } from './cards/cardArt';
 import { Hand } from './cards/Hand';
-import { metaIconLabel, type MetaIconKind } from './cards/MetaIcon';
+import { MetaIcon, metaIconLabel, type MetaIconKind } from './cards/MetaIcon';
 import { PendingChip } from './cards/PendingChip';
 import { PlayableGlow } from './cards/PlayableGlow';
 import { playSparkAt } from './cards/PlaySpark';
@@ -309,6 +309,16 @@ export function MarketPanel({
   // 还缺的菜画成小图标排在句左（代掉原教练句的文字名单）。
   // 「还能买 N 张」只在浮签右侧金币角标 ×N 一处（Game/StationPopup
   // 侧），panel-foot 不再重复出文字行。
+  // R6（ww Part 2.4）：选中卡的类别记号 + 全名进导引行——点一张卡，
+  // 导引行立刻把卡上记号的意思说全（手机/桌面同一面，≥14px）
+  const selCatIcon: MetaIconKind | null = selected
+    ? isTemptation(selected)
+      ? 'fun'
+      : missing.includes(selected)
+        ? 'list'
+        : 'food'
+    : null;
+  const selName = sel?.name ?? '';
   const stallGuide = (
     <div className="stall-guide">
       {missing.length > 0 && (
@@ -318,7 +328,15 @@ export function MarketPanel({
           ))}
         </span>
       )}
-      <span className="stall-guide-text">{strings.panel.stallIntro}</span>
+      <span className="stall-guide-text">
+        {selCatIcon ? (
+          <>
+            <MetaIcon kind={selCatIcon} /> {selName} — {metaIconLabel(selCatIcon)}
+          </>
+        ) : (
+          strings.panel.stallIntro
+        )}
+      </span>
     </div>
   );
 
@@ -492,7 +510,13 @@ export function MarketPanel({
           <p className="panel-text panel-selected" aria-live="polite">
             <span className="panel-selected-line">
               {strings.panel.selectedMark}
-              <CardIcon icon={sel.icon} /> {sel.name} ({sel.price} {coinWord(sel.price)})
+              <CardIcon icon={sel.icon} /> {sel.name}{' '}
+              {/* R6 S2：价格括注独立成片——手机竖栏只有 ~166px 内容宽，
+                  整行必折成残片；手机档藏掉这一片（价在卡面价丸/买钮/
+                  算式三处都在），只留「Picked: 名」短句一行 */}
+              <span className="sel-price-part">
+                ({sel.price} {coinWord(sel.price)})
+              </span>
             </span>
             <span className="panel-selected-line">
               {me.coins >= sel.price
