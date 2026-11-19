@@ -137,7 +137,11 @@ const bgByCardId: Record<string, string> = {
   'rec-braised-fish': '#f8deb2',
   'tmp-sticker': '#fde5b7',
   'tmp-marshmallow': '#f2e3c2',
-  'tmp-popsicle': '#e8dcce',
+  /* R6 决策 1 对齐（Thong 定：卡底 = 原画底色）：旧值 #e8dcce 是
+     偏灰的占位色，与原画主导底色 #fde9c9（全图众数采样）色相偏移
+     （R −21、G −13），改为原画自身的采样底色；其余趣味卡
+     （sticker/marshmallow/toy）表值与原画采样在正常误差内，不动 */
+  'tmp-popsicle': '#fde9c9',
   'tmp-toy': '#fbe9cc',
   'inv-popsicle': '#e8dcce',
   'inv-sticker': '#fde5b7',
