@@ -796,7 +796,10 @@ export function Game({
         )}
       </div>
 
-      <Toast entries={eventVeiled ? state.log.slice(0, -1) : state.log} />
+      <Toast
+        entries={eventVeiled ? state.log.slice(0, -1) : state.log}
+        humanId={state.humanId}
+      />
 
       {phoneLand ? (
         <>

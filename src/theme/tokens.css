@@ -286,9 +286,9 @@
   --weather-tint-windy: color-mix(in srgb, var(--color-mint) 20%, transparent);
   /* 大卡时刻：世界中心弹出 340ms（recipe/weather/dish/story 共用） */
   --moment-pop-ms: 340ms;
-  /* R2-4：事件提示条可见时长（2.5s 后自动消失）——与 Toast.tsx 的
+  /* R2-4：事件提示条可见时长（4s 后自动消失）——与 Toast.tsx 的
      TOAST_VISIBLE_MS 同值，JS 计时读不到 CSS 变量，两处要调一起调 */
-  --toast-visible-ms: 2500ms;
+  --toast-visible-ms: 4000ms;
   /* 徽章列买到卡缩略图（迷你卡砖） */
   --thumb-w: 22px;
   --thumb-h: 30px;
