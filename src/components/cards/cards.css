@@ -110,8 +110,14 @@
   margin-top: calc(var(--gem-size));
 }
 
-/* 名称横幅：底板上的名行——底板已是白底，横幅自身不再铺奶油条，
-   单行不换行，超长交给 &shy;/字号缩小 */
+/* 名称横幅：底板上的名行——底板已是白底，横幅自身不再铺奶油条。
+   S-1（Critiquito 五尺寸实测）：旧口径「单行不换行」靠 nowrap+裁切
+   兜底——摊位扇上 Cucumber 横裁 11px、Green Onion 裁 28px（667 与
+   874 同病；其余情境多年来已逐个改成 normal 折行，只剩底板默认与
+   摊位/交换/邀请/巴士几处还在裁）。新口径全域统一：卡名允许在词界
+   与 CardView 插入的 &shy; 音节断点折成两行，不缩字号、不裁字、
+   不用省略号；放得下时仍是单行，版式不跳。横幅自身保留
+   overflow:hidden 作最后防线（极端三行名宁可卡内收也不外溢）。 */
 .card-view-banner {
   align-self: stretch;
   flex: none;
@@ -124,7 +130,7 @@
 
 .card-view-banner .card-view-name {
   display: block;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
 }
 
