@@ -1262,11 +1262,10 @@
   }
 }
 
-/* 手机摊位长名兜底：94px 卡里 Marshmallow 等长名单行放不下时
-   在音节断点折两行（短名仍单行，扇高固定、版式不跳） */
-.phone-market-float .card-view-name {
-  white-space: normal;
-}
+/* 手机摊位长名折行：旧单点规则 .phone-market-float .card-view-name
+   与 cards.css 底板名 nowrap 同特异性 (0,2,0)，phone.css 导入在前
+   被压死、从未生效（S-1 实测 ws=nowrap）。折行口径已收进 cards.css
+   底板名基线（white-space: normal 全域），此处不再重复声明。 */
 
 /* 手机感想卡内收一档：卡内边距/间隙/美术地板压小，168 卡高里
    装下 三行名 + 标签（桌面同构内容实测需 186@桌面内边距） */
