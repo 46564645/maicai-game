@@ -761,6 +761,13 @@
 .app-shell:has(.popup[data-testid='panel-market']):not(:has(.game-screen--phone-land)) .toast-stack {
   top: 33vh;
 }
+/* R6 N2 续（实测修正）：33vh 车道在 1024/1280 遇上三行合并长吐司
+   （多条 bot 行动并成一条）时，吐司下缘仍压到扇上卡名（像素采样
+   1.06:1 的假低读数就是吐司盖名）——市场车道里吐司限宽 480px，
+   长文案折到至多 2 行，下缘与卡名留出间距；短吐司不受影响 */
+.app-shell:has(.popup[data-testid='panel-market']):not(:has(.game-screen--phone-land)) .toast {
+  max-width: 480px;
+}
 
 /* 合并条换行时行距收紧（单条仍是一行药丸的观感） */
 .toast-text {
