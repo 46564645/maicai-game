@@ -609,7 +609,8 @@
 }
 
 .stall-slot {
-  min-height: 120px;
+  /* T-1：空槽占位与统一卡同高，卡入槽不跳高 */
+  min-height: var(--card-h);
   border: 2px dashed var(--color-line);
   border-radius: var(--radius-card);
 }
@@ -661,23 +662,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: var(--space-2);
+  justify-items: center;
 }
 
-/* R10D（UI #7）：「全部食材」格子卡整幅可读——插画 contain 不裁中段，
-   美术区给足高度；名横幅 + 价格宝石就在卡上（CardView 自带），
-   网格与买下钮之间不再有任何游离的价签行 */
-.store-grid .card-view {
-  min-height: 152px;
-  padding: var(--space-2);
-  gap: var(--space-1);
-}
-.store-grid .card-view-art {
-  min-height: 84px;
-}
-.store-grid .card-view-art-img {
-  object-fit: contain;
-  padding: var(--space-1);
-}
+/* R10D（UI #7）：「全部食材」格子卡整幅可读——插画 contain 不裁。
+   T-1：格子卡同统一尺寸/解剖（旧 min-height 152 + 内边距 + 美术
+   地板 84 的专档废止——会把卡拉高到 152 破坏统一高） */
 .store-grid .card-view-icon {
   font-size: var(--font-size-xl);
 }
@@ -1223,35 +1213,8 @@
     gap: var(--space-2);
   }
 
-  /* 竖屏 AI 家长站（马教授 M3.7 反馈 4）：图卡改两列横排（键位徽标 + 图标 + 文字），
-     聊天区限高，打字/语音入口吸在抽屉底部 —— 390×844 首屏就能看到全部图卡、
-     「我还不知道」和打字/语音入口，不用滚动。 */
-  .parent-options .card-view {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-2);
-    text-align: left;
-  }
-
-  .parent-options .card-view-icon {
-    flex: none;
-    font-size: var(--font-size-md);
-    line-height: 1.2;
-  }
-
-  .parent-options .card-view-name {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: var(--font-size-md);
-    line-height: 1.25;
-  }
-
-  .parent-options .key-hint {
-    flex: none;
-    width: var(--space-5);
-    height: var(--space-5);
-  }
+  /* 竖屏 AI 家长站：图卡两列陈列（T-1 统一竖卡解剖，旧横排条卡
+     适配废止——新解剖纵列两区，横排 flex 会拆坏卡面） */
 
   /* 3 张图卡（如问题 1）时最后一张占满整行，「我还不知道」不再被挤成两行 */
   .parent-options > :last-child:nth-child(odd) {
