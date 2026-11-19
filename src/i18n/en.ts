@@ -201,6 +201,8 @@ export const enStrings = {
     tagTemptation: 'Fun stuff',
     /* R6：第一次进市场时提示条播一遍类别记号的意思（仅一次） */
     iconsIntro: 'Card marks: green check = On my list · carrot = Food · star = Fun stuff',
+    /* R6：锁记号的读屏名（暂时拿不到的卡） */
+    lockedLabel: "Can't get this yet",
     keyHelp: '←→ pick a card · 1/2/3 pick an action',
     lookTitle: 'Look at your recipe card',
     recipeMissing: 'Still need: {items}',

@@ -116,6 +116,7 @@ function StallCard({
                 price={info.price}
                 tagIcon={catIcon === 'list' ? undefined : catIcon}
                 mark={needed}
+                locked={!playable && !bought}
                 selected={selected}
                 testid={`action-stall-${id}`}
                 ariaLabel={

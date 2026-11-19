@@ -196,6 +196,8 @@ export const zhStrings: StringsDict = {
     tagTemptation: '诱惑',
     /* R6：第一次进市场时提示条播一遍类别记号的意思（仅一次） */
     iconsIntro: '卡上的记号：绿勾 = 菜谱里有 · 胡萝卜 = 食材 · 星星 = 诱惑',
+    /* R6：锁记号的读屏名（暂时拿不到的卡） */
+    lockedLabel: '暂时拿不到',
     keyHelp: '←→ 选卡 · 1/2/3 选操作',
     lookTitle: '看一眼你的菜谱卡',
     recipeMissing: '还缺：{items}',

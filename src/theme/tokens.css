@@ -147,6 +147,9 @@
   --shadow-pop: 0 2px 8px
       color-mix(in srgb, var(--color-shadow) 16%, transparent),
     0 24px 64px color-mix(in srgb, var(--color-shadow) 22%, transparent);
+  /* R6（ww Part 1.1）：全游戏可点卡共用一张投影规格——参数只此一处，
+     任何卡（含灰底卡）都引用它，不许各语境另调深浅 */
+  --shadow-card: var(--shadow-sm), var(--inset-light);
   /* 纸面「受光顶缘」：面板/横条/底栏的内嵌高光 */
   --inset-light: inset 0 1px 0
     color-mix(in srgb, var(--color-surface) 75%, transparent);

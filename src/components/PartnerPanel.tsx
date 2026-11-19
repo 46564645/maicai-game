@@ -95,6 +95,7 @@ function ChoiceCard({
             name={label}
             price={price}
             disabled={!playable}
+            locked={!playable}
             primary={primary}
             testid={testid}
             dataKey={dataKey}
