@@ -722,6 +722,24 @@
     right: 0;
     z-index: 9;
   }
+
+  /* S-3（Critiquito 实测）：667×375 下浮层栈高 348 在 375 高里居中，
+     Done 下缘距屏底只剩 13.5px、侵入底部 20px 安全区 6.5px。栈高
+     必须 ≤335 才能居中后上下都留 ≥20：扇顶留位 64→56（名签实测需
+     52，仍够）、栈间隙 space-3→space-2、导引句上下内边距归零，
+     合计 −16 → 栈高 332，Done 下缘距屏底 21.5px ✓ */
+  .game-screen--phone-land .phone-market-float .stall-hand {
+    padding-top: 56px;
+  }
+
+  .phone-float-stack {
+    gap: var(--space-2);
+  }
+
+  .phone-market-float .stall-guide {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
 /* 五尺寸自适应：手机右栏内宽 ~182px，桌面档选择卡扇（整卡 136×170
