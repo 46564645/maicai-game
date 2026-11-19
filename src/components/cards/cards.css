@@ -180,8 +180,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  /* 布局 28px：≤700 市场扇 zoom 降到 0.72 后渲染 ≈20.2px，
+     仍守 Part 2.1 视觉 ≥20px（26px 时只剩 ≈19.2px） */
+  width: 28px;
+  height: 28px;
   line-height: 1;
 }
 /* 类别记号（food/fun）：与价格丸同排（order 1），不另起一行——
@@ -203,10 +205,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* 布局 26px：手机市场扇整扇 zoom 0.79 后渲染 ≈20.5px，
-     守住 Part 2.1 的视觉 ≥20px（22px 时实测只剩 17px） */
-  width: 26px;
-  height: 26px;
+  /* 布局 28px：手机市场扇整扇 zoom 0.79 后渲染 ≈22px、
+     ≤700 档 0.72 后 ≈20.2px，守住 Part 2.1 的视觉 ≥20px
+     （22px 时实测只剩 17px） */
+  width: 28px;
+  height: 28px;
   flex: none;
 }
 .meta-icon svg {
@@ -289,10 +292,10 @@ button.card-view:active {
   line-height: 1;
   color: var(--color-ink);
 }
-/* 锁同记号口径：布局 26px（手机扇 zoom 后渲染 ≈20.5px ≥20px） */
+/* 锁同记号口径：布局 28px（手机扇 zoom 后渲染 ≥20px） */
 .card-view-lock svg {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: block;
 }
 
