@@ -100,6 +100,14 @@ export function cardArtFor(cardId: string): string | undefined {
 }
 
 /**
+ * 全部已登记插画 URL（含牌背，去重）——首次打开缓冲页的「真进度」
+ * 预载清单用（src/loadAssets.ts）：逐张建 Image 拉完才算数。
+ */
+export const CARD_ART_URLS: readonly string[] = [
+  ...new Set([...Object.values(artByCardId), artCardBack]),
+];
+
+/**
  * 卡 id → 插画自身底色（T-1 统一卡面，Thong 定稿）：卡面背景直接取
  * 插画的底色，图与卡融为一体（无框、无白板）。采样法：对每张
  * 1600×1600 原图取四角各 100×100 区块的均值，再取四角中位数——
