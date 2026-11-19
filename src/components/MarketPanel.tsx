@@ -525,6 +525,17 @@ export function MarketPanel({
             </span>
           </p>
         )}
+        {/* R6 N6：手机档算式改在此独占一行（行内式在手机隐藏，
+            CSS 见 phone.css .cb-math--foot）；桌面不渲染这一份 */}
+        {sel && (
+          <span className="cb-math cb-math--foot" aria-hidden="true">
+            {fmt(strings.coinbar.math, {
+              a: me.coins,
+              b: sel.price,
+              c: Math.max(0, me.coins - sel.price),
+            })}
+          </span>
+        )}
 
         {/* 桌面：主操作原地接在状态行之后（与旧版顺序一致）；
             手机横屏：已随卡扇 portal 到浮层，这里不再重复渲染 */}
