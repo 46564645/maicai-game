@@ -685,12 +685,17 @@
 /* —— Toast 动作提示 —— */
 .toast-stack {
   position: fixed;
-  top: var(--space-5);
+  /* R3 修复（ww 第 3 轮必改 2）：旧位 top:space-5 与顶栏同高，长提示
+     （max-width 90vw 居中）横向能探到右上角、盖住语言开关。整条下移
+     到顶栏之下（顶栏高 = 按钮高 56 + 壳内边距），只在棋盘区上空出现 */
+  top: calc(var(--space-5) + var(--button-height) + var(--space-2));
   left: 50%;
   transform: translateX(-50%);
-  /* R2-4：层级排在站点弹窗（.popup-backdrop z 20）与高光帘（z 22）
-     之下——有卡片弹出时提示条在卡片下面，不得盖住卡片 */
-  z-index: 15;
+  /* R2-4 + R3 修复（必改 2）：层级排在站点弹窗（.popup-backdrop z 20）、
+     高光帘（z 22）、手机竖栏（z 8）与手机浮层（z 7）之下——提示条永远
+     在卡片/面板下层，任何状态都不盖按钮；手机浮层打开时另有让位规则
+     （phone.css :has 段）直接藏条 */
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -699,7 +704,9 @@
 }
 
 .toast {
-  max-width: 90vw;
+  /* R3 修复（必改 2）：宽度封顶 560——1024 宽下居中占 232..792，
+     进不了两侧 bot 列（≤190）与顶栏动作区 */
+  max-width: min(90vw, 560px);
   padding: var(--space-2) var(--space-4);
   background: var(--color-ink);
   color: var(--color-bg);
