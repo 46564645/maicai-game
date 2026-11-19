@@ -939,10 +939,20 @@ button.card-view--selected:active,
    手机横屏紧凑档（R10C UI #3）：窄栏装不下「每卡 ≥48px 露出带」的扇，
    正式退回紧凑网格——两行不重叠，每卡完整露出（=整张点选面 ≥48px），
    无裁切、无竖排一字标签；认卡仍靠选中卡的 28px 大浮签。
+   T-1 续修：栏内扇不止市场/货架——家长图卡扇 .parent-fan（4×108+3×58
+   =282 > 栏内容宽 ~182）、换菜扇 .swap-hand、事件/邀请二选扇
+   .event-hand/.choice-hand（178 + 旋转卡外接盒再探出 ~12px）同样按
+   桌面扇几何横向溢出竖栏（实测 panel-parent 栏横向溢出 88px、卡右缘
+   x=917 越过 812 安全界）。同一套紧凑网格一并收容：折行后每卡独占
+   一行整幅可读，零旋转外接盒不再越界。
    ========================================================================== */
 
 .game-screen--phone-land .stall-hand,
-.game-screen--phone-land .store-shelf {
+.game-screen--phone-land .store-shelf,
+.game-screen--phone-land .parent-fan,
+.game-screen--phone-land .swap-hand,
+.game-screen--phone-land .event-hand,
+.game-screen--phone-land .choice-hand {
   /* T-1：卡尺寸不再缩小（统一 104×152）——窄栏靠整体等比 zoom
      （phone.css 浮层扇 0.84 / 右栏货架 0.84）与网格折行容纳 */
   --fan-push: 18px;
@@ -955,15 +965,27 @@ button.card-view--selected:active,
   overflow: visible;
 }
 .game-screen--phone-land .stall-hand .hand-item,
-.game-screen--phone-land .store-shelf .hand-item {
+.game-screen--phone-land .store-shelf .hand-item,
+.game-screen--phone-land .parent-fan .hand-item,
+.game-screen--phone-land .swap-hand .hand-item,
+.game-screen--phone-land .event-hand .hand-item,
+.game-screen--phone-land .choice-hand .hand-item {
   transform: none;
 }
 .game-screen--phone-land .stall-hand .hand-item + .hand-item,
-.game-screen--phone-land .store-shelf .hand-item + .hand-item {
+.game-screen--phone-land .store-shelf .hand-item + .hand-item,
+.game-screen--phone-land .parent-fan .hand-item + .hand-item,
+.game-screen--phone-land .swap-hand .hand-item + .hand-item,
+.game-screen--phone-land .event-hand .hand-item + .hand-item,
+.game-screen--phone-land .choice-hand .hand-item + .hand-item {
   margin-left: 0;
 }
 .game-screen--phone-land .stall-hand .hand-item--sel,
-.game-screen--phone-land .store-shelf .hand-item--sel {
+.game-screen--phone-land .store-shelf .hand-item--sel,
+.game-screen--phone-land .parent-fan .hand-item--sel,
+.game-screen--phone-land .swap-hand .hand-item--sel,
+.game-screen--phone-land .event-hand .hand-item--sel,
+.game-screen--phone-land .choice-hand .hand-item--sel {
   transform: translateY(-6px);
 }
 /* T-1：手机网格里的卡名/价格丸/内边距不再逐处收小——统一解剖
