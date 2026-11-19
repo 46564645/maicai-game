@@ -482,7 +482,8 @@
 }
 
 /* M4.5.9b：栏内卡名再小一档——6–7 字母的短名（Tomato/Carrot/Sticker）
-   整词一行放下；更长的名交给 &shy; 音节折行，不再靠硬断词塞下 */
+   整词一行放下；更长的名只在空格处折行（R6：连字符断词已关闭，
+   放不下由 CardView 拟合缩字号，地板 14px），不再靠硬断词塞下 */
 .game-screen--phone-land .stall-grid .card-view-name,
 .game-screen--phone-land .store-grid .card-view-name {
   font-size: var(--font-size-xs);
@@ -1066,15 +1067,15 @@
 }
 
 /* M4.5.9b：栏内卡名不从单词中间硬断（旧 break-word 断出「Carro t」
-   「Ginge r」，必须从验收里消失）。keep-all 不拆词、不自动断词；
-   只有 CardView 按音节插入的软连字符 &shy; 允许折行——放不下的
-   长名折成两行（Mush-room、Cucum-ber、Marsh-mallow），放得下时
-   &shy; 不可见、名字完整一行。 */
+   「Ginge r」，必须从验收里消失）。keep-all 不拆词、不自动断词。
+   R6 口径：软连字符 &shy; 已全面取消——卡名只在空格处折行
+   （Greens Soup 折成 Greens / Soup），单词本身永不拆开；单个词
+   宽于栏宽时由 CardView 的 useNameFit 缩字号（地板 14px）放下。 */
 .game-screen--phone-land .card-view-name {
   align-self: stretch;
   min-width: 0;
   word-break: keep-all;
-  hyphens: manual;
+  hyphens: none;
   overflow-wrap: normal;
 }
 
