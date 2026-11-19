@@ -345,8 +345,32 @@ describe('round-2 HUD batch (source assertions)', () => {
   it('R2-4 Toast：2.5s 自动消失、层级在弹窗之下', () => {
     expect(toastTsx).toContain('TOAST_VISIBLE_MS = 2500');
     expect(tokensCss).toContain('--toast-visible-ms: 2500ms');
-    const toastBlock = hudCss.slice(hudCss.indexOf('.toast-stack {'));
-    expect(toastBlock).toContain('z-index: 15');
+    // R3 修复（ww 第 5 轮）：层级断言改关系式——不写死 z 数值，解析
+    // 各层实际 z-index 断言相对次序：提示条必须在手机浮层（装着卡片
+    // 与按钮）、右栏、站点弹窗、高光帘之下，任何一层的数值将来调整
+    // 都不该让提示条爬到卡片/按钮上面去
+    const zOf = (css: string, selector: string): number => {
+      const i = css.indexOf(selector);
+      expect(i, `selector ${selector}`).toBeGreaterThanOrEqual(0);
+      const m = css.slice(i, i + 1500).match(/z-index:\s*(\d+)/);
+      expect(m, `z-index under ${selector}`).not.toBeNull();
+      return Number(m![1]);
+    };
+    const toastZ = zOf(hudCss, '.toast-stack {');
+    expect(toastZ).toBeLessThan(zOf(phoneCss, '.phone-market-float,'));
+    expect(toastZ).toBeLessThan(zOf(phoneCss, '.phone-rail {'));
+    expect(toastZ).toBeLessThan(zOf(hudCss, '.popup-backdrop {'));
+    expect(toastZ).toBeLessThan(zOf(boardCss, '.spotlight-veil {'));
+    // (b) 提示条不拦点击：整层 pointer-events: none，按钮照常可点
+    const toastBlock = hudCss.slice(hudCss.indexOf('.toast-stack {'), hudCss.indexOf('.toast-stack {') + 1500);
+    expect(toastBlock).toContain('pointer-events: none');
+    // (c) 提示条显示时不得被右栏/浮层整条遮住：基础规则不藏条；
+    //     手机端只在浮层打开期间让位（:has 条件式隐藏，浮层关条即回），
+    //     且手机定位锚在棋盘区中央（left 按 --rail-w 扣栏），不压右栏
+    expect(toastBlock).not.toContain('display: none');
+    expect(toastBlock).not.toContain('visibility: hidden');
+    expect(phoneCss).toContain(':has(.phone-market-float:not(:empty)) .toast-stack');
+    expect(phoneCss).toContain('calc((100vw - var(--rail-w)) / 2)');
   });
   it('R2-6 市场浮签：定稿站名 + 金币角标 ×N + 市场顶部撤 Practice 标签', () => {
     expect(gameTsx).toContain('strings.hud.marketTitle');
