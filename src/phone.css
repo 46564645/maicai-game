@@ -98,8 +98,19 @@
   display: none;
 }
 
+/* 手机横屏的可见件全部 position:fixed（岛/右栏/头像排/圆钮/浮层），
+   文档流里只剩 .game-layout 一个空壳——屏盒不给高度，.game-screen
+   的计算高就塌成 0。与桌面 ≥901px 同一味药：壳（flex 纵列）里
+   flex:1 让屏盒吃满壳内高，不是写死高度 */
+.game-screen--phone-land {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .game-screen--phone-land .game-layout {
   display: block;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .game-screen--phone-land .game-board-area {
@@ -359,14 +370,6 @@
   display: none;
 }
 
-/* 换菜卡扇首卡左扫不裁：.hand-item 绕卡底心转角（110%），最左卡
-   −10° 时左上沿左探 ~28px——扇贴栏内缘排布（.swap-row .swap-hand
-   flex-start）会被竖栏滚动盒裁掉一列。加一拍左 padding 把卡列右移，
-   旋出的部分留在框内（桌面弹窗宽度富余，只收手机档）。 */
-.game-screen--phone-land .swap-hand {
-  padding-left: var(--space-6);
-}
-
 /* 触屏没有键盘：手机横屏下「Enter / 空格」一类按键提示不显示；
    只藏带 --kbd 标记的真键盘提示，AI 家长规则说明等照显 */
 .game-screen--phone-land .btn-kbd-hint,
@@ -461,39 +464,12 @@
   font-size: var(--font-size-sm);
 }
 
-/* 菜市场 6 卡 / 小卖部材料卡：竖栏里排 2 行 3 列（小卖部照样 3 列紧凑），
-   图标、名称、价格完整可见，不再盖住整座岛 */
-.game-screen--phone-land .stall-grid,
-.game-screen--phone-land .store-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1);
-}
-
-.game-screen--phone-land .stall-grid .card-view,
-.game-screen--phone-land .store-grid .card-view {
-  min-height: var(--tap-min-size);
-  padding: var(--space-1);
-  gap: var(--space-1);
-}
-
-.game-screen--phone-land .stall-grid .card-view-icon,
-.game-screen--phone-land .store-grid .card-view-icon {
-  font-size: var(--font-size-lg);
-}
-
-/* M4.5.9b：栏内卡名再小一档——6–7 字母的短名（Tomato/Carrot/Sticker）
-   整词一行放下；更长的名交给 &shy; 音节折行，不再靠硬断词塞下 */
-.game-screen--phone-land .stall-grid .card-view-name,
-.game-screen--phone-land .store-grid .card-view-name {
-  font-size: var(--font-size-xs);
-}
-
-.game-screen--phone-land .stall-grid .card-view-price,
-.game-screen--phone-land .stall-grid .card-view-tag,
-.game-screen--phone-land .store-grid .card-view-price,
-.game-screen--phone-land .store-grid .card-view-tag {
-  font-size: var(--font-size-xs);
-}
+/* 小卖部「全部食材」格：旧 3 列紧凑档（小卡时代 ~51px 格）随 T-1 统一
+   108×144 失效——格 ~55px 放不下整卡，首列卡左探出栏左框（x=602）、
+   末列卡右缘 x=823.6 越过 812 安全界（实测）。撤掉专档回到基线
+   auto-fill（hud.css 的 minmax(120px,1fr)）：栏内容宽只能一格，
+   整卡居中纵排滚动，与栏内其它卡扇同口径；卡内解剖也不再逐处收小。
+   （.stall-grid 选择器早已无渲染方，一并废止） */
 
 /* 栏内按钮纵向排、全宽，拇指好够，≥48px */
 .game-screen--phone-land .panel-actions {
@@ -539,14 +515,17 @@
   white-space: normal;
 }
 
-/* AI 家长站图卡在栏内单列陈列（3 列时每张只剩 ~51px 放不下统一卡）：
-   T-1 后卡是统一 108×144 竖卡（旧横排条卡适配废止——新解剖是
-   美术区 + 文字区纵列，横排 flex 会把两区并排拆坏）。单列居中、
-   栏内滚动，卡面解剖与全站一致 */
-.game-screen--phone-land .parent-options {
-  grid-template-columns: 1fr;
-  gap: var(--space-2);
-  justify-items: center;
+/* AI 家长站图卡在栏内单列陈列：旧 .parent-options 网格规则随 R10
+   Slice B 改走 .parent-fan 图卡扇而失效（选择器已死）；T-1 续修把
+   「窄栏纵排居中」移进 cards.css 的栏内扇紧凑网格统一处理 */
+
+/* 家长站打字行：input 的 min-width:auto = min-content（实测 ~332px）——
+   ~166px 栏内一行放不下时既不缩也不换行，整枚顶出栏右缘（x=962，
+   栏横向溢出 88px）。与 hud.css ≤640px 竖屏同口径：min-width:0 +
+   基础宽收小，行内容得下则随 flex 伸展 */
+.game-screen--phone-land .parent-input {
+  flex: 1 1 120px;
+  min-width: 0;
 }
 
 /* 提议气泡收进栏宽 */
