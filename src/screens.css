@@ -85,6 +85,16 @@ button.card-view--selected:not(:disabled):active {
   font-size: var(--font-size-xl);
 }
 
+/* 右上角语言开关（.lang-toggle--corner，z60 固定钉位：两段 ≥52px
+   胶囊 + 右缩进，整条带约 130px）常占右上——感想页标题靠左排、
+   右端让出整条开关带，任何视口宽下标题右缘都进不了开关区。
+   667×375 旧版标题横贯到右上角压住开关（只降字号挡不住宽文案） */
+.intro-shell[data-testid='screen-reflection'] .intro-title {
+  align-self: flex-start;
+  max-width: calc(100% - (3 * var(--tap-min-size) + var(--space-2)));
+  text-align: left;
+}
+
 /* —— 开饭长桌（G6：浅色桌面上 4 张盘子卡并排，竖屏 2×2）—— */
 .feast-table {
   display: grid;
