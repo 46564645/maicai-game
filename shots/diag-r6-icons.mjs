@@ -50,11 +50,14 @@ const rows = await page.evaluate(() => {
     const iconEl = view.querySelector('.meta-icon');
     const kind = iconEl ? [...iconEl.classList].join(' ').match(/meta-icon--(\w+)/)?.[1] : null;
     const bg = parse(getComputedStyle(view).backgroundColor);
+    const artR = view.querySelector('.card-view-art')?.getBoundingClientRect();
+    const cardR = view.getBoundingClientRect();
     out.push({
       name: view.querySelector('.card-view-name')?.textContent?.trim(),
       iconKind: kind,
       iconPx: iconEl ? +iconEl.getBoundingClientRect().width.toFixed(1) : null,
       iconContrast: kind ? +ratio(ICON_FG[kind], bg).toFixed(2) : null,
+      artShare: artR ? +(artR.height / cardR.height).toFixed(3) : null,
       cardBg: `rgb(${bg.join(',')})`,
     });
   }
