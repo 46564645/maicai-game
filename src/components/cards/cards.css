@@ -1157,10 +1157,12 @@ button.card-view:active {
   height: 100%;
 }
 .card-view-speak-btn {
-  /* T-1：朗读钮从卡面右上角（压美术区）移到右下角（文字区一侧）——
-     图上零覆盖的口径对控件同样成立 */
+  /* T-1 曾移到右下（图上零覆盖），但 R6 N7 实测：右下角 51px 徽标
+     压住居中价丸右端 269px²（Yes 卡）——价是数据、图角是留白，
+     ww 口径价优先：徽标回右上角外挂（半出卡界，压到的只是
+     选择卡图的角落留白），价丸完整可见（复测 ∩ = 0） */
   position: absolute;
-  bottom: -8px;
+  top: -8px;
   right: -8px;
   z-index: 5;
   min-width: 34px;
