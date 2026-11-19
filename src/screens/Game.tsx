@@ -323,13 +323,13 @@ export function Game({
   );
 
   /* R10D（UI #8 / play #4）：回合条换成「下一位」高亮的小头像片——
-     与选中卡同语言的上抬+描边，不识字孩子也认得出该谁了；
-     bot 片上叠性格小徽（非色彩线索）。 */
+     与选中卡同语言的上抬+描边，不识字孩子也认得出该谁了。
+     性格小徽已撤：性格只活在详情层（点头像的 ProfileCard 高光卡、
+     伙伴站详情），常驻面不再摆图标+缩写。 */
   const orderChips = (state.turn?.order ?? []).map((id) => {
     const p = state.players.find((x) => x.id === id);
     if (!p) return null;
     const gain = lapGainOf(state, p.id);
-    const trait = botTrait(p);
     const isNext = nextId === id;
     return (
       <span
@@ -358,12 +358,6 @@ export function Game({
             )}
           </span>
         </span>
-        {trait && (
-          <span className={'bot-trait bot-trait--' + trait.key} aria-hidden="true">
-            {trait.icon}
-            {trait.label}
-          </span>
-        )}
         {isNext && <span className="sr-only">{strings.hud.nextUp}</span>}
       </span>
     );
@@ -416,12 +410,6 @@ export function Game({
             }
             key={lastLog.id}
           >
-            {trait && (
-              <span className="think-trait" aria-hidden="true">
-                {trait.icon}
-                {trait.label}
-              </span>
-            )}
             {think}
           </p>
         )}
@@ -819,7 +807,8 @@ export function Game({
               return (
                 <span className="phone-bot-wrap" key={b.id}>
                   {/* R10C：心里话气泡也贴到手机小头像上；R10D 起按圈数撤
-                      （botThink 内部判 lap），气泡带性格徽 + 按人配色 */}
+                      （botThink 内部判 lap），气泡描边按人配色（性格
+                      小徽已撤——全词性格只在点头像的高光卡里） */}
                   {(() => {
                     const t = botThinkLine(b, lastLog, state.lap);
                     return t ? (
@@ -830,11 +819,6 @@ export function Game({
                         }
                         key={lastLog.id}
                       >
-                        {trait && (
-                          <span className="think-trait" aria-hidden="true">
-                            {trait.icon}
-                          </span>
-                        )}
                         {t}
                       </span>
                     ) : null;
@@ -860,15 +844,6 @@ export function Game({
                     <span className="phone-bot-avatar" aria-hidden="true">
                       {botIcon(b)}
                     </span>
-                    {trait && (
-                      <span
-                        className={'bot-trait bot-trait--' + trait.key}
-                        aria-hidden="true"
-                      >
-                        {trait.icon}
-                        {trait.label}
-                      </span>
-                    )}
                     {/* R10E（§4）：币数画成迷你金币点；
                         R1-E4：旁边补可见数字，金币只作辅助（读屏走 aria-label）
                         R2-9：关掉溢出尾徽——「+」只表示这一圈拿到的钱 */}
