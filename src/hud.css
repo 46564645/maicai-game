@@ -798,6 +798,23 @@
   right: var(--space-5);
 }
 
+/* 提议浮签在场时撤掉角落气泡（.bot-slot 只在非手机布局出现）：
+   双列槽位放不下它——底条 .board3d-overlay 吸在棋盘区底缘
+   （z2 > 列 z1 层叠），提议时整条 ~222px 高、顶缘探进列区；
+   左列下锚位气泡钉在列底，No 钮整颗被裁在底条左上缘
+   （「提议卡左列裁边」），左右两列上锚位气泡的按钮下沿同样探进
+   条顶 ~15–47px（1024×768 实测）。收槽宽/抬锚位都没有完整解：
+   列内垂直空间不够 300px 高的气泡整颗躲开底条。浮签卡是
+   ww 定稿的第一回应面（文案+两件菜图+Yes/No，键盘 1/2 键位
+   也挂到浮签按钮上），角落气泡只作同命令的冗余入口——裁边的
+   半成品不如不留，display:none 让 e2e 布局盒过滤与读屏树同时
+   略过它（手机横屏栏内气泡是流内副入口，不受影响）。 */
+@media (min-width: 901px) {
+  .game-screen:has(.board-await) .bot-slot .speech-bubble {
+    display: none;
+  }
+}
+
 .speech-bubble-actions {
   display: flex;
   flex-wrap: wrap; /* 放不下就整枚换行，绝不挤出气泡边缘 */

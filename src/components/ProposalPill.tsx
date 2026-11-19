@@ -9,9 +9,12 @@
  * 不是唯一入口；两边走同一条 RESPOND_SWAP / RESPOND_INVITE 命令。
  * 不设任何计时、不自动回应，等孩子自己点（团队第 2 轮更正）。
  *
- * 按钮不挂 data-key：数字键 1/2 已由气泡按钮占位（useHotkeys 取首个
- * 命中），这里再挂会双绑定；键盘用户走气泡，触屏/鼠标用户走本卡。
+ * 键位：Yes/No 挂 data-key 1/2（与气泡同编号、同命令）。桌面 ≥901px
+ * 列内气泡放不下整颗（被底条裁边，见 hud.css）而 display:none——
+ * 本卡接过键位成为唯一键盘面；手机栏内气泡可见时 1/2 首个命中落在
+ * 栏内更靠前的本卡上，两条路径回同一条 RESPOND_* 命令。
  */
+import { useEffect, useRef } from 'react';
 import { cards, getIngredient } from '../data/cards';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
@@ -44,6 +47,14 @@ export function ProposalPill({
   proposal: Proposal;
   onRespond: (accept: boolean) => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  /* ≤900 单列（非触屏）时浮签随 boardOverlay 落在文档流中后段——挂载
+     时滚进视野，Yes/No 不停留在首屏折线下（874×402 实测要滚 ~150px）；
+     桌面底条/手机栏顶本就在视野内，block:'nearest' 零位移。手机栏内
+     滚动位仍由 Game.tsx scrollRailToPill 对齐（同目标，后执行者生效）。 */
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
   const invite = proposal.inviteCardId
     ? cards.invites.find((i) => i.id === proposal.inviteCardId)
     : null;
@@ -58,7 +69,12 @@ export function ProposalPill({
         give: cardName(proposal.giveCardId ?? ''),
       });
   return (
-    <div className="board-await" data-testid="await-proposal" aria-live="polite">
+    <div
+      ref={ref}
+      className="board-await"
+      data-testid="await-proposal"
+      aria-live="polite"
+    >
       <p className="board-await-text">{text}</p>
       <div className="board-await-thumbs" aria-hidden="true">
         {invite ? (
@@ -75,7 +91,9 @@ export function ProposalPill({
       <div className="board-await-actions">
         <Button
           variant="primary"
+          keyHint="1"
           data-testid="proposal-yes"
+          data-key={1}
           onClick={() => onRespond(true)}
         >
           {strings.bubble.proposalYes}
@@ -83,7 +101,9 @@ export function ProposalPill({
         <Button
           variant="secondary"
           className="board-await-no"
+          keyHint="2"
           data-testid="proposal-no"
+          data-key={2}
           onClick={() => onRespond(false)}
         >
           {strings.bubble.proposalNo}

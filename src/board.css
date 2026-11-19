@@ -136,6 +136,10 @@
   align-items: center;
   gap: var(--space-2);
   max-width: 100%;
+  /* 浮签能收进比它最小内容宽更窄的容器：flex 子项 min-width:auto 时
+     最小内容宽会把盒子对称撑出容器、居中容器里左半先被裁（与
+     .phone-rail .popup-head 的 R2-2③ 裁边同型）。 */
+  min-width: 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-card);
   background: var(--stage-pill-bg);
@@ -191,6 +195,12 @@
   background: var(--color-ink);
   color: var(--stage-pill-fg);
   border-color: var(--color-ink);
+}
+
+/* 墨蓝底上的数字键徽标反色（同 .btn.btn--navy .key-hint 口径） */
+.board-await-no .key-hint {
+  background: var(--key-hint-bg-on-primary);
+  color: var(--key-hint-fg-on-primary);
 }
 
 /* 3D overlay 横排里浮签卡整行展开（同 .board-log 的整宽口径） */
