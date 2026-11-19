@@ -600,6 +600,16 @@
   height: var(--card-h);
   margin: 0 auto;
 }
+/* R3 修复（必改 3a）：牌面名可折行、全名可见——旧 nowrap 在 104 卡上
+   把「An extra egg」横溢出（实测 dW 42+）；翻牌瞬间露出的就是这张脸 */
+.deck .card-view-banner {
+  overflow: visible;
+}
+.deck .card-view-name {
+  white-space: normal;
+  word-break: keep-all;
+  hyphens: manual;
+}
 .deck-under,
 .deck-top {
   position: absolute;
@@ -848,11 +858,9 @@
   height: 22px;
   font-size: var(--font-size-xs);
 }
-/* 牌堆在窄栏里也小一号 */
-.game-screen--phone-land .deck {
-  width: var(--card-w-sm);
-  height: var(--card-h-sm);
-}
+/* R3 修复（必改 3a 关联）：牌堆在窄栏里不再小一号——64×92 时牌面
+   名可用宽只剩 ~16px（874 实测 dW 111）；与桌面同尺寸 104×144，
+   右栏 184 内宽放得下。牌面名同天气/故事卡口径可折行（见 .deck 段） */
 /* 栏内容器窄：投放区/跳过全部全宽竖排，一行一个动作，
    标签横排整行可读（无竖排一字列） */
 .game-screen--phone-land .drop-row {
@@ -1096,18 +1104,41 @@
   gap: var(--space-4);
   padding: var(--space-3) 0;
 }
-/* 落定天气：小天气卡，等转盘（--wheel-ms）停稳后淡入——不抢剧透。
-   R10C（motion #6）：延迟与转盘时长走同一 token，转盘慢下来它才到 */
+/* 落定天气：天气缩略卡，等转盘（--wheel-ms）停稳后淡入——不抢剧透。
+   R10C（motion #6）：延迟与转盘时长走同一 token，转盘慢下来它才到。
+   R3 修复（ww 必改 3a）：旧 64×92 小卡里名横幅可用宽只剩 ~24px，
+   「Sunny」被裁成「Su」——卡放宽到 88×118、内边距收一档，名改为
+   可折行（词界/音节软连字符），全名完整可见、不缩字 */
 .event-weather {
   flex: none;
-  width: var(--card-w-sm);
-  height: var(--card-h-sm);
+  width: 88px;
+  height: 118px;
   animation: event-weather-in var(--motion-med) var(--ease-spring)
     calc(var(--wheel-ms) + 120ms) backwards;
 }
 .event-weather .card-view {
   width: 100%;
   height: 100%;
+  /* 名宽终调：卡内边距再收一档（space-2→space-1），名宽 +8px，
+     「Sunny」dW 2→0（874 实测迭代） */
+  padding: var(--space-1);
+}
+.event-weather .card-view-banner {
+  overflow: visible;
+}
+.event-weather .card-view-name {
+  white-space: normal;
+  word-break: keep-all;
+  hyphens: manual;
+}
+/* 名可用宽再腾一档：底板内边距 space-2→space-1、横幅横向内边距归零
+   ——88 卡内名宽 40→64px，「Sunny」20px 全名单行放得下（实测 dW 10→0） */
+.event-weather .card-view-board {
+  padding: var(--space-1);
+}
+.event-weather .card-view-banner {
+  padding-left: 0;
+  padding-right: 0;
 }
 @keyframes event-weather-in {
   from {
@@ -1140,6 +1171,7 @@
 .event-story {
   flex: 1 1 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2);
@@ -1158,12 +1190,28 @@
   width: 100%;
   height: 100%;
 }
+/* R3 修复（必改 3a）：故事卡名同天气卡口径——可折行、全名可见。
+   旧版横幅 nowrap 把「An extra egg」裁成「An ext…」 */
+.event-story-art .card-view-banner {
+  overflow: visible;
+}
+.event-story-art .card-view-name {
+  white-space: normal;
+  word-break: keep-all;
+  hyphens: manual;
+}
 .event-story-text {
-  flex: 1 1 auto;
+  flex: 1 1 140px;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   line-height: 1.5;
   color: var(--color-ink);
+}
+/* R3 修复（必改 3b）：「Tap to go on」真按钮——独占故事卡下方一整行，
+   高 ≥48（.btn 基础高 56），不再是挤在正文右侧的小丸 */
+.event-story-next {
+  flex: 1 1 100%;
+  min-height: var(--tap-min-size);
 }
 /* 花钱/免费二选一：两张卡——R10C 放大到名字整幅可读，允许换行。
    R10D（education #7）：花钱卡多了余款预告行（tag「花 p 币 · 还剩 n 币」），

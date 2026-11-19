@@ -561,7 +561,6 @@
 .popup .panel-body > .panel-subtitle,
 .popup .panel-foot > .panel-subtitle,
 .popup .panel-selected,
-.popup .weather-result,
 .popup .panel-keyhelp,
 .popup .chat-system,
 .popup .deck-hint,
@@ -575,6 +574,14 @@
   backdrop-filter: blur(var(--stage-blur));
   -webkit-backdrop-filter: blur(var(--stage-blur));
   color: var(--color-ink);
+}
+
+/* S-5：结果标题在弹窗里同样用不透明白胶囊（基础 .weather-result 已
+   定义）——不沿用浮丸组的 84% 半透明衬底，保证标题对比按纯白面计 */
+.popup .weather-result {
+  background: var(--color-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* R10E（§1）：钱包两栏合进一只浮卡、求助牌整页一张卡——
@@ -999,6 +1006,20 @@
 .weather-result {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
+  /* S-5（ww 建议）：结果标题「It is Sunny!」旧版墨蓝字直接压在压暗
+     的棋盘上无衬底——抗锯齿边缘对比只剩 4.5–4.7:1。改白胶囊衬底
+     （不透明纯白丸）：字落在胶囊上，对比按胶囊面复测（见 R10_DESIGN
+     第 5 轮记录）。手机天气浮层里它不在 .popup 内、原先的浮丸组规则
+     够不着，衬底必须落在基础规则上才两处都覆盖 */
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
 }
 
 /* —— AI 家长站：聊天气泡（G5）—— */
@@ -1388,9 +1409,9 @@
 .moment-tap {
   padding: 2px var(--space-3);
   border-radius: var(--radius-button);
-  background: var(--stage-note-bg);
-  backdrop-filter: blur(var(--stage-blur));
-  -webkit-backdrop-filter: blur(var(--stage-blur));
+  /* S-5：与结果标题同口径——浮在棋盘上的提示字改不透明白衬底，
+     不再用 84% 半透明浮丸（抗锯齿边缘对比不足） */
+  background: var(--color-surface);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   color: var(--color-ink);
@@ -1445,27 +1466,10 @@
   animation: story-sink 220ms var(--ease-in-out) forwards !important;
 }
 
-/* 故事卡变按钮：样式照旧（卡即按钮），只补指针与聚焦 */
-button.event-story {
-  border: 2px solid var(--color-ink);
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-}
-button.event-story:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.event-story-tap {
-  align-self: center;
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-button);
-  background: var(--stage-note-bg);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-muted);
-}
+/* R3 修复（必改 3b）：故事卡不再整卡是按钮（EventPanel 已改 div +
+   .event-story-next 真按钮），旧 button.event-story 与 .event-story-tap
+   小丸规则废止——按钮样式走 .btn 基础，布局走 cards.css 的
+   .event-story-next（独占一行、≥48px） */
 
 /* —— 天气布景（§2）：落定天气给 DOM 洗一层同色 —— */
 .game-screen.weather--sunny {
