@@ -596,9 +596,13 @@
 .phone-market-float,
 .phone-weather-float {
   position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
+  /* R3 修复（ww 第 3 轮必改 1）：浮层盒先收进安全区——旧版 left:0 让
+     584px 浮层栈在棋盘区（612px）里居中后卡扇/Buy/Done 左缘落在
+     x≈14，压进左侧 62px 安全区。层盒改为 safe-l 起、safe-t/safe-b
+     上下收，栈在安全区内居中（栈宽随之收窄，见下方定尺注释） */
+  top: var(--safe-t);
+  left: var(--safe-l);
+  bottom: var(--safe-b);
   right: var(--rail-w);
   z-index: 7; /* 棋盘（0）之上、右竖栏（8）与左上/左下 chrome（10）之下 */
   display: flex;
@@ -638,22 +642,51 @@
   align-items: center;
 }
 
-/* 浮层里卡扇定尺单行网格：6 张 × 94 + 5 × 4 间隙 = 584 ≤ 596；
-   卡高 126，名签区（浮层档名签 20px 字 + 8 偏移 + 选中上抬 6 =
-   54 ≤ 64）收进 padding-top；特异性压过 cards.css 紧凑档 */
+/* 浮层里卡扇定尺单行网格：卡高 126，名签区（浮层档名签 20px 字 + 8
+   偏移 + 选中上抬 6 = 54 ≤ 64）收进 padding-top；特异性压过
+   cards.css 紧凑档。
+   R3 修复（必改 1）：浮层盒左收 safe-l(62) 后可用宽 = 874 − 62 −
+   竖栏 262 = 550；卡宽 94 → 86：6 张 × 86 + 5 × 4 间隙 = 536 ≤ 550，
+   栈居中后左缘 ≈69（首卡旋转包围盒再让 ~1.5 → ≈67.5 ≥ 62 ✓），
+   Buy/Done 随栈宽同缘。卡名在 86 宽下按 &shy; 音节折两行（S-1 口径：
+   不缩字号、不裁字），美术区 flex 相应让高、原图仍整幅 contain。 */
 .game-screen--phone-land .phone-market-float .stall-hand {
-  --hand-card-w: 94px;
+  --hand-card-w: 86px;
   --hand-card-h: 126px;
   flex-wrap: nowrap;
   padding-top: 64px;
 }
 
 /* 浮层内投放区回到横排一行（盖过紧凑档的全宽竖排）：篮/夹平分，
-   算式与 Skip 贴行尾；高度压到 tap-min 一档，Done 整行 */
+   算式与 Skip 贴行尾；高度压到 tap-min 一档，Done 整行。
+   R3 修复（必改 1 续）：浮层盒收进安全区后可用宽 550 < 旧栈宽 584，
+   投放行的自然宽（键位片 + 算式 + Skip 内边距 ≈ 591）反过来把栈顶
+   满、Buy 被挤折行（高 62）、整栈塞满安全高 20..382 零裕量。浮层内
+   瘦身：键位片不显示（触屏无键盘，与栏内口径一致）、投放区横内边距
+   降一档、算式降一档字号、Skip 横内边距降一档——行宽回到卡扇宽
+   536 内，Buy 单行 48，整栈恢复 348 高（y 27..375）。 */
 .game-screen--phone-land .phone-market-float .drop-row {
   flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+.game-screen--phone-land .phone-market-float .drop-row .key-hint {
+  display: none;
+}
+
+.game-screen--phone-land .phone-market-float .drop-zone {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.game-screen--phone-land .phone-market-float .cb-math--inrow {
+  font-size: var(--font-size-sm);
+}
+
+.game-screen--phone-land .phone-market-float .drop-row > .btn {
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
 }
 
 .game-screen--phone-land .phone-market-float .drop-zone {
