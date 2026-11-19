@@ -289,6 +289,19 @@
   overflow-y: auto;
 }
 
+/* R6 复拍修复：竖栏只有 182px 内容宽，选择卡扇（.choice-hand，
+   两张 108 卡横扇 ≈230px）横排必然把第二张挤出栏外裁掉——
+   栏内改纵叠（一列居中，卡不缩放、点击面不变），与换菜提议
+   「纵叠入栏」的既有口径一致。桌面扇形不受影响 */
+.game-screen--phone-land .phone-rail .choice-hand {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.game-screen--phone-land .phone-rail .choice-hand .hand-item {
+  transform: none;
+}
+
 .phone-turn {
   flex: none;
   display: flex;
