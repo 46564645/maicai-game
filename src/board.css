@@ -459,7 +459,11 @@
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
-    overflow-wrap: break-word;
+    /* 只在词界折行：break-word 曾把「Parent Stop」从词中间断成两行；
+       min-width 兜底最长词宽——再窄就压日志行（它有省略号），
+       状态文字绝不从词中间断、也不溢出到相邻元素 */
+    min-width: min-content;
+    overflow-wrap: normal;
   }
 }
 
@@ -665,10 +669,9 @@
 
 .lap-card-order {
   color: var(--color-muted);
-  /* UI 迭代 R3：「Sprout→Steady→Zip→Tag」是无空格长串，在 190px 列里
-     放不下会整行溢出卡外甚至顶出屏幕右缘（基线截图实测）——
-     允许在任意位置折行，文案一字不改 */
-  overflow-wrap: anywhere;
+  /* 旧「Sprout→Steady→Zip→Tag」无空格长串曾靠 overflow-wrap:anywhere
+     硬折——会把词从中间断开（验收抓到过半截词）。R10D 起回合条换成
+     .order-chip 小片（下方规则），长串不再渲染，硬断行一并撤除 */
 }
 
 /* ==========================================================================

@@ -1,7 +1,8 @@
 /**
  * App.tsx —— useGame + useBotDriver + 按 phase 路由屏幕 + 覆盖层宿主。
  * 覆盖层：求助卡（H）> 钱包抽屉（W）> 演示条（D）；Esc 关最上层。
- * 演示条：?demo=1 初始打开；D 开合（层栈 'demo' 为准，flags.demo 同步记录）。
+ * 演示条：仅 VITE_DEMO_BAR=1 的构建才有；此时 ?demo=1 初始打开、
+ * D 开合（层栈 'demo' 为准，flags.demo 同步记录）。常规/生产构建不渲染。
  */
 import { useEffect, useRef } from 'react';
 import type { Command } from './game/types';
@@ -49,10 +50,12 @@ export default function App() {
   // 横屏 → 右竖栏布局（app-shell--phone-land）。电脑/平板不受影响。
   const phoneMode = usePhoneMode();
 
-  // 演示条只在 URL 带 ?demo=1 时出现（M4.5.6：正式版默认不显示，
-  // D 键不再单独唤出——只在 demo 会话内负责开合）
+  // 演示条只在演示构建 + URL 带 ?demo=1 时出现（M4.5.6：正式版默认不显示，
+  // D 键不再单独唤出——只在 demo 会话内负责开合；
+  // R11：VITE_DEMO_BAR !== '1' 的常规/生产构建整路封死，绝不渲染）
   const demoAllowed = useRef(
-    new URLSearchParams(window.location.search).get('demo') === '1',
+    import.meta.env.VITE_DEMO_BAR === '1' &&
+      new URLSearchParams(window.location.search).get('demo') === '1',
   ).current;
 
   // ?demo=1：挂载时自动打开演示条
