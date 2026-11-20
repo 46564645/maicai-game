@@ -2,9 +2,10 @@
  * CardView.tsx —— 通用卡面。版式（T-1 统一卡面，Thong 2026-11-19 定稿，
  * 取代上一版白底板模板）：全站一张卡——统一尺寸（--card-w × --card-h，
  * 104×152）、统一解剖，无逐屏尺寸（个别物理放不下的窄栏用整体等比
- * zoom，见 phone.css，属已申报的例外）。卡面底色 = 插画自身底色
- * （cardArt.ts 的 cardBgFor 采样表），原图整幅 contain 直接放在卡面
- * 上：无框、无边框盒、无白板、无裁剪；图占上方约 2/3，全部文字
+ * zoom，见 phone.css，属已申报的例外）。卡面底色 = 全站统一暖白
+ * （Thong 2026-11-20 定稿：纯暖白底卡 + 透明 PNG 直贴，cardArt.ts
+ * 的 CARD_BASE_BG），透明插画整幅 contain 直接放在卡面上：无框、
+ * 无边框盒、无白板、无裁剪；图占上方约 2/3，全部文字
  * （卡名/价格金币/类别/标签/✓/键位徽标）排在下方约 1/3 的文字区
  * （.card-view-text），图上零文字零角标。长名只在空格处折行
  * （R6 口径：连字符断词关闭，不再插软连字符）；放不下时字号逐级
@@ -115,8 +116,9 @@ export function CardView(props: CardViewProps) {
     .filter(Boolean)
     .join(' ');
   const art = props.cardId ? cardArtFor(props.cardId) : undefined;
-  // T-1：卡面底色取插画自身底色（采样表在 cardArt.ts）——图与卡底
-  // 同色融合，无框无白板。无图卡不设，走 CSS 默认卡面色。
+  // 卡面底色：全站统一暖白（cardArt.ts 的 CARD_BASE_BG，Thong
+  // 2026-11-20 定稿）——透明 PNG 直贴底卡，无框无白板。无图卡不设，
+  // 走 CSS 默认卡面色（--card-bg-default，同值）。
   const bg = props.cardId ? cardBgFor(props.cardId) : undefined;
   const rootStyle = bg
     ? ({ '--card-bg': bg } as CSSProperties)
