@@ -228,7 +228,7 @@
   --card-h: 144px;
   /* 无插画卡（emoji 回退）的默认卡面色：取采样底色的中枢奶油色，
      与有图卡同族（采样区间 #e8dcce–#fcf1df，中枢约 #fce9c8） */
-  --card-bg-default: #fce9c8;
+  --card-bg-default: #fff6e9;
   /* 扇形：两侧递增转角上限、弧线下沉系数、悬停时邻卡让位距离、每卡露出带 */
   --fan-deg: 10deg;
   --fan-arc-drop: 4px;

@@ -3,7 +3,7 @@
  *
  * 进度口径：total = 任务条数；每完成一条（真实网络/解析动作）算一格，
  * 没有任何定时器/假动画成分。条目：
- *   - 卡面插画（cardArt.ts 登记的全部 webp + 牌背）→ new Image()
+ *   - 卡面插画（cardArt.ts 登记的全部透明 PNG + 牌背）→ new Image()
  *   - 3D 棋盘代码分包（SceneWarmup 入口，与 App 暖机同一 specifier）
  *   - 站点道具 + 棋子 GLB（Scene/StationProps/Piece 用到的整表）→ fetch
  *   - HDRI 环境图 → fetch（预测会开 env 反光才列，见 predictFlags）
