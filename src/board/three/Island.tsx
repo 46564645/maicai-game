@@ -157,8 +157,10 @@ function FoamRing() {
   const far = useRef<THREE.Mesh>(null);
   useAmbient(90, (t) => {
     const k = Math.sin(t * 2.1); // ~3s 一轮呼吸
-    nearMat.opacity = 0.45 + k * 0.12;
-    farMat.opacity = 0.26 + Math.sin(t * 2.1 + 1.3) * 0.08;
+    // opt/visual V4：泡沫基线抬高（近环 0.45→0.58、远环 0.26→0.34），
+    // 岸线在取景距离不再只是一道淡晕
+    nearMat.opacity = 0.58 + k * 0.12;
+    farMat.opacity = 0.34 + Math.sin(t * 2.1 + 1.3) * 0.08;
     near.current?.scale.setScalar(1 + k * 0.012);
     far.current?.scale.setScalar(1 + Math.sin(t * 2.1 + 1.3) * 0.018);
   });
@@ -302,6 +304,12 @@ export function Island({ shadows }: { shadows: boolean }) {
     return t;
   }, []);
 
+  // opt/visual V4：水面缓漂——噪声贴图极慢偏移（整周期 ~2 分钟），
+  // 近岸与外海的 bump 一起动，水面不再是一张静止的平色
+  useAmbient(140, (t) => {
+    waterBump.offset.set((t * 0.008) % 1, (t * 0.005) % 1);
+  });
+
   return (
     <group>
       {/* 岛体（盖=草地色顶面，壁=奶油侧面）；旋转后厚度向下，顶面在 TOP_Y */}
@@ -352,7 +360,9 @@ export function Island({ shadows }: { shadows: boolean }) {
         />
       </mesh>
 
-      {/* 近岸浅水：渐变圆盘（近岸浅→外缘深），外缘与深水同色 → 无缝过渡 */}
+      {/* 近岸浅水：渐变圆盘（近岸浅→外缘深），外缘与深水同色 → 无缝过渡。
+          opt/visual V4：与深水共用同一张噪声 bump（repeat 14 在圆盘
+          UV 上 ≈2.3 世界单位/特征），近岸也有缓漂的波光 */}
       <mesh position-y={-0.72} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[16, 48]} />
         <meshStandardMaterial
@@ -360,6 +370,8 @@ export function Island({ shadows }: { shadows: boolean }) {
           roughness={0.62}
           metalness={0}
           envMapIntensity={0.3}
+          bumpMap={waterBump}
+          bumpScale={0.08}
         />
       </mesh>
 
