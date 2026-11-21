@@ -437,6 +437,12 @@
   display: none;
 }
 
+/* G3 的全屏遮罩缘模糊是弹窗四缘用的；栏内弹窗走 G5 竖栏端缘版，
+   同一枚 GradualBlur，这里关掉弹窗自带的四缘层 */
+.phone-rail .popup-backdrop > .gradual-blur {
+  display: none;
+}
+
 /* R10E：栏内头丸缩小一档（仍是半透明墨丸） */
 /* R2-2 ③：桌面 .popup-head 是 align-self:center 的内容宽浮丸——
    栏内内容区只有 ~182px，丸的最小内容宽（站名 + 不换行的目标小片
