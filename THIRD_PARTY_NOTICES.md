@@ -149,9 +149,11 @@ the following restrictions:
 `motion`（motion.dev）重写——实现代码为本仓库改写，借的是组件设计与变体语义：
 
 - Animated Content → `src/components/motion/AnimatedContent.tsx`
-  （入场揭示包装器：slide/scale/blur/pop/rise/quest 变体；gsap 版改写为 motion 弹簧）
+  （入场揭示包装器：slide/scale/blur/pop/pop-x/rise/quest/moment 变体；
+  gsap 版改写为 motion 弹簧）
 - Fade Content → `src/components/motion/FadeContent.tsx`
-  （淡入+淡出包装器：fade/fade-down/blur/sink 变体；gsap 版改写为 motion tween）
+  （淡入+淡出包装器：fade/fade-down/blur/sink/pocket 变体；gsap 版改写为
+  motion tween，内包 AnimatePresence 管退场后再卸载）
 - Flip Card → `src/components/motion/FlipCard.tsx`
   （front/back 双面 rotateY 翻卡；motion 弹簧翻面）
 - Star Border → `src/components/motion/StarBorder.tsx`
