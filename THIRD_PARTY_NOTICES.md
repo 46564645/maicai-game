@@ -202,3 +202,5 @@ the following restrictions:
 - Text Type → `src/components/TextType.tsx`（D11 提议气泡逐字现身 +
   点按即补全；gsap 设计改写为 rAF 节流逐字显隐，字符原位占位不抖
   行高；短句专用，总时长封顶 ~2.4s）。
+- Blur Text → `src/components/BlurText.tsx`（D14 天气大卡标题逐词
+  柔焦 resolve；原组件基于 motion，本版同库裁剪为按词一次到位）。

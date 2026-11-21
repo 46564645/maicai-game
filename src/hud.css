@@ -1857,3 +1857,23 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   WS4 D14：收编 BlurText（React Bits，MIT + Commons Clause）的天气大卡
+   标题——只新增。大天气名在卡面下方再从柔焦里 resolve 一遍
+   （motion 内联驱动逐词 blur/位移，reduced-motion 整行直出）。
+   与 .moment-tap 同口径：不透明白衬底浮丸，浮在压暗岛面上仍可读。
+   ========================================================================== */
+.moment-title {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+/* 逐词 resolve 的单词盒：行内块，保留词内不断行 */
+.blur-text__word {
+  display: inline-block;
+  white-space: nowrap;
+}
