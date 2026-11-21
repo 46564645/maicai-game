@@ -24,27 +24,28 @@
 }
 
 /* —— SpotlightCard（B8/B22，React Bits "Spotlight Card" 移植）—— */
-/* 卡内柔光斑：pointerdown/enter 点亮，--spot-x/y 由 JS 写入。
-   光斑是混合在底上的柔圆，不遮文字。z-index 压到卡内容之下。 */
+/* 光斑层的 background/opacity 每帧由 JS 引擎直写（rAF 仅激活期）。
+   z-index:-1 压在卡内容之下、卡底之上——宿主必须 isolation:isolate。 */
 .rb-spot {
   position: absolute;
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
-  z-index: 0;
+  opacity: 0;
+  z-index: -1;
 }
-.rb-spot::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    var(--spot-color, rgba(255, 236, 180, 0.55)),
-    transparent 62%
-  );
-  opacity: var(--spot-on, 0);
-  transition: opacity 0.25s ease;
+/* 光斑宿主（贴层用）：定位 + 独立层叠上下文，纯加性、无视觉改动。
+   .bot-card 原本只在 --thinking 态给 position:relative，这里常驻补齐。 */
+.bot-card,
+.stat-card,
+.rb-spot-card {
+  position: relative;
+  isolation: isolate;
+}
+.rb-spot-card {
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 /* —— AnimatedList（B7/B19/B23/B25，React Bits "Animated List" 移植）—— */
@@ -370,7 +371,7 @@
 /* —— reduced-motion 统一兜底：以上所有动效归零 —— */
 @media (prefers-reduced-motion: reduce) {
   .rb-gh-band,
-  .rb-spot::before,
+  .rb-spot,
   .rb-al-glide,
   .rb-step-dot,
   .rb-step-conn::after,
