@@ -58,21 +58,35 @@ export function FadeContent({
   const exit = reduce
     ? { opacity: 0 }
     : { opacity: 0, filter: blur > 0 ? `blur(${blur}px)` : 'blur(0px)' };
-  const body = (
-    <motion.div
-      className={className}
-      style={style}
-      initial={reduce ? false : initial}
-      animate={animate}
-      exit={exit}
-      transition={{ duration: t, delay: reduce ? 0 : delay / 1000 }}
-      onClick={onClick}
-      role={role}
-      aria-label={ariaLabel}
-    >
-      {children}
-    </motion.div>
-  );
+  /* node 环境 SSR（单测 renderToStaticMarkup）：无 document 时 motion
+     元素构造 ProjectionNode 会炸——给静态终态（受控 show 照常判空）；
+     判 document 不判 window（测试会装 window 替身） */
+  const body =
+    typeof document === 'undefined' ? (
+      <div
+        className={className}
+        style={style}
+        onClick={onClick}
+        role={role}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </div>
+    ) : (
+      <motion.div
+        className={className}
+        style={style}
+        initial={reduce ? false : initial}
+        animate={animate}
+        exit={exit}
+        transition={{ duration: t, delay: reduce ? 0 : delay / 1000 }}
+        onClick={onClick}
+        role={role}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </motion.div>
+    );
   if (show === undefined) return body;
   return <AnimatePresence>{show ? body : null}</AnimatePresence>;
 }

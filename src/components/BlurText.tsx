@@ -26,7 +26,9 @@ export function BlurText({
 }: BlurTextProps) {
   const reduce = useReducedMotion();
   const words = text.split(/(\s+)/).filter((w) => w.length > 0);
-  if (reduce) {
+  /* node 环境 SSR：无 document 时 motion 元素会炸——与 reduced-motion
+     同路整行直接呈现（判 document：测试会装 window 替身） */
+  if (reduce || typeof document === 'undefined') {
     return (
       <span className={`blur-text${className ? ` ${className}` : ''}`}>
         {text}

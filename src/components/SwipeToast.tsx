@@ -154,6 +154,22 @@ export function SwipeToast({
     e.stopPropagation();
   };
 
+  /* node 环境 SSR（单测 renderToStaticMarkup）：无 document 时 motion
+     元素构造 ProjectionNode 会炸——给同构静态骨架（入场终态）；
+     判 document 不判 window（i18n 测试会装 window 替身） */
+  if (typeof document === 'undefined') {
+    return (
+      <div className={`swipe-toast${className ? ` ${className}` : ''}`}>
+        <div className="swipe-toast__gate">
+          <div className="swipe-toast__lift">
+            {children}
+            <i className="swipe-toast__fuse" aria-hidden="true" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`swipe-toast${className ? ` ${className}` : ''}`}>
       <motion.div
