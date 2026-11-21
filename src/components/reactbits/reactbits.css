@@ -401,10 +401,14 @@ button.rb-step-ind:focus-visible {
 /* —— PixelCard（B11，React Bits "Pixel Card" 裁剪移植：慢速按压萤火）—— */
 /* canvas 像素层贴在卡面上；密度/速度全部由 JS 控制，
    reduced-motion 下组件直接不渲染（JS 端判断）。 */
+.rb-pixel-host {
+  position: relative;
+}
 .rb-pixel {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  /* 宿主是无圆角的定位壳；像素按卡面圆角裁剪，角上不探出 */
+  border-radius: var(--radius-card, 12px);
   overflow: hidden;
   pointer-events: none;
   z-index: 3;
