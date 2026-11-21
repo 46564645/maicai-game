@@ -160,9 +160,10 @@ export function MarketPanel({
   const stall = state.market.stall;
   const cmds = availableCommands(state);
   const missing = missingIngredients(me);
-  const [selected, setSelected] = useState<CardId | null>(
-    () => stall.find((x): x is CardId => x !== null) ?? null,
-  );
+  // 交互审 U2：开局不预选——旧版默认选中第一张摊卡、Buy 直接待命，
+  // 孩子没做任何选择点一下大按钮就买走第一张。与小卖部同口径：
+  // 先点一张卡，Buy 才待命（导引行本来就写着「Tap a card」）。
+  const [selected, setSelected] = useState<CardId | null>(null);
   // R10C 后悔窗口：买下先挂起 ~1.5s，撤销片/飞行卡点一下就收回（interaction #2）
   const pending = usePending();
   // 投放区元素（拖拽命中现取 rect；tap-tap 时它们就是普通按钮）
