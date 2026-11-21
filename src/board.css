@@ -574,7 +574,15 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-ink);
   text-align: center;
-  animation: think-pop var(--motion-med) var(--ease-spring) backwards;
+}
+/* opt/ui F5：弹出动画收进 no-preference 门（与 think-halo 同口径）——
+   reduce 下实测仍跑 300ms think-pop；三个变体（think-pop /
+   think-pop-phone / think-pop-phone-end）的时长都来自这条简写，
+   关掉简写即全关，气泡本体照常出现 */
+@media (prefers-reduced-motion: no-preference) {
+  .think-bubble {
+    animation: think-pop var(--motion-med) var(--ease-spring) backwards;
+  }
 }
 @keyframes think-pop {
   from {
