@@ -1070,12 +1070,15 @@
   grid-template-columns: 1fr;
 }
 
-/* —— Toast：落在小岛区域中央偏下，不压圆钮也不进竖栏 —— */
+/* —— Toast：落在小岛区域中央偏下，不压圆钮也不进竖栏 ——
+   opt/ui F2：居中车道从小岛左缘改为从左安全区起算——旧口径宽吐司
+   左缘实测探到 x=25（安全区 62 内侧 37px，点击目标落进刘海区）；
+   新口径最宽吐司左缘 = --safe-l + --space-6/2，与底边 --safe-b 同口径 */
 .app-shell--phone-land .toast-stack {
-  left: calc((100vw - var(--rail-w)) / 2);
+  left: calc((100vw - var(--rail-w) + var(--safe-l)) / 2);
   top: auto;
   bottom: calc(var(--button-height) + var(--space-5));
-  max-width: calc(100vw - var(--rail-w) - var(--space-6));
+  max-width: calc(100vw - var(--rail-w) - var(--safe-l) - var(--space-6));
 }
 
 /* ==========================================================================
