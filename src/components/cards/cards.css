@@ -1260,13 +1260,13 @@ button.card-view--selected:active,
 }
 /* 落定天气：T-1 统一卡尺寸（不再是小一号缩略卡；名字在文字区
    完整可见，必改 3a 的裁尾问题随之消失）。等转盘（--wheel-ms）
-   停稳后淡入——不抢剧透。R10C（motion #6）：延迟与转盘时长同 token */
+   停稳后淡入——不抢剧透。R10C（motion #6）：延迟与转盘时长同 token。
+   F12（WS5）：入场收编为 EventPanel 里的 AnimatedContent 'slide'
+   包装（延迟走 weatherCardDelayMs）——原 event-weather-in 删除 */
 .event-weather {
   flex: none;
   width: var(--card-w);
   height: var(--card-h);
-  animation: event-weather-in var(--motion-med) var(--ease-spring)
-    calc(var(--wheel-ms) + 120ms) backwards;
 }
 .event-weather .card-view {
   width: 100%;
@@ -1292,13 +1292,9 @@ button.card-view--selected:active,
   padding-left: 0;
   padding-right: 0;
 }
-@keyframes event-weather-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) rotate(6deg) scale(0.7);
-  }
-}
-/* 事件卡翻开落定：轻弹进场 */
+/* 事件卡翻开落定：轻弹进场
+   F13（WS5）→ Animated Content 'blur' 变体同值（scale .9 + 6px 模糊 +
+   淡入）——故事卡的入场由它承担；大卡时刻入口另有 'moment' 变体 */
 .event-reveal {
   flex: none;
   width: var(--card-w);
@@ -1312,7 +1308,8 @@ button.card-view--selected:active,
 @keyframes event-reveal-pop {
   from {
     opacity: 0;
-    transform: scale(0.82) rotate(-3deg);
+    transform: scale(0.9);
+    filter: blur(6px);
   }
 }
 .event-text {
@@ -1479,7 +1476,15 @@ button.card-view--selected:active,
   width: 100%;
   height: 100%;
 }
+/* F14 → Magnet spring-to-target + 落定：78% 处先略过落点（缩 .42/
+   透 .22）、末帧回定（.45/.15）——共享弹簧飞行系统的 keyframe
+   形态（位移曲线仍吃 --fly-dx/--fly-dy 目标变量） */
 @keyframes card-fly {
+  78% {
+    transform: translate(var(--fly-dx), var(--fly-dy)) scale(0.42);
+    opacity: 0.22;
+    animation-timing-function: var(--ease-out);
+  }
   to {
     transform: translate(var(--fly-dx), var(--fly-dy)) scale(0.45);
     opacity: 0.15;
@@ -1568,8 +1573,9 @@ button.card-view--selected:active,
      动画的落点（--fx/--fy 由 JS 量到锅心）不受尺寸影响 */
   width: var(--card-w);
   height: var(--card-h);
-  /* 飞进锅：--fx/--fy 由 JS 量到锅心；错峰 --stagger，落锅后淡出 */
-  animation: cook-fly 220ms var(--motion-ease) var(--stagger, 0ms) forwards;
+  /* 飞进锅：--fx/--fy 由 JS 量到锅心；错峰 --stagger，落锅后淡出。
+     F15：与 F14 同一弹簧飞行口径（--ease-spring 曲线 + 落定帧） */
+  animation: cook-fly 220ms var(--ease-spring) var(--stagger, 0ms) forwards;
 }
 .cook-card .card-view {
   width: 100%;
@@ -1579,12 +1585,21 @@ button.card-view--selected:active,
   55% {
     opacity: 1;
   }
+  /* F15 → 弹簧到点 + 落定：78% 略过锅心、末帧收定 */
+  78% {
+    transform: translate(var(--fx, 0px), var(--fy, -80px)) scale(0.36)
+      rotate(10deg);
+    animation-timing-function: var(--ease-out);
+  }
   to {
-    transform: translate(var(--fx, 0px), var(--fy, -80px)) scale(0.4) rotate(12deg);
+    transform: translate(var(--fx, 0px), var(--fy, -80px)) scale(0.4)
+      rotate(12deg);
     opacity: 0;
   }
 }
-/* 成品菜：全部食材落锅后从锅心弹出来（--dish-delay 由组件算好） */
+/* 成品菜：全部食材落锅后从锅心弹出来（--dish-delay 由组件算好）。
+   F16（WS5）：入场收编为 CookPanel 里的 AnimatedContent 'scale'
+   包装（delay 吃 dishDelay）——原 cook-dish-in keyframe 删除 */
 .cook-dish {
   position: relative;
   display: flex;
@@ -1596,8 +1611,6 @@ button.card-view--selected:active,
   overflow: hidden;
   border: 2px solid var(--color-ink);
   background: var(--color-surface);
-  animation: cook-dish-in var(--motion-med) var(--ease-spring) var(--dish-delay, 300ms)
-    backwards;
 }
 .cook-dish.card-foil::after {
   /* foil 闪光跟着成品走：成品落位后再扫（原 380ms 叠加 dishDelay） */
@@ -1610,12 +1623,6 @@ button.card-view--selected:active,
 }
 .cook-dish-icon {
   font-size: 44px;
-}
-@keyframes cook-dish-in {
-  from {
-    opacity: 0;
-    transform: scale(0.25) rotate(-8deg);
-  }
 }
 /* 蒸汽两朵：成品落位后各冒一次（一次性，不是常驻循环） */
 .cook-steam {
@@ -1650,17 +1657,9 @@ button.card-view--selected:active,
     transform: translateY(-24px) scale(1.3);
   }
 }
-/* 开饭盘卡逐张弹入（R10C motion #7：stagger 60ms + 260ms，4 盘 ≈440ms 收完） */
-.plate-in {
-  animation: plate-in 260ms var(--motion-ease) backwards;
-  animation-delay: var(--stagger, 0ms);
-}
-@keyframes plate-in {
-  from {
-    opacity: 0;
-    transform: translateY(26px) scale(0.7) rotate(4deg);
-  }
-}
+/* 开饭盘卡逐张弹入——F18（WS5）已收编为 Feast.tsx 里的
+   AnimatedContent 'pop' 错峰包装（stagger 60ms/张 + SPRING_POP，
+   4 盘 ≈440ms 收完；原 plate-in keyframe 删除） */
 /* 盘里的菜插画：T-1 统一卡面口径——整幅 contain 直落在盘卡美术区，
    不裁不圆裁（旧圆盘 cover 废止；与 screens.css .plate-card 解剖同工） */
 .plate-art {

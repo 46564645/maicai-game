@@ -17,6 +17,7 @@ import { Button } from './Button';
 import { CardView } from './CardView';
 import { playSparkAt } from './cards/PlaySpark';
 import { cardArtFor } from './cards/cardArt';
+import { AnimatedContent } from './motion/AnimatedContent';
 import { RecipeCard } from './RecipeCard';
 
 const FLY_MS = 220; // 单张飞锅时长
@@ -105,7 +106,11 @@ export function CookPanel({
       >
         {/* 大锅/盘：食材卡飞进来，成品菜从这里长出来 */}
         <div className="cook-pan" ref={panRef} aria-hidden="true">
-          <span
+          {/* F16（WS5）：成品菜入场收编为 AnimatedContent 'scale'，
+              延迟照吃 dishDelay（食材全落锅后弹出来） */}
+          <AnimatedContent
+            variant="scale"
+            delay={dishDelay}
             className={`cook-dish${complete ? ' card-foil' : ''}`}
             style={{ '--dish-delay': `${dishDelay}ms` } as CSSProperties}
           >
@@ -114,7 +119,7 @@ export function CookPanel({
             ) : (
               <span className="cook-dish-icon">{recipe?.icon ?? '🍲'}</span>
             )}
-          </span>
+          </AnimatedContent>
           <span className="cook-steam cook-steam--a" style={{ '--dish-delay': `${dishDelay}ms` } as CSSProperties} />
           <span className="cook-steam cook-steam--b" style={{ '--dish-delay': `${dishDelay}ms` } as CSSProperties} />
         </div>
