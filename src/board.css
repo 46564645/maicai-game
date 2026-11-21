@@ -1106,3 +1106,31 @@ button.bot-card:focus-visible {
   transform: translateY(2px);
   box-shadow: var(--shadow-sm);
 }
+
+/* ==========================================================================
+   WS4 D2：提议浮签进场 = AnimatedContent 包裹 + PlayableGlow 扫光。
+   .board-await 语义类现挂在 pglow 盒上，原 .board-await 在 flex 语境下
+   的让位规则等效挪到新的包装层（全部为新增附加规则，不改既有块）：
+   - .board3d-overlay 整行展开 → 挪到 .board-await-wrap
+   - .board-await-in 接回浮签内部的竖排 gap 版式
+   ========================================================================== */
+.board-await-wrap {
+  display: flex;
+  min-width: 0;
+}
+.board-await-wrap > .pglow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.board3d-overlay .board-await-wrap {
+  flex: 1 1 100%;
+  order: 2;
+}
+.board-await-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
