@@ -579,19 +579,11 @@ button.card-view--selected:active,
     cursor: grab;
   }
 }
-.hand-drag--shake {
-  animation: drag-shake 180ms ease-out;
-}
+/* F7（WS5）：旧 .hand-drag--shake / drag-shake 横摇删除——命中拒收区
+   的离手反馈改走 useDragPlay 的弹簧拽引（位移打折）+ 投放区
+   .drop-zone--rejecting 灰虚线；观众规则不摇 */
 .hand-drag--up {
   cursor: grabbing;
-}
-@keyframes drag-shake {
-  25% {
-    transform: translateX(-4px);
-  }
-  75% {
-    transform: translateX(4px);
-  }
 }
 
 /* ==========================================================================
@@ -732,15 +724,12 @@ button.card-view--selected:active,
     white-space: nowrap;
   }
 }
-/* 打出成功：区轻弹确认（300ms 内摘除） */
+/* 打出成功：区轻弹确认（300ms 内摘除）——F8 收编为弹簧缩放：类挂上的
+   瞬间 .drop-zone 自带的 --ease-spring transform 过渡把放大弹到位，
+   摘除类时弹簧落回（不再有独立 keyframe） */
 .drop-zone--pop:not(:disabled) {
-  animation: dz-pop var(--motion-med) var(--ease-spring) 1;
-}
-@keyframes dz-pop {
-  30% {
-    transform: scale(1.07);
-    border-color: var(--color-mint);
-  }
+  transform: scale(1.07);
+  border-color: var(--color-mint);
 }
 
 /* ==========================================================================

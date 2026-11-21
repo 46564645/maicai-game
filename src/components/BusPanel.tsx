@@ -71,7 +71,7 @@ export function BusPanel({
   });
   const dragCls =
     `hand-drag bus-ticket-drag${denyN > 0 ? ' card-deny' : ''}` +
-    `${drag.dragging ? ' hand-drag--up' : ''}${drag.shaking ? ' hand-drag--shake' : ''}`;
+    `${drag.dragging ? ' hand-drag--up' : ''}`;
 
   const tapTicket = () => {
     if (!canPay && fee > 0) {
