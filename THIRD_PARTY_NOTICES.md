@@ -169,3 +169,13 @@ the following restrictions:
   金币点、天气时刻相位机、名片内容推导，全部手写纯函数。
 - `src/board/three/Scene.tsx` 的 `WeatherDresser` / `RainVeil`：灯光渐变与
   InstancedMesh 雨丝阵为手写（instanced 写法同 `Flora.tsx` 惯例）。
+
+## WS4「通知·覆盖层·导航」（React Bits 动效化，2026）
+
+### 9. motion — MIT
+- 项目：https://motion.dev （https://github.com/motiondivision/motion）；
+  本项目用版本 14.14.0（`dependencies` 中的 `motion`，全部经 `motion/react`
+  入口引入：`<motion.*>`、`useMotionValue`、`animate`、`useReducedMotion`、
+  `AnimatePresence`）。WS5 同包同版本，集成时去重。
+- 许可：MIT License，Copyright (c) 2026 Motiondivision Inc.
+  许可全文与本文件第一节所载 MIT 文本相同（版权行以上述为准）。
