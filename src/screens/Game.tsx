@@ -277,6 +277,34 @@ export function Game({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [board.activePlayerId, humanPending, pd.kind, state.flags.fast]);
 
+  /* 手感审计 #1（手机侧）：bot 动作落地痕迹闩锁——最新一条带 spend 的
+     bot 日志点亮对应小头像片 900ms（与桌面 BotCard 的 trace 同口径）。
+     直接按 lastLog 渲染会被下一条日志立刻顶掉（bot 连环动作时几乎
+     看不见），闩住 900ms 才成痕迹；定时器存 ref，重渲染不打断。 */
+  const [botActed, setBotActed] = useState<{ id: PlayerId; stamp: number } | null>(
+    null,
+  );
+  const botActedTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (!lastLog?.spend || !lastLog.playerId) return;
+    const actor = state.players.find((p) => p.id === lastLog.playerId);
+    if (!actor || actor.isHuman) return;
+    const stamp = lastLog.id;
+    setBotActed({ id: actor.id, stamp });
+    if (botActedTimer.current !== null) window.clearTimeout(botActedTimer.current);
+    botActedTimer.current = window.setTimeout(
+      () => setBotActed((cur) => (cur?.stamp === stamp ? null : cur)),
+      900,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastLog?.id]);
+  useEffect(
+    () => () => {
+      if (botActedTimer.current !== null) window.clearTimeout(botActedTimer.current);
+    },
+    [],
+  );
+
   /* R10E：高光帘吃 Esc（与点帘/点卡同义） */
   useEffect(() => {
     if (!spot) return undefined;
@@ -874,11 +902,11 @@ export function Game({
                       <span className="phone-bot-num" aria-hidden="true">{b.coins}</span>
                     </span>
                     {/* 手感审计 #1（手机侧）：bot 动作落地时小头像片迸一圈
-                        薄荷闪（key 挂日志 id，每笔动作重新挂载重播） */}
-                    {lastLog?.playerId === b.id && lastLog.spend && (
+                        薄荷闪（botActed 闩锁 900ms，key 挂日志 id 重播） */}
+                    {botActed?.id === b.id && (
                       <span
                         className="phone-bot-acted"
-                        key={lastLog.id}
+                        key={botActed.stamp}
                         aria-hidden="true"
                       />
                     )}
