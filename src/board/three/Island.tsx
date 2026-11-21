@@ -323,6 +323,15 @@ export function Island({ shadows }: { shadows: boolean }) {
         <meshStandardMaterial attach="material-1" color={SCENE.islandSide} {...TOY_MAT} />
       </mesh>
 
+      {/* opt/visual V1：转盘广场出入口——南北各一条沙土小径从环路
+          内缘通到广场边，广场不再是空草坪正中一座孤岛 */}
+      {[2.47, -2.47].map((z) => (
+        <mesh key={z} position={[0, 0.006, z]} rotation-x={-Math.PI / 2} receiveShadow={shadows}>
+          <planeGeometry args={[1.05, 1.1]} />
+          <meshStandardMaterial color={SCENE.roadBed} {...TOY_MAT} />
+        </mesh>
+      ))}
+
       {/* 浅滩沿（岛外一圈浅色，像被水泡软的沙滩） */}
       <mesh geometry={rimGeo} rotation-x={Math.PI / 2} position-y={-0.62}>
         <meshStandardMaterial attach="material-0" color={SCENE.islandRim} {...TOY_MAT} />
