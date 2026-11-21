@@ -4,15 +4,30 @@
  * 插件 + ScrollTrigger；本项目不引入 gsap，用 motion 重写同形设计：
  * 文本按字（含按词分组保证不断词）逐字升起+淡入的错峰入场。
  * WS3 C15：.game-title / .popup-title 的入场。错峰短促、入场即止，
- * 扫一眼就清楚；reduced-motion = 静态文字直出。
+ * 扫一眼就清楚；reduced-motion / SSR（node 环境无 window）= 静态文字直出。
  */
 import { useReducedMotion, motion } from 'motion/react';
 import type { ElementType } from 'react';
 
+/** 可用的标题/文本标签 → 静态 motion 组件（渲染期不得现造 motion() 组件） */
+const MOTION_TAGS = {
+  h1: motion.h1,
+  h2: motion.h2,
+  h3: motion.h3,
+  p: motion.p,
+  span: motion.span,
+} as const;
+type TagName = keyof typeof MOTION_TAGS;
+
+/** SSR（renderToStaticMarkup / node env）下渲染纯静态标记——
+ *  motion.* 元素在 SSR 走 projection 节点会访问 DOM，须绕开 */
+const IS_BROWSER =
+  typeof window !== 'undefined' && typeof document !== 'undefined';
+
 export interface SplitTextProps {
   text: string;
-  /** 渲染的标签（h1/h2/span…），默认 'span' */
-  as?: ElementType;
+  /** 渲染的标签（h1/h2/h3/p/span），默认 'span' */
+  as?: TagName;
   className?: string;
   /** 每字间隔（秒），默认 0.03 */
   stagger?: number;
@@ -32,18 +47,19 @@ function splitWords(text: string): string[][] {
 
 export function SplitText({
   text,
-  as: Tag = 'span',
+  as = 'span',
   className,
   stagger = 0.03,
   delay = 0,
   duration = 0.42,
 }: SplitTextProps) {
   const reduce = useReducedMotion();
-  if (reduce) {
+  if (reduce || !IS_BROWSER) {
+    const Tag = as as ElementType;
     return <Tag className={className}>{text}</Tag>;
   }
 
-  const MotionTag = motion(Tag as 'span');
+  const MotionTag = MOTION_TAGS[as];
   const words = splitWords(text);
   let rank = 0;
   return (

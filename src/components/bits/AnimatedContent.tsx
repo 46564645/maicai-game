@@ -47,6 +47,10 @@ export interface AnimatedContentProps extends SpanRestProps {
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
+/** SSR（node 环境无 window）下渲染静态标记——motion.* 元素 SSR 会访问 DOM */
+const IS_BROWSER =
+  typeof window !== 'undefined' && typeof document !== 'undefined';
+
 export function AnimatedContent({
   children,
   className,
@@ -64,7 +68,7 @@ export function AnimatedContent({
   ...rest
 }: AnimatedContentProps) {
   const reduce = useReducedMotion();
-  if (reduce) {
+  if (reduce || !IS_BROWSER) {
     return (
       <span className={className} style={style} {...rest}>
         {children}
