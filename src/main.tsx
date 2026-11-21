@@ -10,6 +10,7 @@ import './hud.css';
 import './phone.css';
 import './screens.css';
 import './components/cards/cards.css';
+import './components/reactbits/reactbits.css';
 import './demo/demo.css';
 import './App.css';
 
