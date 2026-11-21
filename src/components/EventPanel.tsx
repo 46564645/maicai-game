@@ -18,7 +18,7 @@ import { availableCommands, missingCost } from '../game/selectors';
 import { fmt } from '../game/stations/shared';
 import { cardName, eventFreeLabel, eventSpendLabel, eventText } from '../i18n/cardText';
 import { eventEchoKind } from '../ui/eventEcho';
-import { bumpCoinHud } from '../ui/hudNudge';
+import { denyCoinGlow } from '../ui/hudNudge';
 import {
   nextWeatherPhase,
   weatherCardDelayMs,
@@ -197,7 +197,7 @@ export function EventPanel({
   /** 「可点不可打」：买不起/后悔窗口占用中再点 → 摇+闪+币条跳，不发令 */
   const deny = (opt: 'spend' | 'free') => {
     setDenyN((d) => ({ opt, n: d.opt === opt ? d.n + 1 : 1 }));
-    bumpCoinHud();
+    denyCoinGlow();
   };
 
   const commit = (option: 'spend' | 'free') => {

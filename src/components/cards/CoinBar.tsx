@@ -7,6 +7,7 @@
 import { strings } from '../../data/strings';
 import { fmt } from '../../game/stations/shared';
 import { coinDeltaText, useCoinDelta } from '../../ui/useCoinDelta';
+import { DeltaChip } from '../motion/DeltaChip';
 
 interface Cell {
   key: string;
@@ -74,9 +75,7 @@ export function CoinBar({
   return (
     <div className="coin-bar">
       {chip && (
-        <span key={chip.stamp} className="coin-delta-chip" aria-hidden="true">
-          {coinDeltaText(chip.delta)}
-        </span>
+        <DeltaChip key={chip.stamp}>{coinDeltaText(chip.delta)}</DeltaChip>
       )}
       <div
         className="cb-segs"
