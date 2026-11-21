@@ -262,3 +262,86 @@ the following restrictions:
   选中底为橡皮筋胶囊拇指，切换按弹簧形变游走、可拖拽吸附；原组件
   基于 motion，本版同库裁剪为水平两段受控模式，垂直/非受控模式
   未搬入）。
+
+
+## WS2「卡片与面板 React Bits 翻新」（2026-11-19，分支 rb/ws2-cards）
+
+以下条目同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
+许可证 **MIT + Commons Clause**（可用于本项目；不得将组件本身作为商品出售），
+与上文 R10 各条同一出处、同一许可证。移植文件集中在
+`src/components/reactbits/`，全部不引入 `motion`/`gsap`/`ogl` 新依赖——
+原组件的动效一律以本仓自包含实现替代（CSS transition / transform 弹簧 /
+rAF 插值），且不含 @keyframes（归 WS5 所有；E1 Gradient Text 为例外——
+其唯一定义的 `rb-gtext-drift` 位于组件自带的 GradientText.css，见下条）：
+
+- Glare Hover → `src/components/reactbits/GlareHover.tsx`（B4）：
+  裁剪移植扫光引擎——保留 sheen 光型与对角线几何量测/余弦缓动核心，
+  裁掉 follow/loop 模式与 streak/twin 光型；改为贴进 CardView 内部的
+  光层（原版是外包 div），触发从 hover-only 改为 pointerdown（触屏）+
+  pointerenter（鼠标）+ focus-visible（键盘）三路径。
+  应用于 `src/components/CardView.tsx` 的可点卡面。
+- Spotlight Card → `src/components/reactbits/SpotlightCard.tsx`（B8/B22）：
+  裁剪移植光斑引擎——保留柔边 falloff 光斑、位置指数平滑跟随、
+  presence 渐显与按压 flare 的核心 tick；裁掉 beam 形、grain 噪点、
+  edge 描边光、ambient 漂移与双主题板；触发从 hover/proximity 改为
+  pointerdown 点亮（触屏口径 press-not-hover）+ focus-visible。
+  拆两形态：`SpotlightLayer` 贴进既有卡（`BotCard.tsx`），
+  `SpotlightCard`/`SpotlightLayer` 贴进 `src/screens/Intro.tsx` 数字卡。
+- Animated List → `src/components/reactbits/AnimatedList.tsx`
+  （B7/B19/B23/B25）：裁剪移植——保留 pop 入场姿态
+  （translate3d+scale 隐藏位）、错峰 stagger 与同款 SPRING linear()
+  缓动、可选滑行高亮环（原 selection indicator，量测换项即滑）；
+  裁掉键盘/悬停选中、滚动渐隐遮罩、hugeicons、默认数据、滚动视口
+  与双主题。游戏无删除/列表选中语义，相应能力不移植。
+  应用于 `MiniCardRow.tsx`（B7 小卡排）、`WalletDrawer.tsx`（B19
+  钱包行）、`screens/BasketReview.tsx`（B23 双方篮子行）、
+  `screens/Reflection.tsx`（B25 逐人感想卡 + 最新卡高亮环）。
+- Stepper → `src/components/reactbits/Stepper.tsx`（B13/B20 共用）：
+  裁剪移植——保留水平步轨（圆点步标 + 连接条 + 滑行指示块）与
+  换页/页脚导航语义；裁掉垂直轨、dots/bars 指示器、framer-motion
+  （换页与滑行改用本文件自包含 rAF+transition 实现）、frame 外壳与
+  双主题板；✓/箭头图标为手写内联 SVG（不引 hugeicons）。
+  `StepTrack`（纯步轨）用于 `CookPanel.tsx` 食材进度轨；
+  `Stepper`（步轨+分页+页脚）用于 `HelpCard.tsx` 分页帮助。
+- Stack → `src/components/reactbits/Stack.tsx`（B5）：裁剪移植——
+  保留顶卡拖拽跟手、位移阈值甩穿牌堆（飞出后自摞底弹回顶位）、
+  拖动中底卡前移一档的「下一张顶上」预演；原版用 motion 弹簧
+  （motion@^12），此处以 transform 直写 + CSS transition 弹簧
+  自包含实现，不引 motion 依赖；裁掉多卡循环数据模型与卡片
+  随机旋转（本堆底卡为装饰牌背，牌背全同则穿摞循环视觉等价）。
+  点按抽牌始终是主路径（tap-rescue 口径与 useDragPlay 同）。
+  应用于 `src/components/cards/Deck.tsx` 抽牌堆。
+- Pixel Card → `src/components/reactbits/PixelCard.tsx`（B11）：
+  裁剪移植——保留 canvas 像素格在卡面上随机点亮的核心思路；
+  触发从悬停改为按压（pointerdown/键盘，平板无 hover），节奏压
+  到慢明灭（~350ms 淡入/淡出、~14 格错峰 ≤380ms，远低于闪烁
+  敏感阈值），一簇播完即停无常驻 rAF；裁掉三档 variant 预设。
+  应用于 `src/components/StorePanel.tsx` 小卖部「全部食材」格卡。
+- Tear Ticket → `src/components/reactbits/TearTicket.tsx`（B12）：
+  自包含改写——原组件按住票根拖撕（drag-to-tear），本游戏改为
+  「点一下撕票根」（tap-to-tear，1–3 年级精细拖拽不合适）；
+  打孔撕缝线/检票口缺口/票根飞旋渐隐均以本仓手写 CSS transition
+  实现，无 motion。撕裂态由外部受控（BusPanel 选中=撕）。
+  应用于 `src/components/BusPanel.tsx` 公交车票。
+- Text Type → `src/components/reactbits/TextType.tsx`（B16）：
+  自包含改写——原版 GSAP/SplitType 逐字打字机；此处以 setInterval
+  定速逐字（~40 字/秒）+ 小竖线光标实现同一阅读节奏，补
+  tap-to-complete（点一下看全句，打字中为 button 语义、全句走
+  aria-label）；无 gsap/SplitType 依赖。
+  应用于 `src/components/ParentPanel.tsx` 家长（AI）回复气泡。
+- Jelly Radio → `src/components/reactbits/JellyRadio.tsx`（B21）：
+  自包含改写——原版 radio 组果冻选中；此处为「按下/聚焦」拾取
+  反馈层：选中项弹簧胀大、紧邻项向外让位，uncontrolled 纯展示
+  （不进命令流），display:contents 容器不掺和网格布局。
+  应用于 `src/screens/CharacterSelect.tsx` 角色选择卡。
+- Gradient Text → `src/components/reactbits/GradientText.tsx` +
+  `GradientText.css`（E1，owner-approved conversion（Thong,
+  2026-11-21)）：机制改写——上游现行版是 rAF 引擎逐帧直写
+  --gt-gradient；本仓按其早期 CSS 形态重新实现：scale 倍宽的
+  linear-gradient 经 background-clip:text 贴进文字，唯一动效为
+  本文件新 keyframe `rb-gtext-drift` 的 background-position
+  慢速往返（yoyo），零 JS、无 motion/gsap/ogl。裁掉 flow/conic
+  变体、指针跟随、悬停暂停、glow、showBorder 与 IntersectionObserver；
+  停靠色全部改用本项目暖橙 token（最深 ≥5:1，最亮 ≥3:1），
+  reduced-motion 下动画归零停成静止渐变。
+  应用于 `src/screens/Intro.tsx` 开场标题（仅此一处）。
