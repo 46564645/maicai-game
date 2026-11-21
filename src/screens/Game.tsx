@@ -15,6 +15,7 @@ import { toBoardView } from '../board/boardModel';
 import { LangToggle } from '../i18n/LangToggle';
 import { cardName, localizeLogText, playerDisplayName, stationGoal, stationName } from '../i18n/cardText';
 import { awaitingHumanKind } from '../ui/awaitingHuman';
+import { coinDeltaText, useCoinDelta } from '../ui/useCoinDelta';
 import { lapGainOf } from '../ui/lapGain';
 import { botThinkLine } from '../ui/botThink';
 import { botTrait } from '../ui/botTrait';
@@ -100,6 +101,10 @@ export function Game({
   const [marketHandEl, setMarketHandEl] = useState<HTMLDivElement | null>(null);
   /* R6：类别记号首访说明条（MarketPanel 首访回调喂进来，Toast 只播一次） */
   const [iconsNotice, setIconsNotice] = useState<{ id: string; text: string } | null>(null);
+  /* 手感审计 #2：真人币数落地变化时，钱包钮旁升起增减小片（+2 / −3）——
+     车费/事件得币这类「买卡之外」的变化旧版只有数字滚动，方向大小
+     看不见。桌面币堆钮与手机钱包圆钮共用这一枚（同一时刻只渲一个布局） */
+  const walletChip = useCoinDelta(human.coins);
   /* R2 验收修复（ww 第 2 轮截图验收）：手机天气时刻同市场卡扇的病——
      结果卡塞在右竖栏里、棋盘不压暗、站名浮签被栏内滚动截出屏。
      同一味药：棋盘区上方再常驻一层天气浮层挂载点，EventPanel 用
@@ -739,6 +744,11 @@ export function Game({
                 n: human.coins,
               })}
             >
+              {walletChip && (
+                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                  {coinDeltaText(walletChip.delta)}
+                </span>
+              )}
               <CoinDots n={human.coins} className="coin-pile-dots" hideExtra />
               <span className="coin-pile-num">
                 <CoinCounter value={human.coins} label={myCoinsLabel} />
@@ -891,6 +901,11 @@ export function Game({
               onClick={onOpenWallet}
               aria-label={fmt(strings.hud.walletWithCoins, { n: human.coins })}
             >
+              {walletChip && (
+                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                  {coinDeltaText(walletChip.delta)}
+                </span>
+              )}
               <span aria-hidden="true">🪙</span>
               <span className="phone-fab-num">
                 <CoinCounter
