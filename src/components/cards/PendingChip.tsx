@@ -17,6 +17,10 @@ import { fmt } from '../../game/stations/shared';
 /** 火星点直径（px），与 .pending-chip-fuse-ember 的 CSS 保持一致 */
 const EMBER_PX = 7;
 
+/** SSR（node 环境无 window）下渲染静态引线——motion.* 元素 SSR 会访问 DOM */
+const IS_BROWSER =
+  typeof window !== 'undefined' && typeof document !== 'undefined';
+
 export function PendingChip({
   label,
   windowMs = 1500,
@@ -77,11 +81,15 @@ export function PendingChip({
       </span>
       {fmt(strings.regret.undo, { item: label })}
       <span ref={trackRef} className="pending-chip-fuse" aria-hidden="true">
-        <motion.i
-          className="pending-chip-fuse-fill"
-          style={{ scaleX: progress }}
-        />
-        {!reduce && (
+        {IS_BROWSER ? (
+          <motion.i
+            className="pending-chip-fuse-fill"
+            style={{ scaleX: progress }}
+          />
+        ) : (
+          <i className="pending-chip-fuse-fill" />
+        )}
+        {IS_BROWSER && !reduce && (
           <motion.i
             className="pending-chip-fuse-ember"
             style={{ x: emberX, opacity: emberOpacity }}

@@ -4,14 +4,27 @@
  * 以 motion 重写同形设计并按本项目裁剪：逐字「失焦→聚焦」软化解像
  * （blur+opacity+轻微上浮），词分组不断词。
  * WS3 C15：.intro-title 等屏幕级标题的入场——错峰 + 焦点回落一次完成。
- * reduced-motion = 静态文字直出。
+ * reduced-motion / SSR（node 环境无 window）= 静态文字直出。
  */
 import { useReducedMotion, motion } from 'motion/react';
 import type { ElementType } from 'react';
 
+/** 同 SplitText：标签 → 静态 motion 组件映射 */
+const MOTION_TAGS = {
+  h1: motion.h1,
+  h2: motion.h2,
+  h3: motion.h3,
+  p: motion.p,
+  span: motion.span,
+} as const;
+type TagName = keyof typeof MOTION_TAGS;
+
+const IS_BROWSER =
+  typeof window !== 'undefined' && typeof document !== 'undefined';
+
 export interface BlurTextProps {
   text: string;
-  as?: ElementType;
+  as?: TagName;
   className?: string;
   /** 每字间隔（秒），默认 0.028 */
   stagger?: number;
@@ -24,12 +37,15 @@ export interface BlurTextProps {
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 function splitWords(text: string): string[][] {
-  return text.split(/(\s+)/).filter((w) => w.length > 0).map((w) => Array.from(w));
+  return text
+    .split(/(\s+)/)
+    .filter((w) => w.length > 0)
+    .map((w) => Array.from(w));
 }
 
 export function BlurText({
   text,
-  as: Tag = 'span',
+  as = 'span',
   className,
   stagger = 0.028,
   delay = 0,
@@ -37,11 +53,12 @@ export function BlurText({
   blur = 6,
 }: BlurTextProps) {
   const reduce = useReducedMotion();
-  if (reduce) {
+  if (reduce || !IS_BROWSER) {
+    const Tag = as as ElementType;
     return <Tag className={className}>{text}</Tag>;
   }
 
-  const MotionTag = motion(Tag as 'span');
+  const MotionTag = MOTION_TAGS[as];
   const words = splitWords(text);
   let rank = 0;
   return (
