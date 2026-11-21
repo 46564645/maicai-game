@@ -142,6 +142,18 @@ the following restrictions:
 - Counter → `src/components/cards/CoinCounter.tsx`（逐位滚动数字，裁剪为整数 0–99）
 - ClickSpark → `src/components/cards/PlaySpark.tsx`（打出/买入迸溅短线；canvas 版改为零 rAF 的 DOM+CSS 实现，保留全局并发上限思路）
 
+## WS3「文字与徽章」（2026-11-21）
+
+以下条目同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
+许可证 **MIT + Commons Clause**，与上文 R10 各条同一出处、同一许可证。
+本步新增（随各 commit 逐条登记）：
+
+- Count Up → `src/components/bits/CountUp.tsx`（C4 `.coins-count` 币数读数；
+  后续 C7 圈得币角标、C20 流水分组小计同用）。裁剪版：只留 count 式
+  （数字插值滚动；逐位滚动仍归 C1 CoinCounter），保留 easeOut/linear/
+  expo/spring 缓动与格式化；动画由 `motion` 的 `animate()` 驱动
+  （原组件即 motion 实现）；reduced-motion 直接落终值。
+
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 
 以下两条同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
