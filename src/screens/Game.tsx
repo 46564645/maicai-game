@@ -883,9 +883,14 @@ export function Game({
                 <CoinCounter value={human.coins} label={myCoinsLabel} />
               </span>
             </button>
-            {/* R10E（§4）：先等等=迷你卡夹（两片卡影 + 角徽） */}
-            <div
+            {/* 交互审 U5：暂存夹升为真按钮——点了开钱包抽屉，暂存的菜
+                就在抽屉里（原为不可点的 div，却穿着整套按钮制服）。
+                R10E（§4）：迷你卡夹视觉（两片卡影 + 角徽）不变 */}
+            <button
+              type="button"
               className="clip-chip clip-chip--hold"
+              data-testid="btn-hold"
+              onClick={onOpenWallet}
               aria-label={fmt(strings.hud.holdClipAria, {
                 item: holdClipInfo ? cardName(human.holdClip!) : strings.hud.empty,
               })}
@@ -896,10 +901,12 @@ export function Game({
                 <i className="clip-badge">{human.holdClip ? '1' : '–'}</i>
               </span>
               <span className="clip-chip-sub">{strings.hud.holdClip}</span>
-            </div>
-            {/* R10E（§4）：待付=卡夹 + 一枚 IOU 代币 */}
+            </button>
+            {/* 交互审 U5：待付只是状态信息——脱下按钮制服（无边框/
+                阴影/悬停），平铺成一条状态注记。只有真按钮才像按钮。
+                R10E（§4）：卡夹 + IOU 代币图样保留 */}
             <div
-              className="clip-chip clip-chip--debt"
+              className="clip-note"
               aria-label={fmt(strings.hud.busDebtAria, { n: human.busDebt })}
             >
               <span className="clip-stack" aria-hidden="true">

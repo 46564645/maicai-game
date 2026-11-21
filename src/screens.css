@@ -500,4 +500,9 @@ button.card-view--selected:not(:disabled):active {
   .clip-chip {
     flex: 1 1 0;
   }
+
+  /* 交互审 U5：待付注记与夹子钮同排等分（只是不再穿按钮制服） */
+  .clip-note {
+    flex: 1 1 0;
+  }
 }
