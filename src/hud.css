@@ -222,13 +222,10 @@
   .popup {
     animation: popup-rise var(--popup-in-ms) var(--ease-out);
   }
-  /* ART_3D §8.8：任务卡翻面亮出
-     F23：与 FlipCard reveal 模式同值（rotateY 75° + y-22 + 25% 淡入，
-     SPRING_FLIP ≈560ms）——消费方换包装器后本段即删 */
-  .card-reveal {
-    animation: card-flip 560ms var(--motion-ease);
-  }
 }
+
+/* F23：.card-reveal 的 card-flip 动画已收编为 DrawTaskPanel 里的
+   FlipCard reveal 包装器（motion + SPRING_FLIP ≈560ms）——CSS 段删除 */
 
 /* F24/F20 拒付第三通道：「钱不够」时币数 HUD 一圈柔红晕脉冲——
    与卡面 .card-deny 同族 pglow-warn-pulse、同色系；hudNudge 往
@@ -286,13 +283,6 @@
 
 /* F24：@keyframes coin-bump 删除——币数变化改走 Count Up 读数动画
    （WS3-C4）；拒付提示走 .hud-deny-glow 的柔红晕脉冲 */
-
-@keyframes card-flip {
-  from {
-    transform: perspective(720px) rotateY(75deg) translateY(-22px);
-    opacity: 0.25;
-  }
-}
 
 /* R10E（§1 去框）：.popup 不再是白底圆角盒子——整只壳变透明舞台，
    内容（牌堆/卡扇/气泡/投放区）自带卡影直接浮在压暗的棋盘上；
@@ -1507,54 +1497,21 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-ink);
 }
-@keyframes moment-pop {
-  from {
-    opacity: 0;
-    transform: translateY(26px) scale(0.6) rotate(-4deg);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .moment-card {
-    animation: moment-pop var(--moment-pop-ms) var(--ease-spring) backwards;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .moment-card {
-    animation: moment-pop 140ms var(--ease-out) backwards;
-  }
-}
+/* F29/F30/F31（WS5）：moment-pop / moment-pocket / story-sink 全部
+   收编为 motion 包装器——大卡入场 = AnimatedContent 'moment'，
+   收进篮子退场 = FadeContent 'pocket'，故事卡下沉 = FadeContent
+   'sink'（EventPanel/DrawTaskPanel/CookPanel 侧已接线） */
 
-/* 收进篮子：点完后整卡缩飞向左下（菜谱「收进篮子」/ 天气卡退场共用） */
-@keyframes moment-pocket {
-  to {
-    opacity: 0;
-    transform: translate(-50%, -50%) translate(-34vw, 30vh) scale(0.25)
-      rotate(14deg);
-  }
-}
+/* 收进篮子残影壳：FadeContent 'pocket' 的退场出口。translate 属性
+   留 -50% -50% 居心——motion 只写 inline transform，两者按序叠加，
+   终态 = 旧 keyframe 的 translate(-50%,-50%) + (-34vw,30vh) 同款 */
 .moment-card--pocket {
   position: fixed;
   left: 50%;
   top: 42%;
   z-index: 40;
   pointer-events: none;
-  animation: moment-pocket 480ms var(--ease-in-out) forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .moment-card--pocket {
-    animation-duration: 120ms;
-  }
-}
-
-/* 故事卡点完下沉退场（options 扇随即上屏） */
-@keyframes story-sink {
-  to {
-    opacity: 0;
-    transform: translateY(40px) scale(0.85);
-  }
-}
-.event-story--out {
-  animation: story-sink 220ms var(--ease-in-out) forwards !important;
+  translate: -50% -50%;
 }
 
 /* R3 修复（必改 3b）：故事卡不再整卡是按钮（EventPanel 已改 div +

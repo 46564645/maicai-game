@@ -82,6 +82,8 @@ export interface AnimatedContentProps {
   className?: string;
   style?: CSSProperties;
   testid?: string;
+  /** 装饰性内容（气泡/头像等）：透传 aria-hidden */
+  ariaHidden?: boolean;
   children: ReactNode;
 }
 
@@ -96,6 +98,7 @@ export const AnimatedContent = forwardRef<HTMLDivElement, AnimatedContentProps>(
       className,
       style,
       testid,
+      ariaHidden,
       children,
     },
     ref,
@@ -116,6 +119,7 @@ export const AnimatedContent = forwardRef<HTMLDivElement, AnimatedContentProps>(
         animate={shownFor(variant)}
         transition={transition}
         data-testid={testid}
+        aria-hidden={ariaHidden || undefined}
       >
         {children}
       </motion.div>

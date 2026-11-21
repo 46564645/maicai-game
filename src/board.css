@@ -185,8 +185,9 @@
   }
 }
 
-/* 手感审计 #4：提议者头像——浮签顶部一枚圆头像，进场 think-pop 弹一次
-   （与 bot 心里话气泡同一弹簧口径），把「这是在问你」落到一张脸上 */
+/* 手感审计 #4：提议者头像——浮签顶部一枚圆头像，进场弹一次
+   （F32：收编为 ProposalPill 里 AnimatedContent 'pop' 包装，
+   与 bot 心里话气泡同一 SPRING_POP 口径），把「这是在问你」落到一张脸上 */
 .board-await-avatar {
   display: inline-flex;
   align-items: center;
@@ -198,11 +199,6 @@
   border: 2px solid var(--color-line-strong);
   font-size: 24px;
   line-height: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .board-await-avatar {
-    animation: think-pop var(--motion-med) var(--ease-spring) backwards;
-  }
 }
 .board-await-thumbs {
   display: inline-flex;
@@ -616,21 +612,9 @@
   color: var(--color-ink);
   text-align: center;
 }
-/* opt/ui F5：弹出动画收进 no-preference 门（与 think-halo 同口径）——
-   reduce 下实测仍跑 300ms think-pop；三个变体（think-pop /
-   think-pop-phone / think-pop-phone-end）的时长都来自这条简写，
-   关掉简写即全关，气泡本体照常出现 */
-@media (prefers-reduced-motion: no-preference) {
-  .think-bubble {
-    animation: think-pop var(--motion-med) var(--ease-spring) backwards;
-  }
-}
-@keyframes think-pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.85);
-  }
-}
+/* opt/ui F5 → F32（WS5）：气泡弹出收编为 Game.tsx 里 AnimatedContent
+   包装（桌面 'pop' / 手机 'pop-x'，SPRING_POP）——reduce 下包装器
+   直渲终态，与旧 no-preference 门同口径（气泡本体照常出现） */
 .think-bubble--phone {
   position: absolute;
   top: calc(100% + 4px);
@@ -638,15 +622,6 @@
   transform: translateX(-50%);
   white-space: nowrap;
   z-index: 30;
-}
-@keyframes think-pop-phone {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(6px);
-  }
-}
-.think-bubble--phone {
-  animation-name: think-pop-phone;
 }
 
 .bot-card-avatar {
@@ -752,19 +727,19 @@
 .lap-dot--now {
   border-color: var(--color-ink);
   background: var(--color-accent-yellow);
+  /* F34 → Stepper 活动步口径：当前圈点常驻一圈柔光晕（不再 1.6s
+     无限脉动）——「你在这圈」靠色+晕+落定一弹，不靠循环闪 */
+  box-shadow: 0 0 0 3px var(--glow-ring);
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* 当前圈描边轻脉动（opacity-only，「你在这圈」的活信号） */
+  /* 活动步落定：进入当前圈时一次性弹簧收位（Stepper active-step） */
   .lap-dot--now {
-    animation: lap-dot-pulse 1.6s var(--ease-in-out) infinite alternate;
+    animation: step-dot-land var(--motion-med) var(--ease-spring) backwards;
   }
 }
-@keyframes lap-dot-pulse {
+@keyframes step-dot-land {
   from {
-    opacity: 0.55;
-  }
-  to {
-    opacity: 1;
+    transform: scale(1.35);
   }
 }
 .stop-pips {
@@ -1020,16 +995,9 @@ button.bot-card:focus-visible {
   backdrop-filter: blur(var(--stage-blur));
   -webkit-backdrop-filter: blur(var(--stage-blur));
 }
-@media (prefers-reduced-motion: no-preference) {
-  .spotlight-veil .pc {
-    animation: moment-pop var(--moment-pop-ms) var(--ease-spring) backwards;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spotlight-veil .pc {
-    animation: moment-pop 140ms var(--ease-out) backwards;
-  }
-}
+/* F29（WS5）：.spotlight-veil 里 .pc 的 moment-pop 已收编为 Game.tsx
+   侧 AnimatedContent 'moment' 包装——CSS 双门（no-preference/reduce）
+   一并删除；reduced 下包装器直渲终态 */
 
 /* 缓冲期 3D 暖机容器（SceneWarmup）：全尺寸但完全隐身——
    opacity:0 不影响 WebGL 真渲，z-index:-1 垫在壳内容之下
