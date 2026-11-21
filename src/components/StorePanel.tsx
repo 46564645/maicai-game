@@ -20,6 +20,7 @@ import type { CardId, Command, GameState } from '../game/types';
 import { Button } from './Button';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
+import { KeyHelp } from './KeyHelp';
 import { CoinBar } from './cards/CoinBar';
 import { Hand } from './cards/Hand';
 import { PlayableGlow } from './cards/PlayableGlow';
@@ -314,7 +315,7 @@ export function StorePanel({
         >
           {strings.panel.endTurn}
         </Button>
-        <p className="panel-keyhelp panel-keyhelp--kbd">{strings.panel.keyHelp}</p>
+        <KeyHelp text={strings.panel.keyHelp} />
       </div>
     </div>
   );

@@ -24,6 +24,7 @@ import { Button } from './Button';
 import { CardIcon } from './CardIcon';
 import { cardArtFor } from './cards/cardArt';
 import { AnimatedContent } from './motion/AnimatedContent';
+import { PlayableGlow } from './cards/PlayableGlow';
 
 function ItemThumb({ id }: { id: CardId }) {
   const art = cardArtFor(id);
@@ -76,56 +77,68 @@ export function ProposalPill({
         want: cardName(proposal.wantCardId ?? ''),
         give: cardName(proposal.giveCardId ?? ''),
       });
+  /* WS4 D2：浮签进场改挂收编 AnimatedContent（滑入+轻弹落定）；
+     到达扫光改用已收编 PlayableGlow 的 pglow-sweep（同一系统不另起
+     炉灶）——sweepKey 按提议内容派生，新提议重播一次扫光。
+     .board-await 语义类挪到 pglow 包裹盒上（flex 语境由
+     .board-await-wrap / .board-await-in 附加规则接住），文案/缩略图/
+     Yes·No 键位命令一字不动；按钮外观归 WS1 不管。 */
+  const sweepKey = `${from.id}:${
+    invite ? `i${invite.id}` : `s${proposal.wantCardId ?? ''}-${proposal.giveCardId ?? ''}`
+  }`;
   return (
-    <div
-      ref={ref}
-      className="board-await"
-      data-testid="await-proposal"
-      aria-live="polite"
-    >
-      <span className="board-await-sweep" aria-hidden="true" />
-      {/* F32（WS5）：头像弹入收编为 AnimatedContent 'pop'（SPRING_POP） */}
-      <AnimatedContent
-        variant="pop"
-        className="board-await-avatar"
-        ariaHidden
-      >
-        {avatar}
-      </AnimatedContent>
-      <p className="board-await-text">{text}</p>
-      <div className="board-await-thumbs" aria-hidden="true">
-        {invite ? (
-          <ItemThumb id={invite.id} />
-        ) : (
-          <>
-            {/* 你的这件 ⇄ 对方的那件，与文案「your {want} for its {give}」同序 */}
-            {proposal.wantCardId && <ItemThumb id={proposal.wantCardId} />}
-            <span className="board-await-swap">⇄</span>
-            {proposal.giveCardId && <ItemThumb id={proposal.giveCardId} />}
-          </>
-        )}
-      </div>
-      <div className="board-await-actions">
-        <Button
-          variant="primary"
-          keyHint="1"
-          data-testid="proposal-yes"
-          data-key={1}
-          onClick={() => onRespond(true)}
+    <AnimatedContent className="board-await-wrap" distance={10}>
+      <PlayableGlow active sweepKey={sweepKey} className="board-await">
+        <div
+          ref={ref}
+          className="board-await-in"
+          data-testid="await-proposal"
+          aria-live="polite"
         >
-          {strings.bubble.proposalYes}
-        </Button>
-        <Button
-          variant="secondary"
-          className="board-await-no"
-          keyHint="2"
-          data-testid="proposal-no"
-          data-key={2}
-          onClick={() => onRespond(false)}
-        >
-          {strings.bubble.proposalNo}
-        </Button>
-      </div>
-    </div>
+          {/* F32（WS5）：头像弹入收编为 AnimatedContent 'pop'（SPRING_POP） */}
+          <AnimatedContent
+            variant="pop"
+            className="board-await-avatar"
+            ariaHidden
+          >
+            {avatar}
+          </AnimatedContent>
+          <p className="board-await-text">{text}</p>
+          <div className="board-await-thumbs" aria-hidden="true">
+            {invite ? (
+              <ItemThumb id={invite.id} />
+            ) : (
+              <>
+                {/* 你的这件 ⇄ 对方的那件，与文案「your {want} for its {give}」同序 */}
+                {proposal.wantCardId && <ItemThumb id={proposal.wantCardId} />}
+                <span className="board-await-swap">⇄</span>
+                {proposal.giveCardId && <ItemThumb id={proposal.giveCardId} />}
+              </>
+            )}
+          </div>
+          <div className="board-await-actions">
+            <Button
+              variant="primary"
+              keyHint="1"
+              data-testid="proposal-yes"
+              data-key={1}
+              onClick={() => onRespond(true)}
+            >
+              {strings.bubble.proposalYes}
+            </Button>
+            <Button
+              variant="secondary"
+              className="board-await-no"
+              keyHint="2"
+              data-testid="proposal-no"
+              data-key={2}
+              onClick={() => onRespond(false)}
+            >
+              {strings.bubble.proposalNo}
+            </Button>
+          </div>
+        </div>
+      </PlayableGlow>
+    </AnimatedContent>
   );
 }

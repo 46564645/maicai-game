@@ -18,7 +18,7 @@
  * enter=false：不播入场直渲终态（元素自带入场动画时的口径，如故事卡）。
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 
 export type FadeContentVariant = 'fade' | 'fade-down' | 'blur' | 'sink' | 'pocket';
 
@@ -66,6 +66,12 @@ export interface FadeContentProps {
   testid?: string;
   /** 装饰性残影（ghost 层）：透传 aria-hidden */
   ariaHidden?: boolean;
+  /* —— 集成去重（WS4 同名组件并入本实现）：WS4 消费方的三件透传 ——
+     blur：进/退场柔焦量（px），给出时覆盖变体自带的模糊量；
+     onClick / role：透传到包裹 div（聚光帘点击关闭、错误卡 alert） */
+  blur?: number;
+  onClick?: (e: MouseEvent<HTMLDivElement>) => void;
+  role?: string;
   children: ReactNode;
 }
 
@@ -80,13 +86,20 @@ export function FadeContent({
   style,
   testid,
   ariaHidden,
+  blur,
+  onClick,
+  role,
   children,
 }: FadeContentProps) {
   const reduce = useReducedMotion();
   const transition = reduce
     ? { duration: 0 }
     : { duration: duration / 1000, ease: 'easeInOut' as const };
-  const hidden = hiddenFor(variant, distance);
+  const hiddenBase = hiddenFor(variant, distance);
+  const hidden =
+    blur === undefined
+      ? hiddenBase
+      : { ...hiddenBase, filter: `blur(${blur}px)` };
   const enterLive = enter && variant !== 'pocket';
   return (
     <AnimatePresence onExitComplete={onExitComplete}>
@@ -100,6 +113,8 @@ export function FadeContent({
           transition={transition}
           data-testid={testid}
           aria-hidden={ariaHidden || undefined}
+          onClick={onClick}
+          role={role}
         >
           {children}
         </motion.div>

@@ -1762,3 +1762,97 @@
   transform: translate(-50%, -50%);
   z-index: 26;
 }
+
+/* ==========================================================================
+   WS4 D1：收编 SwipeToast（React Bits，MIT + Commons Clause）的附加样式——
+   全部为新增块；.toast-stack / .toast 既有规则（层级、投影、点按即关、
+   300ms 淡出、F7 矮幅藏条）一概不动（层级/发光归 toastglow 流，
+   @keyframes 归 WS5）。
+
+   结构：.toast-stack > .swipe-toast（车道内包装）
+                       > .swipe-toast__gate（入场升起层，motion 内联驱动）
+                         > .swipe-toast__lift（纵向拖拽层 + 引线宿主）
+                            ├─ .toast（既有条本体——点按即关不变）
+                            └─ .swipe-toast__fuse（4s 燃烧引线）
+   ========================================================================== */
+.swipe-toast {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.swipe-toast__gate,
+.swipe-toast__lift {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.swipe-toast__lift {
+  position: relative;
+  /* 纵向滑甩：竖向拖拽手势全交给组件（横向仍放行页面横滚）；
+     点击事件不另开——.toast 本体的 pointer-events:auto 照旧负责 */
+  touch-action: pan-x;
+  cursor: grab;
+}
+.swipe-toast__lift:active {
+  cursor: grabbing;
+}
+/* 燃烧引线：条底一条 3px 亮线，JS 驱动 scaleX(1→0)、时长与 4s dwell
+   同值（Toast.tsx duration prop）——把「还有多久自动收」画给孩子看。
+   它是信息不是装饰：reduced-motion 下照常燃烧。 */
+.swipe-toast__fuse {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 5px;
+  height: 3px;
+  border-radius: var(--radius-button);
+  background: var(--color-accent-yellow);
+  transform-origin: left center;
+  pointer-events: none;
+}
+/* F27 交接：旧 toast-in 入场关键帧与新组件的 motion 入场会双播——
+   在新车道里关掉旧入场（不动 @keyframes 本体，WS5 所有） */
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-toast .toast {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   WS4 D14：收编 BlurText（React Bits，MIT + Commons Clause）的天气大卡
+   标题——只新增。大天气名在卡面下方再从柔焦里 resolve 一遍
+   （motion 内联驱动逐词 blur/位移，reduced-motion 整行直出）。
+   与 .moment-tap 同口径：不透明白衬底浮丸，浮在压暗岛面上仍可读。
+   ========================================================================== */
+.moment-title {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+/* 逐词 resolve 的单词盒：行内块，保留词内不断行 */
+.blur-text__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   WS4 D4：收编 RotatingText（React Bits，MIT + Commons Clause）的附加样式
+   ——只新增。按键提示/说明短语整块轮换：定高单行窗、词块在窗内上下滑
+   交叠（motion 内联驱动 y/opacity，mode="wait" 逐条进出不并宽）。
+   prefers-reduced-motion 由组件给第一条常驻，这里不另写媒体查询。
+   ========================================================================== */
+.rotating-text {
+  display: inline-flex;
+  align-items: center;
+  /* 单行窗：滑出词不露出窗缘；1.35em 与 .toast-text 行高同口径 */
+  height: 1.35em;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.rotating-text__word {
+  display: inline-block;
+  white-space: nowrap;
+}

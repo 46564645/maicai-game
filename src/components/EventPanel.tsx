@@ -27,9 +27,11 @@ import type { WeatherMomentPhase } from '../ui/weatherMoment';
 import type { CardId, Command, GameState } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
+import { KeyHelp } from './KeyHelp';
 import { WeatherSpinner } from './WeatherSpinner';
 import { AnimatedContent } from './motion/AnimatedContent';
 import { FadeContent } from './motion/FadeContent';
+import { BlurText } from './BlurText';
 import { Deck } from './cards/Deck';
 import { Hand } from './cards/Hand';
 import { playSparkAt } from './cards/PlaySpark';
@@ -324,6 +326,9 @@ export function EventPanel({
                 icon={weather.icon}
                 name={cardName(weather.id)}
               />
+              {/* WS4 D14：大卡标题（天气名）从柔焦里 resolve 出来——
+                  收编 BlurText；按钮 aria-label 已带名，视觉标题纯装饰 */}
+              <BlurText text={cardName(weather.id)} className="moment-title" />
               <span className="moment-tap" aria-hidden="true">
                 {strings.event.cardTap}
               </span>
@@ -443,7 +448,7 @@ export function EventPanel({
               items={[spendCard, freeCard]}
               ariaLabel={strings.event.choose}
             />
-            <p className="panel-keyhelp panel-keyhelp--kbd">{strings.panel.keyHelp}</p>
+            <KeyHelp text={strings.panel.keyHelp} />
           </div>
         </>
       )}

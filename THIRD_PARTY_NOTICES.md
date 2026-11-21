@@ -226,8 +226,39 @@ the following restrictions:
   相邻项轻让的设计移植；原 motion 弹簧改写为 WAAPI 单发脉冲
   （scale/translate 独立属性，不碰 transform），reduced-motion 不触发。
 
-### 9. motion — MIT
-- 项目：https://github.com/motiondivision/motion ；本项目用版本 14.14.0
-  （`import ... from "motion/react"`，WS1 起作为交互动效运行时）。
-- 许可：MIT License，Copyright (c) Motion (Matt Perry)。许可全文与
-  本文件第一节所载 MIT 文本相同（版权行以上述为准）。
+
+## WS4「通知·覆盖层·导航」（React Bits 动效化，2026）
+
+（motion 依赖已在上文「WS5 动效目录」节第 9 条统一登记，本节不重复。）
+
+### 10. React Bits 动效改写/收编（WS4，MIT + Commons Clause）
+以下组件改编自 **React Bits by David Haz**
+（https://github.com/DavidHDev/react-bits），许可证 **MIT + Commons Clause**
+（可用于本项目；不得将组件本身作为商品出售）。原组件多数基于 gsap，
+本项目不采用 gsap——凡注明「gsap 设计改写」者均以 `motion/react` 重新实现
+同一设计意图（慢、轻、儿童向，且 `prefers-reduced-motion` 直接给终态）：
+
+- AnimatedContent / FadeContent：共享原语，集成时已去重——存续实现为
+  WS5 版（FadeContent 另并入 WS4 的 role / onClick / blur 透传），
+  登记见上文「WS5 动效目录」节。
+- Swipe Toast → `src/components/SwipeToast.tsx`（D1+A11 提示条包装层：
+  升起入场 + 燃烧引线倒计时 + 垂直滑甩关断；裁剪为车道内包装层，
+  @hugeicons 图标一律不用，关闭 × 沿用既有文字样式）。
+- Status Mark → `src/components/StatusMark.tsx`（D10 bot 回合指示：
+  常驻淡环 → 进度弧缓转 → 对勾描画三态；原组件基于 motion，
+  本版同库裁剪为 idle/running/done 三态，1.4s/圈慢速不闪）。
+- Text Type → `src/components/TextType.tsx`（D11 提议气泡逐字现身 +
+  点按即补全；gsap 设计改写为 rAF 节流逐字显隐，字符原位占位不抖
+  行高；短句专用，总时长封顶 ~2.4s）。
+- Blur Text → `src/components/BlurText.tsx`（D14 天气大卡标题逐词
+  柔焦 resolve；原组件基于 motion，本版同库裁剪为按词一次到位）。
+- Rotating Text → `src/components/RotatingText.tsx`（D4 键盘提示键名
+  与说明短语轮换 ≥3s/条；原组件基于 motion，本版同库裁剪为整短语
+  上滑交叠单模式）。
+- Pill Nav → `src/components/PillNav.tsx`（E3 游戏顶栏胶囊条：裁剪为
+  纯承载结构——logo/移动抽屉/路由链接全部去掉，只留奶油胶囊 +
+  描边光圈；槽内按钮本体不动）。
+- Rubber Segment → `src/components/RubberSegment.tsx`（E7 语言切换钮：
+  选中底为橡皮筋胶囊拇指，切换按弹簧形变游走、可拖拽吸附；原组件
+  基于 motion，本版同库裁剪为水平两段受控模式，垂直/非受控模式
+  未搬入）。

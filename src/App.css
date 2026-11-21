@@ -198,3 +198,34 @@
   right: max(var(--space-3), env(safe-area-inset-right));
   z-index: 60;
 }
+
+/* ==========================================================================
+   WS4 E7：收编 RubberSegment（React Bits，MIT + Commons Clause）的附加
+   样式——全部新增；.lang-toggle* 既有规则一概不动（轨道外框、段尺寸、
+   字号字色仍由它们管）。橡皮拇指 = 唯一选中指示层：SVG 胶囊 path 垫在
+   透明段之下，切换时按弹簧形变游走（motion/JS 驱动 d 属性）。
+   ========================================================================== */
+.rubber-segment {
+  position: relative;
+}
+.rubber-segment__item {
+  position: relative;
+  z-index: 1;
+}
+/* 拇指层垫在段之下：段底透明（.lang-toggle-seg 一贯 transparent），
+   选中橙由这颗游走的胶囊提供而不是段自画 */
+.rubber-segment__thumb {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.rubber-segment__thumb-path {
+  /* 与段自画时代同款主色橙（SVG fill 不能吃渐变 token，用纯色基色） */
+  fill: var(--color-primary);
+}
+/* 选中段只翻字色——橙底由游走拇指承担（原 .lang-toggle-seg--on 的
+   段自画橙底让位给拇指；规则本体不删，归既有块） */
+.rubber-segment__item--on {
+  color: var(--color-primary-contrast);
+}
