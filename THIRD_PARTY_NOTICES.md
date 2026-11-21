@@ -187,6 +187,11 @@ the following restrictions:
   结果词）。原版式 = 背景裁剪高光带循环扫过；本项目扫光由 `motion`
   驱动（不新增 CSS 动画），基色取元素计算色保对比，默认单次扫过；
   reduced-motion 无扫光。
+- Animated List → `src/components/bits/AnimatedList.tsx`（C20：Feast
+  「看看钱花到哪了」流水明细行弹入）。裁剪版：保留行项错峰弹簧入场
+  （pop/slide/fade 三式）与可选滑动选中环（复用 GlideRing）；不搬原
+  组件的滚动视口/渐变遮罩/键盘导航/点选（本仓流水为静态只读短表）；
+  hugeicons 未引入（无图标需求）；动画由 `motion` 驱动。
 
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 
