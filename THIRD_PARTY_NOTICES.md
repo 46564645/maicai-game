@@ -201,3 +201,10 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   应用于 `MiniCardRow.tsx`（B7 小卡排）、`WalletDrawer.tsx`（B19
   钱包行）、`screens/BasketReview.tsx`（B23 双方篮子行）、
   `screens/Reflection.tsx`（B25 逐人感想卡 + 最新卡高亮环）。
+- Stepper → `src/components/reactbits/Stepper.tsx`（B13/B20 共用）：
+  裁剪移植——保留水平步轨（圆点步标 + 连接条 + 滑行指示块）与
+  换页/页脚导航语义；裁掉垂直轨、dots/bars 指示器、framer-motion
+  （换页与滑行改用本文件自包含 rAF+transition 实现）、frame 外壳与
+  双主题板；✓/箭头图标为手写内联 SVG（不引 hugeicons）。
+  `StepTrack`（纯步轨）用于 `CookPanel.tsx` 食材进度轨；
+  `Stepper`（步轨+分页+页脚）用于 `HelpCard.tsx` 分页帮助。

@@ -118,11 +118,26 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 3px;
   background: none;
   border: none;
-  padding: 0;
+  padding: 4px 6px;
   margin: 0;
+  /* 可点步标（B20 求助牌）：≥48px 触击目标 */
+  min-height: 48px;
+  min-width: 48px;
+  cursor: default;
+  font: inherit;
+  color: inherit;
+}
+button.rb-step-ind {
+  cursor: pointer;
+}
+button.rb-step-ind:focus-visible {
+  outline: 2px solid var(--amber, #f4b942);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 .rb-step-dot {
   display: flex;
@@ -153,7 +168,7 @@
   flex: 1;
   height: 4px;
   margin: 0 4px;
-  margin-bottom: 16px;
+  align-self: center;
   border-radius: 2px;
   background: color-mix(in srgb, var(--text-warm, #5a4632) 20%, transparent);
   overflow: hidden;
