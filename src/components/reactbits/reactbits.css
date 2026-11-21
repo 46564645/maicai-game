@@ -477,6 +477,10 @@ button.rb-step-ind:focus-visible {
 .rb-jelly {
   display: contents;
 }
+/* cell 撑起 grid 项的盒子（span 默认 inline 不吃 transform） */
+.rb-jelly-cell {
+  display: grid;
+}
 .rb-jelly > * {
   transition: transform 0.34s cubic-bezier(0.22, 1.6, 0.36, 1);
   will-change: transform;
