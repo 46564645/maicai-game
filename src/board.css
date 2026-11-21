@@ -1064,3 +1064,103 @@ button.bot-card:focus-visible {
   transform: translateY(2px);
   box-shadow: var(--shadow-sm);
 }
+
+/* ==========================================================================
+   WS4 D2：提议浮签进场 = AnimatedContent 包裹 + PlayableGlow 扫光。
+   .board-await 语义类现挂在 pglow 盒上，原 .board-await 在 flex 语境下
+   的让位规则等效挪到新的包装层（全部为新增附加规则，不改既有块）：
+   - .board3d-overlay 整行展开 → 挪到 .board-await-wrap
+   - .board-await-in 接回浮签内部的竖排 gap 版式
+   ========================================================================== */
+.board-await-wrap {
+  display: flex;
+  min-width: 0;
+}
+.board-await-wrap > .pglow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.board3d-overlay .board-await-wrap {
+  flex: 1 1 100%;
+  order: 2;
+}
+.board-await-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   WS4 D10：收编 StatusMark（React Bits，MIT + Commons Clause）的附加样式
+   ——只新增。bot 名签旁「正在想…」的三态小标记：idle 淡环 / running
+   进度弧（SVG 描边段绕转，motion 内联驱动）/ done 对勾描画。
+   think-pop 弹跳与 think-halo 归 WS5，一概不动。
+   ========================================================================== */
+.status-mark {
+  display: inline-block;
+  /* 与小字行内对齐：基线略下沉，环心对齐 x-height 视觉中线 */
+  vertical-align: -0.18em;
+  margin-right: var(--space-1);
+  /* 弧/环/勾都画 currentColor——继承 .bot-card-thinking 的主色 */
+  color: var(--color-primary);
+  flex: none;
+}
+.bot-card-thinking {
+  /* D10 标记进名签：与文字同行、不撑行高 */
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ==========================================================================
+   WS4 E3：收编 PillNav（React Bits，MIT + Commons Clause）的附加样式——
+   只新增。顶栏动作（设置/玩法/语言）收进一条奶油胶囊：整组共享一枚
+   描边光圈 + 柔和投影，槽内按钮/开关本体样式一概不动（A5/A6 归 WS1、
+   E7 开关由 RubberSegment 承担）。
+   .game-topbar-actions 旧类仍挂在 nav 根上（flex/gap 由本块接管）。
+   ========================================================================== */
+.pill-nav {
+  display: inline-flex;
+}
+.pill-nav__bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1);
+  border-radius: var(--radius-button);
+  background: var(--gradient-card);
+  /* 与 .lang-toggle 同口径的「内嵌描边代 border」胶囊边 */
+  box-shadow:
+    inset 0 0 0 2px var(--color-line-strong),
+    var(--shadow-md),
+    var(--inset-light);
+}
+.pill-nav__track {
+  display: flex;
+}
+.pill-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pill-nav__item {
+  display: flex;
+}
+.pill-nav__slot {
+  display: flex;
+  align-items: center;
+}
+/* 胶囊内圈一点亮唇（描边光圈的「光」那半；aria-hidden 纯装饰） */
+.pill-nav__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-surface);
+  opacity: 0.5;
+  pointer-events: none;
+}

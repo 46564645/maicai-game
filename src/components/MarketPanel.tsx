@@ -21,6 +21,7 @@ import type { CardId, Command, GameState } from '../game/types';
 import { Button } from './Button';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
+import { KeyHelp } from './KeyHelp';
 import { KeyHint } from './KeyHint';
 import { CoinBar } from './cards/CoinBar';
 import { cardArtFor } from './cards/cardArt';
@@ -563,7 +564,7 @@ export function MarketPanel({
         {/* 桌面：主操作原地接在状态行之后（与旧版顺序一致）；
             手机横屏：已随卡扇 portal 到浮层，这里不再重复渲染 */}
         {!handFloatEl && actionBlock}
-        <p className="panel-keyhelp panel-keyhelp--kbd">{strings.panel.keyHelp}</p>
+        <KeyHelp text={strings.panel.keyHelp} />
       </div>
     </div>
   );

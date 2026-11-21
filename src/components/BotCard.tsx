@@ -14,6 +14,7 @@ import type { CardId, Player, PlayerId } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { CoinDots } from './CoinDots';
 import { cardArtFor } from './cards/cardArt';
+import { StatusMark } from './StatusMark';
 
 function cardIcon(id: CardId): string {
   return (
@@ -103,6 +104,20 @@ export function BotCard({
   const traceIdx =
     trace && trace.cardId ? bought.lastIndexOf(trace.cardId) : -1;
 
+  /* WS4 D10：「正在想…」改走收编 StatusMark——环底常驻、轮到它转
+     进度弧，想完弧收成对勾亮一拍（800ms）再收。只动 .bot-card-thinking
+     这一块；think-pop 弹跳归 WS5 不动。 */
+  const [doneBeat, setDoneBeat] = useState(false);
+  const wasThinkingRef = useRef(thinking);
+  useEffect(() => {
+    const was = wasThinkingRef.current;
+    wasThinkingRef.current = thinking;
+    if (!was || thinking) return undefined;
+    setDoneBeat(true);
+    const t = window.setTimeout(() => setDoneBeat(false), 800);
+    return () => window.clearTimeout(t);
+  }, [thinking]);
+
   return (
     <button
       type="button"
@@ -127,8 +142,11 @@ export function BotCard({
       <span className="bot-card-body">
         <span className="bot-card-name">
           {playerDisplayName(player)}
-          {thinking && (
-            <span className="bot-card-thinking">{strings.game.thinking}</span>
+          {(thinking || doneBeat) && (
+            <span className="bot-card-thinking">
+              <StatusMark status={thinking ? 'running' : 'done'} />
+              {thinking && strings.game.thinking}
+            </span>
           )}
         </span>
         {/* R1-E4：金币点只作辅助，旁边一直有可见数字（读屏仍走按钮 aria-label）

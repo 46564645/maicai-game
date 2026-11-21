@@ -1534,3 +1534,16 @@
 .game-screen--phone-land .store-grid .card-view-art {
   min-height: 56px;
 }
+
+/* ==========================================================================
+   WS4 D2：提议浮签包装层接回栏内语境（全部为新增附加规则，不改既有块）。
+   .phone-turn .board-await 的拉伸与「浮签藏随行日志」等效挪到
+   .board-await-wrap。 */
+.game-screen--phone-land .phone-turn .board-await-wrap,
+.phone-turn .board-await-wrap {
+  align-self: stretch;
+  min-width: 0;
+}
+.phone-turn .board-await-wrap + .board-log {
+  display: none;
+}

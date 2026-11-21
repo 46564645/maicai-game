@@ -38,6 +38,8 @@ import { PartnerPanel } from '../components/PartnerPanel';
 import { ProposalPill } from '../components/ProposalPill';
 import { RecipeCard } from '../components/RecipeCard';
 import { SpeechBubble } from '../components/SpeechBubble';
+import { FadeContent } from '../components/motion/FadeContent';
+import { RotatingText } from '../components/RotatingText';
 import { PopupOutlet, StationPopup } from '../components/StationPopup';
 import type { RecipeStripItem } from '../components/StationPopup';
 import { StorePanel } from '../components/StorePanel';
@@ -530,6 +532,17 @@ export function Game({
   // 提议气泡自带两个按钮，不再开站点弹窗
   const showPopup = humanPending && pd.kind !== 'swapResponse';
 
+  /* WS4 D4：按键小提示（` (Enter / Space)`）走 RotatingText——括号里
+     的键名逐个轮换（≥3s 一条），串本身（含括号）照旧从 i18n 读。
+     声明在 boardOverlay 之前：下方 JSX 创建时即求值，不能放后面 */
+  const kbdHintKeys = strings.game.enterStationKbd
+    .replace(/[()（）\s]/g, '')
+    .split('/')
+    .filter(Boolean);
+  const kbdParens = strings.game.enterStationKbd.includes('（')
+    ? ['（', '）']
+    : ['(', ')'];
+
   // 「进入这一站 + 最近一条日志」——桌面/平板放进棋盘 overlay；
   // 手机横屏放进右竖栏顶部。
   // R2-12（团队第 2 轮）：同一句话一个画面只说一次——轮到谁只标在
@@ -561,8 +574,13 @@ export function Game({
               {strings.game.enterStation}
             </ShinyText>
           </span>
+          {/* WS4 D4：括号里的键名轮换（≥3s 一条）；无键盘环境整颗
+              仍由 .btn-kbd-hint 的既有规则藏掉 */}
           <span className="btn-kbd-hint" aria-hidden="true">
-            {strings.game.enterStationKbd}
+            {' '}
+            {kbdParens[0]}
+            <RotatingText texts={kbdHintKeys} rotationInterval={3000} />
+            {kbdParens[1]}
           </span>
         </SpecularPill>
       )}
@@ -703,6 +721,11 @@ export function Game({
   const spotPlayer = spot
     ? state.players.find((p) => p.id === spot.id)
     : null;
+  /* WS4 D3/G4：帘收时 FadeContent 播退场淡出——期间 spotPlayer 已空，
+     用 ref 留住最后一位玩家让卡随帘一起淡完再卸载 */
+  const lastSpotPlayerRef = useRef<Player | null>(null);
+  if (spotPlayer) lastSpotPlayerRef.current = spotPlayer;
+  const veilPlayer = spotPlayer ?? lastSpotPlayerRef.current;
   const dress = weatherDressFor(weatherDress);
 
   return (
@@ -1042,22 +1065,29 @@ export function Game({
       {/* R10E（§3 高光时刻）：ProfileCard 全屏卡——点帘/点卡/Esc 都收；
           R1-E3：全屏卡只给 manual（孩子点徽章/小头像亲手开的）；
           bot 的 auto 高光改走角落小卡 --spot 态（见上方 effect），
-          不再用全屏帘挡住下方操作 */}
-      {spotPlayer && spot?.manual && (
-        <div className="spotlight-veil" onClick={closeSpot}>
+          不再用全屏帘挡住下方操作。
+          WS4 D3/G4：帘层改走收编 FadeContent——开帘淡入+柔焦落定，
+          收帘同一段淡出（veilPlayer ref 保卡随帘一起退场） */}
+      {veilPlayer && (
+        <FadeContent
+          className="spotlight-veil"
+          show={!!(spot?.manual && spotPlayer)}
+          blur={6}
+          onClick={closeSpot}
+        >
           {/* F29（WS5）：高光大卡入场收编为 AnimatedContent 'moment' */}
           <AnimatedContent variant="moment">
             <ProfileCard
-              player={spotPlayer}
+              player={veilPlayer}
               info={spotlightInfo(
-                spotPlayer,
-                board.activePlayerId === spotPlayer.id,
+                veilPlayer,
+                board.activePlayerId === veilPlayer.id,
               )}
               contact={
-                spotPlayer.isHuman ? strings.hud.spotlightBasket : undefined
+                veilPlayer.isHuman ? strings.hud.spotlightBasket : undefined
               }
               onContact={
-                spotPlayer.isHuman
+                veilPlayer.isHuman
                   ? () => {
                       closeSpot();
                       onOpenWallet();
@@ -1067,7 +1097,7 @@ export function Game({
               onDismiss={closeSpot}
             />
           </AnimatedContent>
-        </div>
+        </FadeContent>
       )}
     </div>
   );
