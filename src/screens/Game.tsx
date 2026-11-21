@@ -408,6 +408,9 @@ export function Game({
           expanded={spot?.id === b.id}
           autoSpot={spot?.id === b.id && !spot.manual}
           lapGain={lapGainOf(state, b.id)}
+          actedStamp={
+            lastLog?.playerId === b.id && lastLog.spend ? lastLog.id : null
+          }
           onOpen={openBotSpot}
         />
         {think && (
@@ -870,6 +873,15 @@ export function Game({
                       <CoinDots n={b.coins} cap={5} className="coin-dots--xs" hideExtra />
                       <span className="phone-bot-num" aria-hidden="true">{b.coins}</span>
                     </span>
+                    {/* 手感审计 #1（手机侧）：bot 动作落地时小头像片迸一圈
+                        薄荷闪（key 挂日志 id，每笔动作重新挂载重播） */}
+                    {lastLog?.playerId === b.id && lastLog.spend && (
+                      <span
+                        className="phone-bot-acted"
+                        key={lastLog.id}
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 </span>
               );
