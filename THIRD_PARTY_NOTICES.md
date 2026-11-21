@@ -177,7 +177,8 @@ the following restrictions:
 与上文 R10 各条同一出处、同一许可证。移植文件集中在
 `src/components/reactbits/`，全部不引入 `motion`/`gsap`/`ogl` 新依赖——
 原组件的动效一律以本仓自包含实现替代（CSS transition / transform 弹簧 /
-rAF 插值），且不含 @keyframes（归 WS5 所有）：
+rAF 插值），且不含 @keyframes（归 WS5 所有；E1 Gradient Text 为例外——
+其唯一定义的 `rb-gtext-drift` 位于组件自带的 GradientText.css，见下条）：
 
 - Glare Hover → `src/components/reactbits/GlareHover.tsx`（B4）：
   裁剪移植扫光引擎——保留 sheen 光型与对角线几何量测/余弦缓动核心，
@@ -239,3 +240,14 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   反馈层：选中项弹簧胀大、紧邻项向外让位，uncontrolled 纯展示
   （不进命令流），display:contents 容器不掺和网格布局。
   应用于 `src/screens/CharacterSelect.tsx` 角色选择卡。
+- Gradient Text → `src/components/reactbits/GradientText.tsx` +
+  `GradientText.css`（E1，owner-approved conversion（Thong,
+  2026-11-21)）：机制改写——上游现行版是 rAF 引擎逐帧直写
+  --gt-gradient；本仓按其早期 CSS 形态重新实现：scale 倍宽的
+  linear-gradient 经 background-clip:text 贴进文字，唯一动效为
+  本文件新 keyframe `rb-gtext-drift` 的 background-position
+  慢速往返（yoyo），零 JS、无 motion/gsap/ogl。裁掉 flow/conic
+  变体、指针跟随、悬停暂停、glow、showBorder 与 IntersectionObserver；
+  停靠色全部改用本项目暖橙 token（最深 ≥5:1，最亮 ≥3:1），
+  reduced-motion 下动画归零停成静止渐变。
+  应用于 `src/screens/Intro.tsx` 开场标题（仅此一处）。
