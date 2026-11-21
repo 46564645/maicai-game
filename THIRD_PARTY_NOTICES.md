@@ -208,3 +208,11 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   双主题板；✓/箭头图标为手写内联 SVG（不引 hugeicons）。
   `StepTrack`（纯步轨）用于 `CookPanel.tsx` 食材进度轨；
   `Stepper`（步轨+分页+页脚）用于 `HelpCard.tsx` 分页帮助。
+- Stack → `src/components/reactbits/Stack.tsx`（B5）：裁剪移植——
+  保留顶卡拖拽跟手、位移阈值甩穿牌堆（飞出后自摞底弹回顶位）、
+  拖动中底卡前移一档的「下一张顶上」预演；原版用 motion 弹簧
+  （motion@^12），此处以 transform 直写 + CSS transition 弹簧
+  自包含实现，不引 motion 依赖；裁掉多卡循环数据模型与卡片
+  随机旋转（本堆底卡为装饰牌背，牌背全同则穿摞循环视觉等价）。
+  点按抽牌始终是主路径（tap-rescue 口径与 useDragPlay 同）。
+  应用于 `src/components/cards/Deck.tsx` 抽牌堆。
