@@ -234,3 +234,8 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   tap-to-complete（点一下看全句，打字中为 button 语义、全句走
   aria-label）；无 gsap/SplitType 依赖。
   应用于 `src/components/ParentPanel.tsx` 家长（AI）回复气泡。
+- Jelly Radio → `src/components/reactbits/JellyRadio.tsx`（B21）：
+  自包含改写——原版 radio 组果冻选中；此处为「按下/聚焦」拾取
+  反馈层：选中项弹簧胀大、紧邻项向外让位，uncontrolled 纯展示
+  （不进命令流），display:contents 容器不掺和网格布局。
+  应用于 `src/screens/CharacterSelect.tsx` 角色选择卡。
