@@ -156,7 +156,7 @@ describe('R6 中英文切换', () => {
     expect(html).toContain('简单的菜');
     expect(html).toContain('番茄炒蛋');
     expect(html).toContain('小禾');
-    expect(html).toContain('看看钱花到哪了');
+    expect(html).toContain('我的钱');
     expect(html).not.toContain('Full plate');
   });
 
