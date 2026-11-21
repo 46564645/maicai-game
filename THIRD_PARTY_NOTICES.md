@@ -204,3 +204,9 @@ the following restrictions:
   行高；短句专用，总时长封顶 ~2.4s）。
 - Blur Text → `src/components/BlurText.tsx`（D14 天气大卡标题逐词
   柔焦 resolve；原组件基于 motion，本版同库裁剪为按词一次到位）。
+- Rotating Text → `src/components/RotatingText.tsx`（D4 键盘提示键名
+  与说明短语轮换 ≥3s/条；原组件基于 motion，本版同库裁剪为整短语
+  上滑交叠单模式）。
+- Pill Nav → `src/components/PillNav.tsx`（E3 游戏顶栏胶囊条：裁剪为
+  纯承载结构——logo/移动抽屉/路由链接全部去掉，只留奶油胶囊 +
+  描边光圈；槽内按钮本体不动）。
