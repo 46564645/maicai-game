@@ -6,6 +6,7 @@
  */
 import { strings } from '../../data/strings';
 import { fmt } from '../../game/stations/shared';
+import { coinDeltaText, useCoinDelta } from '../../ui/useCoinDelta';
 
 interface Cell {
   key: string;
@@ -50,6 +51,9 @@ export function CoinBar({
     left--;
   }
 
+  // 手感审计 #2：币数落地变化时，条旁升起一枚增减小片（+2 / −3）
+  const chip = useCoinDelta(coins);
+
   const segCells = (seg: Cell['seg']) => cells.filter((c) => c.seg === seg);
   const seg = (name: Cell['seg'], label: string) =>
     segCells(name).length > 0 && (
@@ -69,6 +73,11 @@ export function CoinBar({
 
   return (
     <div className="coin-bar">
+      {chip && (
+        <span key={chip.stamp} className="coin-delta-chip" aria-hidden="true">
+          {coinDeltaText(chip.delta)}
+        </span>
+      )}
       <div
         className="cb-segs"
         role="img"
