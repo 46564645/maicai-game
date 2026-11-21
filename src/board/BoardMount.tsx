@@ -20,6 +20,7 @@ import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 
 import type { ErrorInfo, ReactNode } from 'react';
 import type { BoardViewProps } from './BoardView';
 import { detectWebGL } from './three/webgl';
+import { PressButton } from '../components/bits/PressButton';
 
 type Props = BoardViewProps & { children?: ReactNode };
 
@@ -28,9 +29,9 @@ function BoardError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="board-error" role="alert">
       <p className="board-error-text">Oops! The board didn&rsquo;t start. Tap Try again.</p>
-      <button type="button" className="board-retry" onClick={onRetry}>
+      <PressButton className="board-retry" onClick={onRetry}>
         Try again
-      </button>
+      </PressButton>
     </div>
   );
 }
