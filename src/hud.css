@@ -1802,3 +1802,58 @@
   transform: translate(-50%, -50%);
   z-index: 26;
 }
+
+/* ==========================================================================
+   WS4 D1：收编 SwipeToast（React Bits，MIT + Commons Clause）的附加样式——
+   全部为新增块；.toast-stack / .toast 既有规则（层级、投影、点按即关、
+   300ms 淡出、F7 矮幅藏条）一概不动（层级/发光归 toastglow 流，
+   @keyframes 归 WS5）。
+
+   结构：.toast-stack > .swipe-toast（车道内包装）
+                       > .swipe-toast__gate（入场升起层，motion 内联驱动）
+                         > .swipe-toast__lift（纵向拖拽层 + 引线宿主）
+                            ├─ .toast（既有条本体——点按即关不变）
+                            └─ .swipe-toast__fuse（4s 燃烧引线）
+   ========================================================================== */
+.swipe-toast {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.swipe-toast__gate,
+.swipe-toast__lift {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.swipe-toast__lift {
+  position: relative;
+  /* 纵向滑甩：竖向拖拽手势全交给组件（横向仍放行页面横滚）；
+     点击事件不另开——.toast 本体的 pointer-events:auto 照旧负责 */
+  touch-action: pan-x;
+  cursor: grab;
+}
+.swipe-toast__lift:active {
+  cursor: grabbing;
+}
+/* 燃烧引线：条底一条 3px 亮线，JS 驱动 scaleX(1→0)、时长与 4s dwell
+   同值（Toast.tsx duration prop）——把「还有多久自动收」画给孩子看。
+   它是信息不是装饰：reduced-motion 下照常燃烧。 */
+.swipe-toast__fuse {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 5px;
+  height: 3px;
+  border-radius: var(--radius-button);
+  background: var(--color-accent-yellow);
+  transform-origin: left center;
+  pointer-events: none;
+}
+/* F27 交接：旧 toast-in 入场关键帧与新组件的 motion 入场会双播——
+   在新车道里关掉旧入场（不动 @keyframes 本体，WS5 所有） */
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-toast .toast {
+    animation: none;
+  }
+}
