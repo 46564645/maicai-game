@@ -56,15 +56,22 @@
   flex-direction: column;
   gap: var(--al-gap, 8px);
 }
+/* 横排（MiniCardRow）：沿用宿主 .mini-cards 的 inline-flex 口径 */
 .rb-alist--row {
+  display: inline-flex;
   flex-direction: row;
   flex-wrap: wrap;
+}
+.rb-alist {
+  position: relative;
 }
 .rb-al-item {
   position: relative;
   min-width: 0;
+  z-index: 1;
 }
-/* 滑行高光片（gliding selection / 入场扫过）：JS 写 --al-gx/y/w/h */
+/* 滑行高亮环（gliding selection）：JS 写 --al-gx/y/w/h 量测值，
+   transition（linear() 弹簧曲线，见 AnimatedList.tsx 同源）滑过去 */
 .rb-al-glide {
   position: absolute;
   left: 0;
@@ -73,18 +80,21 @@
   height: var(--al-gh, 0px);
   transform: translate(var(--al-gx, 0px), var(--al-gy, 0px));
   border-radius: var(--radius-s, 10px);
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    color-mix(in srgb, #ffe9a8 55%, transparent) 50%,
-    transparent 80%
-  );
+  border: 2.5px solid var(--amber, #f4b942);
+  background: color-mix(in srgb, var(--amber, #f4b942) 14%, transparent);
   opacity: var(--al-glide-on, 0);
   pointer-events: none;
   transition:
-    transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1),
+    transform 0.42s cubic-bezier(0.34, 1.4, 0.64, 1),
+    width 0.42s cubic-bezier(0.34, 1.4, 0.64, 1),
+    height 0.42s cubic-bezier(0.34, 1.4, 0.64, 1),
     opacity 0.3s ease;
-  z-index: 3;
+  transition:
+    transform 0.42s linear(0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634, 1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012, 0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1),
+    width 0.42s linear(0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634, 1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012, 0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1),
+    height 0.42s linear(0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634, 1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012, 0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1),
+    opacity 0.3s ease;
+  z-index: 0;
 }
 
 /* —— Stepper（B13/B20，React Bits "Stepper" 移植，无 motion 依赖）—— */
