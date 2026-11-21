@@ -182,6 +182,26 @@ the following restrictions:
 - Magnet → `src/components/bits/PressButton.tsx` 的 `PRESS_SPRING`
   （按压 whileTap 弹簧参数 stiffness 170 / damping 16 / mass 1，
   与 `src/components/cards/useDragPlay.ts` 已登记条目同口径借用）。
+- Pill Nav → `src/components/bits/PillNav.tsx` +
+  `src/components/bits/GlidePill.tsx` + bits.css `.pill-nav-*`：只取
+  「轨道 + 跟随指针/焦点的滑动指示丸」一段（原组件整站导航/gsap 折叠
+  均未搬）；滑动动画由 gsap 改写为 motion 弹簧。
+- Bubble Menu → `src/components/bits/BubbleMenu.tsx` + bits.css
+  `.bubble-*`：保留「主泡 + 弹出动作菜单」设计；展开动效由 gsap
+  改写为 motion 弹簧（PlaySpark 口径：设计移植、动效重写）。
+- Specular Button → `src/components/bits/SpecularPill.tsx` + bits.css
+  `.specular-pill*`：WebGL2 边缘镜面流光裁剪移植，全场唯一实例
+  （.board-enter）；外壳换用项目 .btn chrome；WebGL2 缺失退回普通
+  按钮，reduced-motion 只画静态帧。
+- Shiny Text → `src/components/bits/ShinyText.tsx` + bits.css
+  `.shiny-text`：只保留周期性高光扫文核心；reduced-motion 不启动。
+- Glide Select → `src/components/bits/GlideTrack.tsx` +
+  `src/components/bits/GlidePill.tsx` + bits.css `.glide-*`：选中锚点
+  滑动指示丸设计移植；动效由 gsap/自绘弹簧改写为 motion，
+  hugeicons 一律改内联 SVG/emoji 文本（未引入该依赖）。
+- Jelly Radio → `src/components/bits/jellyPick.ts`：选中果冻挤压 +
+  相邻项轻让的设计移植；原 motion 弹簧改写为 WAAPI 单发脉冲
+  （scale/translate 独立属性，不碰 transform），reduced-motion 不触发。
 
 ### 9. motion — MIT
 - 项目：https://github.com/motiondivision/motion ；本项目用版本 14.14.0

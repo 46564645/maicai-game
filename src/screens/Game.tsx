@@ -27,7 +27,6 @@ import { usePhoneMode } from '../ui/usePhoneMode';
 import { AutoPanel } from '../components/AutoPanel';
 import { BotCard } from '../components/BotCard';
 import { BusPanel } from '../components/BusPanel';
-import { Button } from '../components/Button';
 import { CardView } from '../components/CardView';
 import { CoinDots } from '../components/CoinDots';
 import { CookPanel } from '../components/CookPanel';
@@ -44,6 +43,10 @@ import type { RecipeStripItem } from '../components/StationPopup';
 import { StorePanel } from '../components/StorePanel';
 import { Toast } from '../components/Toast';
 import { CoinCounter } from '../components/cards/CoinCounter';
+import { PillNav } from '../components/bits/PillNav';
+import { SpecularPill } from '../components/bits/SpecularPill';
+import { ShinyText } from '../components/bits/ShinyText';
+import { BubbleMenu } from '../components/bits/BubbleMenu';
 import { Hand } from '../components/cards/Hand';
 import { ProfileCard } from '../components/cards/ProfileCard';
 
@@ -533,9 +536,11 @@ export function Game({
     <>
       <p className="board-town">{strings.game.townAlt}</p>
       {pendingPid === state.humanId && (
-        <Button
-          variant="primary"
-          className="board-enter"
+        /* WS1 A8：全场唯一 Specular 光丸——边缘镜面流光跟着指针走；
+           WebGL2 不可用退回普通橙丸，reduced-motion 只出静态帧。
+           文案/键位/点击行为与旧 Button 版一字不动。 */
+        <SpecularPill
+          className="btn btn--primary board-enter"
           data-testid="action-primary"
           data-primary="true"
           data-key={1}
@@ -546,11 +551,15 @@ export function Game({
               「文案+提示」一起算，曾量到文字 76 > 按钮 72 的溢出；
               拆开后手机栏内只剩主文案一个盒（提示在 .phone-turn 里
               直接 display:none，见 phone.css），折行只由主文案决定 */}
-          <span className="board-enter-label">{strings.game.enterStation}</span>
+          <span className="board-enter-label">
+            <ShinyText color="#1E1E2A" shineColor="#ffffff">
+              {strings.game.enterStation}
+            </ShinyText>
+          </span>
           <span className="btn-kbd-hint" aria-hidden="true">
             {strings.game.enterStationKbd}
           </span>
-        </Button>
+        </SpecularPill>
       )}
     </>
   ) : (
@@ -704,12 +713,25 @@ export function Game({
         <header className="game-topbar">
           <h1 className="game-title">{strings.title}</h1>
           <div className="game-topbar-actions">
-            <Button variant="secondary" disabled aria-label={strings.hud.settings}>
-              {'⚙ ' + strings.hud.settings}
-            </Button>
-            <Button variant="secondary" onClick={onOpenHelp} aria-label={strings.hud.howTo}>
-              {'? ' + strings.hud.howTo}
-            </Button>
+            {/* WS1 A5/A6：顶栏动作走 Pill Nav 轨道（设置钮仍是禁用占位，
+                不新增设置面；求助钮行为不变；语言开关不动） */}
+            <PillNav
+              ariaLabel="Game actions"
+              items={[
+                {
+                  key: 'settings',
+                  label: '⚙ ' + strings.hud.settings,
+                  disabled: true,
+                  ariaLabel: strings.hud.settings,
+                },
+                {
+                  key: 'howto',
+                  label: '? ' + strings.hud.howTo,
+                  ariaLabel: strings.hud.howTo,
+                  onClick: onOpenHelp,
+                },
+              ]}
+            />
             <LangToggle />
           </div>
         </header>
@@ -932,42 +954,74 @@ export function Game({
             {popupEl}
           </aside>
 
-          {/* 左下：钱包（永远显示币数）+ 求助牌 两个圆钮 */}
+          {/* 左下：Bubble Menu 泡菜单——主泡是钱包面（币数+欠费徽
+              永远显示），点开向上展开 Pill Nav 托盘：钱包 / 求助两个
+              快操动作（A12/A13/A14） */}
           <div className="phone-quick">
-            <button
-              type="button"
-              className="phone-fab"
-              data-testid="btn-wallet"
-              onClick={onOpenWallet}
-              aria-label={fmt(strings.hud.walletWithCoins, { n: human.coins })}
-            >
-              {walletChip && (
-                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
-                  {coinDeltaText(walletChip.delta)}
-                </span>
-              )}
-              <span aria-hidden="true">🪙</span>
-              <span className="phone-fab-num">
-                <CoinCounter
-                  value={human.coins}
-                  label={fmt(strings.hud.walletWithCoins, { n: human.coins })}
-                />
-              </span>
-              {human.busDebt > 0 && (
-                <span className="phone-fab-badge" aria-label={strings.hud.busDebt}>
-                  {human.busDebt}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              className="phone-fab phone-fab--help"
-              data-testid="btn-help"
-              onClick={onOpenHelp}
-              aria-label={strings.hud.help}
-            >
-              <span aria-hidden="true">?</span>
-            </button>
+            <BubbleMenu
+              mainClassName="phone-fab"
+              menuAriaLabel="Quick actions"
+              mainAttrs={{
+                'data-testid': 'btn-wallet',
+                'aria-label': fmt(strings.hud.walletWithCoins, { n: human.coins }),
+              }}
+              main={
+                <>
+                  {walletChip && (
+                    <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                      {coinDeltaText(walletChip.delta)}
+                    </span>
+                  )}
+                  <span aria-hidden="true">🪙</span>
+                  <span className="phone-fab-num">
+                    <CoinCounter
+                      value={human.coins}
+                      label={fmt(strings.hud.walletWithCoins, { n: human.coins })}
+                    />
+                  </span>
+                  {human.busDebt > 0 && (
+                    <span className="phone-fab-badge" aria-label={strings.hud.busDebt}>
+                      {human.busDebt}
+                    </span>
+                  )}
+                </>
+              }
+              items={[
+                {
+                  key: 'wallet',
+                  ariaLabel: fmt(strings.hud.walletWithCoins, { n: human.coins }),
+                  onClick: onOpenWallet,
+                  attrs: { role: 'menuitem', 'data-testid': 'btn-wallet-open' },
+                  label: (
+                    <>
+                      <span aria-hidden="true">🪙</span>
+                      <span>{strings.hud.wallet}</span>
+                      <span className="phone-fab-num" aria-hidden="true">
+                        {human.coins}
+                      </span>
+                      {human.busDebt > 0 && (
+                        <span className="phone-fab-badge" aria-label={strings.hud.busDebt}>
+                          {human.busDebt}
+                        </span>
+                      )}
+                    </>
+                  ),
+                },
+                {
+                  key: 'help',
+                  ariaLabel: strings.hud.help,
+                  onClick: onOpenHelp,
+                  className: 'bubble-item--help',
+                  attrs: { role: 'menuitem', 'data-testid': 'btn-help' },
+                  label: (
+                    <>
+                      <span aria-hidden="true">?</span>
+                      <span>{strings.hud.help}</span>
+                    </>
+                  ),
+                },
+              ]}
+            />
           </div>
         </>
       ) : (
