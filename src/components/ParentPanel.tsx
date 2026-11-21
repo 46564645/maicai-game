@@ -543,6 +543,10 @@ export function ParentPanel({
         <ParentStatus live={statusLive} />
         <ParentHero />
         <ChatHistory d={d} aiText={lastAi} systemText={lastSystem} echoes={echoes} />
+        {/* 交互审 U7：卡面结算钮原文「That's all (get 1 coin)」把命令
+            和报酬塞进一只按钮——钮面只留命令（parent.settleBtn），
+            +1 币的事实平铺成钮上方一行普通文字；朗读仍用卡面全句 */}
+        <p className="panel-text">{strings.parent.settleFact}</p>
         <div className="panel-actions">
           <Button
             variant="primary"
@@ -553,7 +557,7 @@ export function ParentPanel({
             speakText={parentSettleLabel()}
             onClick={() => send({ type: 'PARENT_SETTLE' })}
           >
-            {parentSettleLabel()}
+            {strings.parent.settleBtn}
           </Button>
           <Button
             variant="secondary"
