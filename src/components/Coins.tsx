@@ -24,7 +24,9 @@ export function Coins({
           <span key={i} className="coin" />
         ))}
       </span>
-      <span key={count} className="coins-count coins-bump">
+      {/* F24：旧 coins-bump 类删——币数变化由 CoinCounter 滚动读数
+          自己表达（counter prop；WS3-C4 的落点），不再缩放跳 */}
+      <span key={count} className="coins-count">
         {counter ?? text}
       </span>
     </span>

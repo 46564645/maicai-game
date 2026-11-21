@@ -629,19 +629,12 @@
 /* R2-2 ①：心里话气泡（.think-bubble--phone）在 board.css 里以头像片
    为中心绝对定位 + nowrap——最右一片的气泡会横跨进右竖栏，盖住
    「轮到你了」。最后一片改右缘锚定：气泡右缘与头像片右缘齐平，
-   结构上不可能越过竖栏左缘；入场动画换无横移的一版配套。 */
+   结构上不可能越过竖栏左缘。F32：入场收编为 AnimatedContent 'pop'
+   （无横移档）——think-pop-phone-end keyframe 删除 */
 .game-screen--phone-land .phone-bot-wrap:last-child .think-bubble--phone {
   left: auto;
   right: 0;
   transform: none;
-  animation-name: think-pop-phone-end;
-}
-
-@keyframes think-pop-phone-end {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 /* ==========================================================================
@@ -1513,14 +1506,14 @@
   position: relative;
 }
 
-/* 手感审计 #1（手机侧）：bot 动作落地时小头像片迸一圈薄荷闪——覆盖层
-   与桌面 BotCard 共用 card-played-flash 关键帧/900ms，一次性 */
+/* 手感审计 #1（手机侧）：bot 动作落地时小头像片迸一圈柔光脉冲——
+   F4 改造：覆盖层与桌面 BotCard 共用 pglow-pulse 关键帧/900ms，一次性 */
 .phone-bot-acted {
   position: absolute;
   inset: -2px;
   border-radius: var(--radius-button);
   pointer-events: none;
-  animation: card-played-flash var(--motion-slow) var(--motion-ease) 1;
+  animation: pglow-pulse var(--motion-slow) var(--motion-ease) 1;
 }
 .phone-bot--next {
   transform: translateY(-3px);

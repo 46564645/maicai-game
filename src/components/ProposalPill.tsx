@@ -23,6 +23,7 @@ import type { CardId, Player, Proposal } from '../game/types';
 import { Button } from './Button';
 import { CardIcon } from './CardIcon';
 import { cardArtFor } from './cards/cardArt';
+import { AnimatedContent } from './motion/AnimatedContent';
 
 function ItemThumb({ id }: { id: CardId }) {
   const art = cardArtFor(id);
@@ -83,9 +84,14 @@ export function ProposalPill({
       aria-live="polite"
     >
       <span className="board-await-sweep" aria-hidden="true" />
-      <span className="board-await-avatar" aria-hidden="true">
+      {/* F32（WS5）：头像弹入收编为 AnimatedContent 'pop'（SPRING_POP） */}
+      <AnimatedContent
+        variant="pop"
+        className="board-await-avatar"
+        ariaHidden
+      >
         {avatar}
-      </span>
+      </AnimatedContent>
       <p className="board-await-text">{text}</p>
       <div className="board-await-thumbs" aria-hidden="true">
         {invite ? (

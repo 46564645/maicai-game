@@ -19,6 +19,7 @@ import { CardIcon } from '../components/CardIcon';
 import { cardArtFor, cardBgFor } from '../components/cards/cardArt';
 import { CoinCounter } from '../components/cards/CoinCounter';
 import { playSparkAt } from '../components/cards/PlaySpark';
+import { AnimatedContent } from '../components/motion/AnimatedContent';
 
 /* R6：不能放模块级 —— 语言切换时要按当前语言现取（模块级会冻住英文） */
 function kindLabel(kind: PlateResult['kind']): string {
@@ -40,9 +41,9 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
   const human = state.players.find((p) => p.isHuman)!;
   /* 开饭高光（手感审计 #3）：满盘逐张落定各迸一次 PlaySpark。旧版全场
      只在桌心迸一团——最多 4 张满盘共用一次火花，全局最高潮被摊薄。
-     现按每张盘自己的落定时点触发（plate-in：stagger 60ms/张 + 260ms
-     动画），火花跟着盘子走；同屏并发由 PlaySpark 自带 ≤3 闸门兜底。
-     纯演出：不读新数据、不发命令。 */
+     现按每张盘自己的落定时点触发（AnimatedContent 'pop' 错峰：
+     60ms/张 + SPRING_POP），火花跟着盘子走；同屏并发由 PlaySpark
+     自带 ≤3 闸门兜底。纯演出：不读新数据、不发命令。 */
   const plateRefs = useRef(new Map<string, HTMLDivElement>());
   const sparkedRef = useRef(new Set<string>());
   const sparkTimers = useRef<number[]>([]);
@@ -147,21 +148,20 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
           const p = state.players.find((x) => x.id === plate.playerId)!;
           const recipe = p.recipeId ? getRecipe(p.recipeId) : null;
           return (
-            <div
+            <AnimatedContent
               key={plate.playerId}
               ref={(el) => {
                 if (el) plateRefs.current.set(plate.playerId, el);
                 else plateRefs.current.delete(plate.playerId);
               }}
-              className={`plate-card plate-card--${plate.kind}${plate.kind === 'full' ? ' card-foil' : ''} plate-in`}
+              variant="pop"
+              delay={i * 60}
+              className={`plate-card plate-card--${plate.kind}${plate.kind === 'full' ? ' card-foil' : ''}`}
               style={
-                {
-                  '--stagger': `${i * 60}ms`,
-                  // T-1：盘卡底色 = 菜品插画底色（与 CardView 同口径）
-                  ...(recipe ? { '--card-bg': cardBgFor(recipe.id) } : {}),
-                } as CSSProperties
+                // T-1：盘卡底色 = 菜品插画底色（与 CardView 同口径）
+                (recipe ? { '--card-bg': cardBgFor(recipe.id) } : {}) as CSSProperties
               }
-              data-testid={`plate-${plate.playerId}`}
+              testid={`plate-${plate.playerId}`}
             >
               <span className={`plate-disc plate-disc--${plate.kind}`} aria-hidden="true">
                 {recipe && cardArtFor(recipe.id) ? (
@@ -174,7 +174,7 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
               <span className="plate-dish">{recipe ? cardName(recipe.id) : '—'}</span>
               <span className="plate-kind">{kindLabel(plate.kind)}</span>
               <span className="plate-note">{plateNote(plate)}</span>
-            </div>
+            </AnimatedContent>
           );
         })}
       </div>

@@ -46,6 +46,8 @@ import { Toast } from '../components/Toast';
 import { CoinCounter } from '../components/cards/CoinCounter';
 import { Hand } from '../components/cards/Hand';
 import { ProfileCard } from '../components/cards/ProfileCard';
+import { DeltaChip } from '../components/motion/DeltaChip';
+import { AnimatedContent } from '../components/motion/AnimatedContent';
 
 function playerIcon(characterId: string | null): string {
   return cards.characters.find((c) => c.id === characterId)?.icon ?? '🙂';
@@ -442,14 +444,17 @@ export function Game({
           onOpen={openBotSpot}
         />
         {think && (
-          <p
+          /* F32（WS5）：心里话气泡弹入收编为 AnimatedContent 'pop'
+             ——原 think-pop keyframe 删除；key 挂日志 id 照播重播 */
+          <AnimatedContent
+            variant="pop"
             className={
               'think-bubble' + (trait ? ` think-bubble--${trait.key}` : '')
             }
             key={lastLog.id}
           >
             {think}
-          </p>
+          </AnimatedContent>
         )}
         {proposal && proposalFrom?.id === b.id && (
           <SpeechBubble
@@ -660,7 +665,7 @@ export function Game({
       ? [
           {
             key: `recipe-${human.recipeId}`,
-            className: 'hand-item--quest',
+            entrance: 'quest' as const,
             node: (
               <RecipeCard recipeId={human.recipeId} collected={human.collected} />
             ),
@@ -776,9 +781,9 @@ export function Game({
               })}
             >
               {walletChip && (
-                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                <DeltaChip key={walletChip.stamp}>
                   {coinDeltaText(walletChip.delta)}
-                </span>
+                </DeltaChip>
               )}
               <CoinDots n={human.coins} className="coin-pile-dots" hideExtra />
               <span className="coin-pile-num">
@@ -861,8 +866,14 @@ export function Game({
                       小徽已撤——全词性格只在点头像的高光卡里） */}
                   {(() => {
                     const t = botThinkLine(b, lastLog, state.lap);
+                    /* F32（WS5）：手机气泡收编 AnimatedContent——'pop-x'
+                       自带 translateX(-50%) 居中；最右一片右缘锚定走
+                       'pop'（无横移，对应旧 think-pop-phone-end） */
                     return t ? (
-                      <span
+                      <AnimatedContent
+                        variant={
+                          b === bots[bots.length - 1] ? 'pop' : 'pop-x'
+                        }
                         className={
                           'think-bubble think-bubble--phone' +
                           (trait ? ` think-bubble--${trait.key}` : '')
@@ -870,7 +881,7 @@ export function Game({
                         key={lastLog.id}
                       >
                         {t}
-                      </span>
+                      </AnimatedContent>
                     ) : null;
                   })()}
                   <button
@@ -942,9 +953,9 @@ export function Game({
               aria-label={fmt(strings.hud.walletWithCoins, { n: human.coins })}
             >
               {walletChip && (
-                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                <DeltaChip key={walletChip.stamp}>
                   {coinDeltaText(walletChip.delta)}
-                </span>
+                </DeltaChip>
               )}
               <span aria-hidden="true">🪙</span>
               <span className="phone-fab-num">
@@ -980,25 +991,28 @@ export function Game({
           不再用全屏帘挡住下方操作 */}
       {spotPlayer && spot?.manual && (
         <div className="spotlight-veil" onClick={closeSpot}>
-          <ProfileCard
-            player={spotPlayer}
-            info={spotlightInfo(
-              spotPlayer,
-              board.activePlayerId === spotPlayer.id,
-            )}
-            contact={
-              spotPlayer.isHuman ? strings.hud.spotlightBasket : undefined
-            }
-            onContact={
-              spotPlayer.isHuman
-                ? () => {
-                    closeSpot();
-                    onOpenWallet();
-                  }
-                : undefined
-            }
-            onDismiss={closeSpot}
-          />
+          {/* F29（WS5）：高光大卡入场收编为 AnimatedContent 'moment' */}
+          <AnimatedContent variant="moment">
+            <ProfileCard
+              player={spotPlayer}
+              info={spotlightInfo(
+                spotPlayer,
+                board.activePlayerId === spotPlayer.id,
+              )}
+              contact={
+                spotPlayer.isHuman ? strings.hud.spotlightBasket : undefined
+              }
+              onContact={
+                spotPlayer.isHuman
+                  ? () => {
+                      closeSpot();
+                      onOpenWallet();
+                    }
+                  : undefined
+              }
+              onDismiss={closeSpot}
+            />
+          </AnimatedContent>
         </div>
       )}
     </div>

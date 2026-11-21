@@ -59,9 +59,7 @@ function ShelfCard({
     zones,
     onDrop,
   });
-  const dragCls =
-    `hand-drag${drag.dragging ? ' hand-drag--up' : ''}` +
-    `${drag.shaking ? ' hand-drag--shake' : ''}`;
+  const dragCls = `hand-drag${drag.dragging ? ' hand-drag--up' : ''}`;
   return (
     <>
       <div className={dragCls} ref={drag.ref} style={drag.style}>
