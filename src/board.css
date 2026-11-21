@@ -892,6 +892,15 @@ button.bot-card:focus-visible {
   box-shadow: var(--shadow-md);
 }
 
+/* 手感审计 #1：bot 动作落地痕迹——整卡与新买到的迷你砖各迸一圈薄荷闪，
+   与卡面 .card-view--just-played 共用 card-played-flash 关键帧与 900ms
+   （--motion-slow），一次性、结束即静止；和角落高光（--spot 约 1s）
+   同拍出现，让孩子靠画面而不是 toast 文字追踪「它刚做了什么」 */
+.bot-card--just-played,
+.bot-thumb--just-played {
+  animation: card-played-flash var(--motion-slow) var(--motion-ease) 1;
+}
+
 /* R1-E4：金币点 + 可见数字同行（数字小号粗体、等宽数字防跳动）
    R2-5：窄列（150–190px）里整行曾溢出面板——改可折行，点排/数字/
    得币角标都留在卡内；金币点已关溢出尾徽（R2-9），不会再排出 +n */
