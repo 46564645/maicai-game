@@ -192,3 +192,12 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   pointerdown 点亮（触屏口径 press-not-hover）+ focus-visible。
   拆两形态：`SpotlightLayer` 贴进既有卡（`BotCard.tsx`），
   `SpotlightCard`/`SpotlightLayer` 贴进 `src/screens/Intro.tsx` 数字卡。
+- Animated List → `src/components/reactbits/AnimatedList.tsx`
+  （B7/B19/B23/B25）：裁剪移植——保留 pop 入场姿态
+  （translate3d+scale 隐藏位）、错峰 stagger 与同款 SPRING linear()
+  缓动、可选滑行高亮环（原 selection indicator，量测换项即滑）；
+  裁掉键盘/悬停选中、滚动渐隐遮罩、hugeicons、默认数据、滚动视口
+  与双主题。游戏无删除/列表选中语义，相应能力不移植。
+  应用于 `MiniCardRow.tsx`（B7 小卡排）、`WalletDrawer.tsx`（B19
+  钱包行）、`screens/BasketReview.tsx`（B23 双方篮子行）、
+  `screens/Reflection.tsx`（B25 逐人感想卡 + 最新卡高亮环）。

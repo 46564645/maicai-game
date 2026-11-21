@@ -14,6 +14,7 @@ import { Coins } from '../components/Coins';
 import { MiniCardRow } from '../components/MiniCardRow';
 import { RecipeCard } from '../components/RecipeCard';
 import { CoinCounter } from '../components/cards/CoinCounter';
+import { AnimatedList } from '../components/reactbits/AnimatedList';
 
 function MiniChips({ ids }: { ids: CardId[] }) {
   if (ids.length === 0) return <span className="screen-note">—</span>;
@@ -58,42 +59,84 @@ export function BasketReview({
             />
           }
         />
-        <div className="basket-lines">
-          <p className="wallet-line">
-            {strings.hud.holdClip}:{' '}
-            {human.holdClip
-              ? `${cardName(human.holdClip)} (${marketPriceOf(human.holdClip)} ${coinWord(marketPriceOf(human.holdClip) ?? 0)})`
-              : strings.hud.empty}
-          </p>
-          <p className="wallet-line">
-            {strings.hud.busDebt}:{' '}
-            {human.busDebt > 0 ? `${human.busDebt} ${coinWord(human.busDebt)}` : strings.hud.empty}
-          </p>
-          <p className="wallet-line">
-            {strings.screens.extrasLabel}
-            <MiniChips ids={human.extras} />
-          </p>
-          {human.temptations.length > 0 && (
-            <p className="wallet-line">
-              {strings.screens.temptationsLabel}
-              <MiniChips ids={human.temptations} />
-            </p>
-          )}
-        </div>
+        {/* B23（React Bits "Animated List"，与 B19 共用移植件）：
+            自己篮子各行错峰弹入——内容、账本与版式不变，只加入场动效 */}
+        <AnimatedList
+          className="basket-lines"
+          animation="pop"
+          staggerMs={55}
+          items={[
+            {
+              key: 'hold-clip',
+              node: (
+                <p className="wallet-line">
+                  {strings.hud.holdClip}:{' '}
+                  {human.holdClip
+                    ? `${cardName(human.holdClip)} (${marketPriceOf(human.holdClip)} ${coinWord(marketPriceOf(human.holdClip) ?? 0)})`
+                    : strings.hud.empty}
+                </p>
+              ),
+            },
+            {
+              key: 'bus-debt',
+              node: (
+                <p className="wallet-line">
+                  {strings.hud.busDebt}:{' '}
+                  {human.busDebt > 0
+                    ? `${human.busDebt} ${coinWord(human.busDebt)}`
+                    : strings.hud.empty}
+                </p>
+              ),
+            },
+            {
+              key: 'extras',
+              node: (
+                <p className="wallet-line">
+                  {strings.screens.extrasLabel}
+                  <MiniChips ids={human.extras} />
+                </p>
+              ),
+            },
+            ...(human.temptations.length > 0
+              ? [
+                  {
+                    key: 'temptations',
+                    node: (
+                      <p className="wallet-line">
+                        {strings.screens.temptationsLabel}
+                        <MiniChips ids={human.temptations} />
+                      </p>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
       </div>
 
       <section className="basket-others" aria-label={strings.screens.others}>
         <h2 className="basket-others-title">{strings.screens.others}</h2>
-        {state.players
-          .filter((p) => !p.isHuman)
-          .map((p) => {
-            const r = p.recipeId ? getRecipe(p.recipeId) : null;
-            return (
-              <p key={p.id} className="basket-other-line">
-                {playerDisplayName(p)}: {r ? `${cardName(r.id)} ${p.collected.length}/${r.ingredientIds.length}` : '—'}
-              </p>
-            );
-          })}
+        {/* B23：他人篮子行同一份错峰入场（只展示进度一句话，不比较不排序） */}
+        <AnimatedList
+          animation="pop"
+          staggerMs={70}
+          items={state.players
+            .filter((p) => !p.isHuman)
+            .map((p) => {
+              const r = p.recipeId ? getRecipe(p.recipeId) : null;
+              return {
+                key: p.id,
+                node: (
+                  <p className="basket-other-line">
+                    {playerDisplayName(p)}:{' '}
+                    {r
+                      ? `${cardName(r.id)} ${p.collected.length}/${r.ingredientIds.length}`
+                      : '—'}
+                  </p>
+                ),
+              };
+            })}
+        />
       </section>
 
       <Button
