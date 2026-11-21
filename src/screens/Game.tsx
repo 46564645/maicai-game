@@ -1041,7 +1041,7 @@ export function Game({
               main={
                 <>
                   {walletChip && (
-                    {/* WS3 C5：同桌面钱包——motion 驱动的升起+淡出，弃用 CSS 关键帧 */}
+                    /* WS3 C5：同桌面钱包——motion 驱动的升起+淡出，弃用 CSS 关键帧 */
                     <AnimatedSpan
                       key={walletChip.stamp}
                       className="coin-delta-chip"
