@@ -18,7 +18,6 @@ import { adjacentDupCounts } from '../ui/dupBadges';
 import { panelHintFor } from '../ui/supportLevel';
 import type { CardId, Command, GameState } from '../game/types';
 import { Button } from './Button';
-import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
 import { KeyHelp } from './KeyHelp';
 import { CoinBar } from './cards/CoinBar';
@@ -231,27 +230,8 @@ export function StorePanel({
           busDebt={wallet.busDebt}
           spend={sel ? cost(selected!) : 0}
         />
-        {sel && (
-          <p className="panel-text panel-selected" aria-live="polite">
-            <span className="panel-selected-line">
-              {strings.panel.selectedMark}
-              <CardIcon icon={sel.icon} /> {cardName(sel.id)}{' '}
-              {/* R6 S2（与 MarketPanel 同口径）：价格括注独立成片——手机
-                  竖栏内容宽有限，整行 nowrap 时长名（如 Green Onion）会把
-                  竖栏 scrollWidth 撑出 24–36px 横向溢出（⑦ 并入后复量
-                  实测）；手机档藏掉这一片（价在卡面价丸/买钮/算式三处
-                  都在），只留「Picked: 名」短句一行 */}
-              <span className="sel-price-part">
-                ({cost(selected!)} {coinWord(cost(selected!))})
-              </span>
-            </span>
-            <span className="panel-selected-line">
-              {me.coins >= cost(selected!)
-                ? fmt(strings.panel.afterBuy, { n: me.coins - cost(selected!) })
-                : strings.panel.noCoins}
-            </span>
-          </p>
-        )}
+        {/* 交互审 U1（与 MarketPanel 同口径）：「Picked: … / After you
+            buy: …」信息丸已删——花费由上方金币条算式单一呈现 */}
         <div className="panel-actions">
           <Button
             variant="primary"
