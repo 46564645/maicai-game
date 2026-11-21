@@ -53,21 +53,36 @@ function StreetBed() {
   );
 }
 
-/** 过渡地砖（比站砖小一号，颜色交替） */
+/** 过渡地砖（比站砖小一号，颜色交替）。
+ *  opt/visual V2：每块砖顶嵌一枚沙色小箭头（>> 形，指向环路行进
+ *  方向 = 砖的局部 +X），交替色再加深一档——不识字的孩子也能顺着
+ *  箭头看出队伍往哪边走、砖与砖的节奏。 */
 function PathTile({ t, alt, shadows }: { t: number; alt: boolean; shadows: boolean }) {
   const { x, z, yaw } = loopPoint(t);
   return (
-    <RoundedBox
-      args={[1.15, 0.22, 0.95]}
-      radius={0.08}
-      smoothness={3}
-      position={[x, 0.12, z]}
-      rotation-y={yaw}
-      castShadow={shadows}
-      receiveShadow={shadows}
-    >
-      <meshStandardMaterial color={alt ? SCENE.tilePathAlt : SCENE.tilePath} {...TOY_MAT} />
-    </RoundedBox>
+    <group position={[x, 0, z]} rotation-y={yaw}>
+      <RoundedBox
+        args={[1.15, 0.22, 0.95]}
+        radius={0.08}
+        smoothness={3}
+        position-y={0.12}
+        castShadow={shadows}
+        receiveShadow={shadows}
+      >
+        <meshStandardMaterial color={alt ? SCENE.tilePathAlt : SCENE.tilePath} {...TOY_MAT} />
+      </RoundedBox>
+      {/* 箭头两臂：0.30 长薄片，绕 Y ±0.63 在 +X 侧合成尖角 */}
+      {[0.63, -0.63].map((ry, i) => (
+        <mesh
+          key={i}
+          position={[-0.01, 0.238, i === 0 ? 0.08 : -0.08]}
+          rotation-y={ry}
+        >
+          <boxGeometry args={[0.3, 0.014, 0.055]} />
+          <meshStandardMaterial color={SCENE.roadBed} {...TOY_MAT} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
