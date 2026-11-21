@@ -2,8 +2,8 @@
  * Feast.tsx —— 一起开饭（G6）。
  * 一张浅色长桌上并排 4 张盘子卡：圆盘图 + 名字 + 菜名 + 结局标签
  * （完整的菜 / 简单的菜 / 下次补上，顺序固定为座位顺序，不排序、不比较）。
- * 按钮：① 看看钱花到哪了（真人自己的流水，分组小计）→ 一起说决定；
- *       ② 再玩一局（RESTART）。
+ * 按钮：① 我的钱（真人自己的流水，分组小计）→ 一起说决定。
+ * （交互审 U8：桌旁不再放「再玩一局」——重开只在反思页终点与演示条。）
  * 竖屏 2×2 盘子网格、按钮纵向全宽（媒体查询）。
  */
 import { useEffect, useRef, useState } from 'react';
@@ -209,15 +209,9 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
         >
           {strings.feast.ledgerBtn}
         </Button>
-        <Button
-          variant="secondary"
-          keyHint="2"
-          data-testid="action-2"
-          data-key={2}
-          onClick={() => send({ type: 'RESTART' })}
-        >
-          {strings.buttons.replay}
-        </Button>
+        {/* 交互审 U8：「再玩一局」已撤——盛宴桌是全班看结果的时刻，
+            一键重开会把刚端上桌的四盘菜瞬间清掉；重开留在反思页
+            终点与演示条里（老师掌控的时刻） */}
       </div>
     </main>
   );
