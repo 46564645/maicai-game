@@ -66,27 +66,31 @@ export function BlurText({
       <span className="sr-only">{text}</span>
       {/* key=text：文案换时重播焦点回落 */}
       <span key={text} aria-hidden="true" style={{ display: 'contents' }}>
-        {words.map((chars, wi) => (
-          <span
-            key={wi}
-            style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
-          >
-            {chars.map((ch, ci) => {
-              const d = delay + rank++ * stagger;
-              return (
-                <motion.span
-                  key={ci}
-                  style={{ display: 'inline-block' }}
-                  initial={{ opacity: 0, filter: `blur(${blur}px)`, y: '0.25em' }}
-                  animate={{ opacity: 1, filter: 'blur(0px)', y: '0em' }}
-                  transition={{ duration, delay: d, ease: EASE_OUT }}
-                >
-                  {ch}
-                </motion.span>
-              );
-            })}
-          </span>
-        ))}
+        {words.map((chars, wi) =>
+          /^\s+$/.test(chars.join('')) ? (
+            <span key={wi}>{chars.join('')}</span>
+          ) : (
+            <span
+              key={wi}
+              style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
+            >
+              {chars.map((ch, ci) => {
+                const d = delay + rank++ * stagger;
+                return (
+                  <motion.span
+                    key={ci}
+                    style={{ display: 'inline-block' }}
+                    initial={{ opacity: 0, filter: `blur(${blur}px)`, y: '0.25em' }}
+                    animate={{ opacity: 1, filter: 'blur(0px)', y: '0em' }}
+                    transition={{ duration, delay: d, ease: EASE_OUT }}
+                  >
+                    {ch}
+                  </motion.span>
+                );
+              })}
+            </span>
+          ),
+        )}
       </span>
     </MotionTag>
   );
