@@ -347,10 +347,24 @@ button.card-view--selected:active,
 }
 /* owner F2：选中卡的柔光圈不能画在 .card-view 上——.tc-face
    overflow:hidden 会把超出卡框的 box-shadow 整层裁掉（旧 3px 橙环
-   在 Tilt 卡里同样被裁成「断环」，owner 截图所见）。光晕挂到未被
-   裁切的 .tc 外层（卡面 100% 充满 .tc）：两层大范围原色晕出 halo，
-   无硬边。卡自身的抬升/放大仍在卡面规则上（tc 内裁切仅 ~2px 边缘） */
+   在 Tilt 卡里同样被裁成「断环」，owner 截图所见）。
+   owner F2b（Thong 2026-11-21，实拍缺陷）：光晕也不能画在 .tc
+   元素自身——.tc 带 perspective 建立 3D 渲染上下文，这条路径上
+   外层 box-shadow 渲成直角矩形、不吃 border-radius（市场选中卡
+   halo 呈方角，卡面本身是 16px 圆角）。改为挂在 .tc 的 ::before：
+   inset:0 贴齐卡框、自带 --radius-card 圆角、z-index:-1 压到
+   .tc-tilt 3D 层之下、普通平面绘制不受 perspective 影响——两层
+   大范围原色晕出 halo，无硬边、无方角。卡自身的抬升/放大仍在卡面
+   规则上（tc 内裁切仅 ~2px 边缘） */
 .tc:has(.card-view--selected) {
+  position: relative;
+}
+.tc:has(.card-view--selected)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   border-radius: var(--radius-card);
   box-shadow:
     0 0 14px 4px var(--glow-primary),
@@ -383,7 +397,9 @@ button.card-view--selected:active,
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: inherit;
+  /* owner F2b：原 inherit 经 .tc-flip（无圆角）解析为 0——裁切盒方角。
+     与卡面同用 --radius-card，面内高光/foil/卡面残影都按 16px 圆角裁 */
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 /* 面内卡面撑满 */
