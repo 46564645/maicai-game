@@ -11,6 +11,7 @@
  */
 import { useCallback, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { canMotion } from './PressButton';
 
 export interface GlideRect {
   x: number;
@@ -67,9 +68,14 @@ export function GlidePill({
   className?: string;
 }) {
   const reduce = useReducedMotion();
+  const cls = ['glide-pill', className].filter(Boolean).join(' ');
+  /* SSR / node 测试：无 motion 环境退回静止不可见丸 */
+  if (!canMotion()) {
+    return <span className={cls} aria-hidden="true" style={{ opacity: 0 }} />;
+  }
   return (
     <motion.span
-      className={['glide-pill', className].filter(Boolean).join(' ')}
+      className={cls}
       aria-hidden="true"
       initial={false}
       animate={

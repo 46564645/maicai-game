@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { canMotion } from './PressButton';
 import { PillNav } from './PillNav';
 import type { PillNavItem } from './PillNav';
 
@@ -81,7 +82,22 @@ export function BubbleMenu({
         {main}
       </button>
       <AnimatePresence>
-        {open && (
+        {open && !canMotion() && (
+          /* SSR / node 测试：无 motion 环境托盘直现直隐 */
+          <span ref={trayRef} className="bubble-tray">
+            <PillNav
+              orientation="vertical"
+              className="bubble-tray-nav"
+              itemClassName="bubble-item"
+              ariaLabel={menuAriaLabel}
+              items={items.map((it) => ({
+                ...it,
+                onClick: (e) => itemClick(it, e),
+              }))}
+            />
+          </span>
+        )}
+        {open && canMotion() && (
           <motion.span
             ref={trayRef}
             className="bubble-tray"
