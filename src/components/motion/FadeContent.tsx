@@ -64,6 +64,8 @@ export interface FadeContentProps {
   className?: string;
   style?: CSSProperties;
   testid?: string;
+  /** 装饰性残影（ghost 层）：透传 aria-hidden */
+  ariaHidden?: boolean;
   children: ReactNode;
 }
 
@@ -77,6 +79,7 @@ export function FadeContent({
   className,
   style,
   testid,
+  ariaHidden,
   children,
 }: FadeContentProps) {
   const reduce = useReducedMotion();
@@ -96,6 +99,7 @@ export function FadeContent({
           exit={reduce ? { opacity: 0 } : hidden}
           transition={transition}
           data-testid={testid}
+          aria-hidden={ariaHidden || undefined}
         >
           {children}
         </motion.div>

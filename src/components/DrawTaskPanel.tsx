@@ -57,6 +57,7 @@ export function DrawTaskPanel({
       variant="pocket"
       duration={480}
       className="moment-card moment-card--pocket"
+      ariaHidden
     >
       {fly && (
         <CardView cardId={fly.id} icon={fly.icon} name={fly.name} price={fly.price} />
