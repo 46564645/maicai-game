@@ -28,6 +28,7 @@ import type { CardId, Command, GameState } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
 import { WeatherSpinner } from './WeatherSpinner';
+import { AnimatedContent } from './motion/AnimatedContent';
 import { Deck } from './cards/Deck';
 import { Hand } from './cards/Hand';
 import { playSparkAt } from './cards/PlaySpark';
@@ -342,13 +343,21 @@ export function EventPanel({
         <div className="event-stage" ref={stageRef}>
           {/* 落定天气：小天气卡立在边上（wth-* 插画已入册） */}
           {weather && (
-            <div className="event-weather" data-testid="event-weather">
+            /* F12（WS5）：落定天气卡的滑入由 AnimatedContent 'slide'
+               承担——延迟与转盘节奏同走 weatherCardDelayMs */
+            <AnimatedContent
+              variant="slide"
+              distance={14}
+              delay={weatherCardDelayMs(reduced)}
+              className="event-weather"
+              testid="event-weather"
+            >
               <CardView
                 cardId={weather.id}
                 icon={weather.icon}
                 name={cardName(weather.id)}
               />
-            </div>
+            </AnimatedContent>
           )}
           {revealed ? (
             story === 'done' ? null : (

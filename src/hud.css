@@ -197,7 +197,9 @@
 }
 
 /* R10E（§2 天气布景）：落定天气给遮罩/岛面洗一层同色
-   （--weather-wash 由 .game-screen.weather--* 挂；::before 不拦点） */
+   （--weather-wash 由 .game-screen.weather--* 挂；::before 不拦点）。
+   F38（WS5）：洗色交叉淡化按 FadeContent 'fade' 变体同口径——
+   backdrop 层只做 700ms 颜色/透明淡化，无位移；reduced 下瞬时到位 */
 .popup-backdrop::before {
   content: '';
   position: absolute;
@@ -249,7 +251,10 @@
 .popup-shell {
   display: contents;
 }
-/* 退场 ~160ms：弹窗下沉淡出 + 遮罩同步淡（transform/opacity only） */
+/* 退场 ~160ms：弹窗下沉淡出 + 遮罩同步淡（transform/opacity only）。
+   F22（WS5）：退场与 FadeContent 变体同口径——.popup 的下沉淡出 =
+   'fade-down'（y 短距 + 透明），.popup-backdrop 的同步淡 = 'fade'；
+   WS4/StationPopup 收编换包装器后本段 keyframe 即删 */
 @media (prefers-reduced-motion: no-preference) {
   .popup-out .popup {
     animation: popup-out var(--popup-out-ms) var(--ease-in-out) forwards;
@@ -1574,8 +1579,17 @@
   inset: 0;
   z-index: 1;
   background: var(--weather-wash, transparent);
+  /* F38：与 .popup-backdrop::before 同一 FadeContent 'fade' 口径 */
   transition: background 700ms var(--ease-in-out);
   pointer-events: none;
+}
+/* F38：reduced-motion 下洗色瞬时到位（FadeContent duration:0 等价） */
+@media (prefers-reduced-motion: reduce) {
+  .popup-backdrop::before,
+  .board3d::after,
+  .board::after {
+    transition: none;
+  }
 }
 .board {
   position: relative;
