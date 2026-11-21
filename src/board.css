@@ -70,7 +70,9 @@
 
 .board-station--featured .board-station-name {
   font-size: var(--font-size-md);
-  color: var(--color-primary);
+  /* opt/ui F4：主色在奶油砖上只有 2.68:1（20px 粗字也低于 3:1 大字线），
+     换同色系深橙 --color-primary-deep（实测 5.20:1） */
+  color: var(--color-primary-deep);
 }
 
 .board-pawns {
