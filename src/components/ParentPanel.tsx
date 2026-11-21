@@ -118,21 +118,9 @@ function ParentHero() {
   );
 }
 
-/** R9 状态点（仅展示）：真对话进行中绿点「Live chat/真对话」，
- *  离线脚本（未注入 key / 失败回退后）灰点「Offline script/离线脚本」。
- *  家长站每个渲染分支都挂在面板顶部，方便一眼分辨当前走的是哪条路。 */
-function ParentStatus({ live }: { live: boolean }) {
-  return (
-    <p
-      className={'parent-status' + (live ? ' parent-status--live' : '')}
-      data-testid="parent-status"
-      data-live={live ? 'on' : 'off'}
-    >
-      <span className="parent-status-dot" aria-hidden="true" />
-      {live ? strings.parent.statusLive : strings.parent.statusOffline}
-    </p>
-  );
-}
+/* 交互审 U4：原 R9 状态点（「Live chat / Offline script」）已撤——
+   那是给开发者看的管线状态，孩子不需要知道背后走真对话还是脚本；
+   i18n 的 statusLive/statusOffline 键保留未用，管线逻辑不变。 */
 
 export function ParentPanel({
   state,
@@ -269,11 +257,6 @@ export function ParentPanel({
       <PendingChip label={fly.label} onCancel={cancelFly} />
     ) : null;
 
-  /* R9 状态点取色：live 会话在 = 绿；还没启动过（parentUse 阶段或
-     开场瞬间）按 key 预判——有 key 即将会话真对话 = 绿；一旦启动过
-     而 live 落空（任一失败回退）= 灰；无 key 永远 = 灰。 */
-  const statusLive = live !== null || (parentLiveAvailable() && !liveCtl.current.started);
-
   // 对话打开且本地有 key → 开一场真对话（每场只开一次；失败后 started
   // 保持 true，本局内不再重试，面板回退到离线脚本）。对话关闭 → 复位。
   useEffect(() => {
@@ -317,7 +300,6 @@ export function ParentPanel({
   if (pd.kind === 'parentUse') {
     return (
       <div className="panel-body">
-        <ParentStatus live={statusLive} />
         <ParentHero />
         <div className="chat">
           <p className="chat-bubble chat-bubble--ai">
@@ -424,7 +406,6 @@ export function ParentPanel({
 
     return (
       <div className="panel-body">
-        <ParentStatus live={statusLive} />
         <ParentHero />
         <div className="chat" data-testid="parent-chat" ref={liveChatRef}>
           {/* B16（React Bits "Text Type" 自包含改写）：家长（AI）气泡
@@ -540,7 +521,6 @@ export function ParentPanel({
   if (pd.kind === 'parentSettle') {
     return (
       <div className="panel-body">
-        <ParentStatus live={statusLive} />
         <ParentHero />
         <ChatHistory d={d} aiText={lastAi} systemText={lastSystem} echoes={echoes} />
         {/* 交互审 U7：卡面结算钮原文「That's all (get 1 coin)」把命令
@@ -576,7 +556,6 @@ export function ParentPanel({
   /* —— 问答（图卡 + 打字 + 语音占位）—— */
   return (
     <div className="panel-body">
-      <ParentStatus live={statusLive} />
       <ParentHero />
       <div ref={offlineChatRef}>
         <ChatHistory
