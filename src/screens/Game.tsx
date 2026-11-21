@@ -660,7 +660,7 @@ export function Game({
       ? [
           {
             key: `recipe-${human.recipeId}`,
-            className: 'hand-item--quest',
+            entrance: 'quest' as const,
             node: (
               <RecipeCard recipeId={human.recipeId} collected={human.collected} />
             ),
