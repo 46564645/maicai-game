@@ -13,7 +13,6 @@ import { Button } from '../components/Button';
 import { Coins } from '../components/Coins';
 import { MiniCardRow } from '../components/MiniCardRow';
 import { RecipeCard } from '../components/RecipeCard';
-import { CoinCounter } from '../components/cards/CoinCounter';
 
 function MiniChips({ ids }: { ids: CardId[] }) {
   if (ids.length === 0) return <span className="screen-note">—</span>;
@@ -46,17 +45,11 @@ export function BasketReview({
               ` · ${fmt(strings.panel.recipeMissing, { items: missing.map(cardName).join(', ') })}`}
           </p>
         )}
-        {/* 币数与全局口径一致：真金币排 + 旁边的纯数字（CoinCounter），
-            「My coins: n」整句只走读屏 aria-label（同 WalletDrawer） */}
+        {/* 币数与全局口径一致：真金币排 + 旁边的数字（WS3 C4 起走
+            Count Up 滚动；「My coins: n」整句只走读屏 aria-label） */}
         <Coins
           count={human.coins}
           label={fmt(strings.game.myCoins, { n: human.coins })}
-          counter={
-            <CoinCounter
-              value={human.coins}
-              label={fmt(strings.game.myCoins, { n: human.coins })}
-            />
-          }
         />
         <div className="basket-lines">
           <p className="wallet-line">
