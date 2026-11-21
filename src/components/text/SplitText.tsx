@@ -68,27 +68,31 @@ export function SplitText({
       <span className="sr-only">{text}</span>
       {/* key=text：文案换（如换站点标题）时整组碎片重挂载、重播入场 */}
       <span key={text} aria-hidden="true" style={{ display: 'contents' }}>
-        {words.map((chars, wi) => (
-          <span
-            key={wi}
-            style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
-          >
-            {chars.map((ch, ci) => {
-              const d = delay + rank++ * stagger;
-              return (
-                <motion.span
-                  key={ci}
-                  style={{ display: 'inline-block' }}
-                  initial={{ opacity: 0, y: '0.55em' }}
-                  animate={{ opacity: 1, y: '0em' }}
-                  transition={{ duration, delay: d, ease: EASE_OUT }}
-                >
-                  {ch}
-                </motion.span>
-              );
-            })}
-          </span>
-        ))}
+        {words.map((chars, wi) =>
+          /^\s+$/.test(chars.join('')) ? (
+            <span key={wi}>{chars.join('')}</span>
+          ) : (
+            <span
+              key={wi}
+              style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
+            >
+              {chars.map((ch, ci) => {
+                const d = delay + rank++ * stagger;
+                return (
+                  <motion.span
+                    key={ci}
+                    style={{ display: 'inline-block' }}
+                    initial={{ opacity: 0, y: '0.55em' }}
+                    animate={{ opacity: 1, y: '0em' }}
+                    transition={{ duration, delay: d, ease: EASE_OUT }}
+                  >
+                    {ch}
+                  </motion.span>
+                );
+              })}
+            </span>
+          ),
+        )}
       </span>
     </MotionTag>
   );
