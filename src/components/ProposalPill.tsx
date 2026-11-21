@@ -5,8 +5,9 @@
  * bot 在伙伴站向真人发提议（换菜 swap / 一起买 invite）后，引擎停等
  * 真人回应。这张卡把提议写清：谁想用哪件换你的哪件（或想一起买哪件），
  * 配上两件菜的图，下面直接是 Yes（橙）/ No（藏青）两个 ≥48px 药丸
- * 按钮——孩子不用去角落找小气泡。角落气泡（SpeechBubble）保留，但
- * 不是唯一入口；两边走同一条 RESPOND_SWAP / RESPOND_INVITE 命令。
+ * 按钮——孩子不用去角落找小气泡。角落气泡（SpeechBubble）只在本卡
+ * 未挂载时作副入口（交互审 U3/U6：本卡在场即压掉气泡，同一问题
+ * 只问一次、一对 Yes/No）；两边走同一条 RESPOND_SWAP / RESPOND_INVITE 命令。
  * 不设任何计时、不自动回应，等孩子自己点（团队第 2 轮更正）。
  *
  * 键位：Yes/No 挂 data-key 1/2（与气泡同编号、同命令）。桌面 ≥901px
@@ -18,7 +19,7 @@ import { useEffect, useRef } from 'react';
 import { cards, getIngredient } from '../data/cards';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
-import { cardName, playerDisplayName } from '../i18n/cardText';
+import { cardName, inviteSplitNote, playerDisplayName } from '../i18n/cardText';
 import type { CardId, Player, Proposal } from '../game/types';
 import { Button } from './Button';
 import { CardIcon } from './CardIcon';
@@ -104,6 +105,12 @@ export function ProposalPill({
             {avatar}
           </AnimatedContent>
           <p className="board-await-text">{text}</p>
+          {/* 交互审 U6：气泡被压掉后，它独有的一行不能丢——邀请的
+              分摊说明（inviteSplitNote）与换菜的「不借不送」提醒
+              （bubble.note）随浮签一起出，本卡自此是唯一回应面 */}
+          <p className="board-await-note">
+            {invite ? inviteSplitNote(invite) : strings.bubble.note}
+          </p>
           <div className="board-await-thumbs" aria-hidden="true">
             {invite ? (
               <ItemThumb id={invite.id} />

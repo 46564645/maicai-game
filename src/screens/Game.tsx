@@ -443,6 +443,14 @@ export function Game({
     ? state.players.find((p) => p.id === awaitProposal.from)
     : proposalFrom;
 
+  /* 交互审 U6：浮签卡（ProposalPill）挂载时，它就是唯一的回应面——
+     角落气泡（SpeechBubble）整颗压掉。旧版手机横屏时浮签（随
+     boardOverlay 进右竖栏）与气泡（proposalEl 紧随其后）同栏并存，
+     同一个问题两种问法、两对 Yes/No。气泡只在本卡未挂载时作副入口。
+     与下方 boardOverlay 里浮签的渲染条件逐字同口径（非 intro 段）。 */
+  const pillMounted =
+    !introPhase && !!(awaitKind && awaitFrom && awaitProposal);
+
   const renderBotSlot = (b: (typeof bots)[number]) => {
     // R10C（education #3）：bot 心里话气泡——最新一条日志归它时，
     // 用 spend.kind + 性格映成一句短理由（复用日志时序，不加事件）
@@ -475,7 +483,7 @@ export function Game({
             {think}
           </AnimatedContent>
         )}
-        {proposal && proposalFrom?.id === b.id && (
+        {proposal && proposalFrom?.id === b.id && !pillMounted && (
           <SpeechBubble
             from={proposalFrom}
             proposal={proposal}
@@ -627,7 +635,7 @@ export function Game({
     </>
   );
 
-  const proposalEl = proposal && proposalFrom && (
+  const proposalEl = proposal && proposalFrom && !pillMounted && (
     <SpeechBubble
       from={proposalFrom}
       proposal={proposal}
