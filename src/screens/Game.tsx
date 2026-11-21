@@ -16,6 +16,7 @@ import { LangToggle } from '../i18n/LangToggle';
 import { cardName, localizeLogText, playerDisplayName, stationGoal, stationName } from '../i18n/cardText';
 import { awaitingHumanKind } from '../ui/awaitingHuman';
 import { coinDeltaText, useCoinDelta } from '../ui/useCoinDelta';
+import { AnimatedContent } from '../components/bits/AnimatedContent';
 import { lapGainOf } from '../ui/lapGain';
 import { botThinkLine } from '../ui/botThink';
 import { botTrait } from '../ui/botTrait';
@@ -786,9 +787,21 @@ export function Game({
               })}
             >
               {walletChip && (
-                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                /* WS3 C5：升起+淡出由 AnimatedContent（motion）驱动；
+                   animation:none 摘掉对 CSS 关键帧的依赖（F26 归 WS5 收编） */
+                <AnimatedContent
+                  key={walletChip.stamp}
+                  className="coin-delta-chip"
+                  style={{ animation: 'none' }}
+                  aria-hidden="true"
+                  distance={4}
+                  duration={0.17}
+                  disappearAfter={0.44}
+                  disappearDuration={0.5}
+                  exitDistance={-13}
+                >
                   {coinDeltaText(walletChip.delta)}
-                </span>
+                </AnimatedContent>
               )}
               <CoinDots n={human.coins} className="coin-pile-dots" hideExtra />
               <span className="coin-pile-num">
@@ -952,9 +965,20 @@ export function Game({
               aria-label={fmt(strings.hud.walletWithCoins, { n: human.coins })}
             >
               {walletChip && (
-                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                /* WS3 C5：同桌面钱包——motion 驱动的升起+淡出，弃用 CSS 关键帧 */
+                <AnimatedContent
+                  key={walletChip.stamp}
+                  className="coin-delta-chip"
+                  style={{ animation: 'none' }}
+                  aria-hidden="true"
+                  distance={4}
+                  duration={0.17}
+                  disappearAfter={0.44}
+                  disappearDuration={0.5}
+                  exitDistance={-13}
+                >
                   {coinDeltaText(walletChip.delta)}
-                </span>
+                </AnimatedContent>
               )}
               <span aria-hidden="true">🪙</span>
               <span className="phone-fab-num">

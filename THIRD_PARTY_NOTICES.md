@@ -149,10 +149,16 @@ the following restrictions:
 本步新增（随各 commit 逐条登记）：
 
 - Count Up → `src/components/bits/CountUp.tsx`（C4 `.coins-count` 币数读数；
-  后续 C7 圈得币角标、C20 流水分组小计同用）。裁剪版：只留 count 式
-  （数字插值滚动；逐位滚动仍归 C1 CoinCounter），保留 easeOut/linear/
-  expo/spring 缓动与格式化；动画由 `motion` 的 `animate()` 驱动
-  （原组件即 motion 实现）；reduced-motion 直接落终值。
+  C7 `.bot-lap-gain` / `.order-chip-gain` 圈得币角标、C20 流水分组小计
+  同用）。裁剪版：只留 count 式（数字插值滚动；逐位滚动仍归 C1
+  CoinCounter），保留 easeOut/linear/expo/spring 缓动与格式化；动画由
+  `motion` 的 `animate()` 驱动（原组件即 motion 实现）；reduced-motion
+  直接落终值。
+- Animated Content → `src/components/bits/AnimatedContent.tsx`（C5
+  `.coin-delta-chip` 金币增减小片的升起+淡出，三处宿主：金币条、桌面钱包
+  钮、手机钱包钮）。设计改写：原组件基于 gsap/ScrollTrigger，本项目未
+  引入 gsap，用 `motion` 重写同形设计（抬升淡入 → 可选驻留 → 抬升淡出，
+  单条 keyframes 时间轴）；reduced-motion 渲染静态终态。
 
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 

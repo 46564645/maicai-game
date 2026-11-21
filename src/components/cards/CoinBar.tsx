@@ -7,6 +7,7 @@
 import { strings } from '../../data/strings';
 import { fmt } from '../../game/stations/shared';
 import { coinDeltaText, useCoinDelta } from '../../ui/useCoinDelta';
+import { AnimatedContent } from '../bits/AnimatedContent';
 import { CoinCounter } from './CoinCounter';
 
 interface Cell {
@@ -101,9 +102,21 @@ export function CoinBar({
   return (
     <div className="coin-bar">
       {chip && (
-        <span key={chip.stamp} className="coin-delta-chip" aria-hidden="true">
+        /* WS3 C5：同钱包小片——AnimatedContent（motion）升起+淡出，
+           animation:none 摘掉对 CSS 关键帧的依赖（F26 归 WS5 收编） */
+        <AnimatedContent
+          key={chip.stamp}
+          className="coin-delta-chip"
+          style={{ animation: 'none' }}
+          aria-hidden="true"
+          distance={4}
+          duration={0.17}
+          disappearAfter={0.44}
+          disappearDuration={0.5}
+          exitDistance={-13}
+        >
           {coinDeltaText(chip.delta)}
-        </span>
+        </AnimatedContent>
       )}
       <div
         className="cb-segs"
