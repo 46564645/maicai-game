@@ -46,6 +46,7 @@ import { Toast } from '../components/Toast';
 import { CoinCounter } from '../components/cards/CoinCounter';
 import { Hand } from '../components/cards/Hand';
 import { ProfileCard } from '../components/cards/ProfileCard';
+import { DeltaChip } from '../components/motion/DeltaChip';
 
 function playerIcon(characterId: string | null): string {
   return cards.characters.find((c) => c.id === characterId)?.icon ?? '🙂';
@@ -776,9 +777,9 @@ export function Game({
               })}
             >
               {walletChip && (
-                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                <DeltaChip key={walletChip.stamp}>
                   {coinDeltaText(walletChip.delta)}
-                </span>
+                </DeltaChip>
               )}
               <CoinDots n={human.coins} className="coin-pile-dots" hideExtra />
               <span className="coin-pile-num">
@@ -942,9 +943,9 @@ export function Game({
               aria-label={fmt(strings.hud.walletWithCoins, { n: human.coins })}
             >
               {walletChip && (
-                <span key={walletChip.stamp} className="coin-delta-chip" aria-hidden="true">
+                <DeltaChip key={walletChip.stamp}>
                   {coinDeltaText(walletChip.delta)}
-                </span>
+                </DeltaChip>
               )}
               <span aria-hidden="true">🪙</span>
               <span className="phone-fab-num">

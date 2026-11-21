@@ -1126,8 +1126,12 @@ button.card-view--selected:active,
 }
 
 /* ==========================================================================
-   后悔窗口撤销片（R10C interaction #2）：黄底墨边大按钮 + 底部倒计时条
-   （scaleX transform-only；reduced-motion 下倒计时条静止但按钮照按）
+   后悔窗口撤销片（R10C interaction #2 + F11）：黄底墨边大按钮 + 底部
+   「燃烧引信」倒计时——墨绳 scaleX 烧短，端点挂一枚橙亮火头（::after
+   随绳一起收窄=火苗烧到尽头熄灭）。scaleX transform-only；
+   reduced-motion 下引信静止但按钮照按。
+   F11 → Swipe Toast fuse 设计：芯片本体/文案由 WS3-C12 收编，
+   本段只交付引信的运动/样式实现。
    ========================================================================== */
 .pending-chip {
   position: relative;
@@ -1155,9 +1159,23 @@ button.card-view--selected:active,
   background: var(--color-ink);
   opacity: 0.35;
   transform-origin: left center;
-  animation: pending-chip-drain var(--pending-ms, 1500ms) linear forwards;
+  animation: fuse-burn var(--pending-ms, 1500ms) linear forwards;
 }
-@keyframes pending-chip-drain {
+/* 引信火头：钉在燃烧前沿（right:-3px 在 scaleX 前坐标系里，绳收窄
+   火头跟着收、烧到尽头化成一点） */
+.pending-chip-bar::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 6px var(--glow-amber);
+  transform: translateY(-50%);
+}
+@keyframes fuse-burn {
   from {
     transform: scaleX(1);
   }

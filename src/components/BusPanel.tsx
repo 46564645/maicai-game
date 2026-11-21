@@ -19,7 +19,7 @@ import { useRef, useState } from 'react';
 import { gameConfig } from '../config/gameConfig';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
-import { bumpCoinHud } from '../ui/hudNudge';
+import { denyCoinGlow } from '../ui/hudNudge';
 import type { Command, GameState } from '../game/types';
 import { Button } from './Button';
 import { CardView } from './CardView';
@@ -52,13 +52,13 @@ export function BusPanel({
 
   const deny = () => {
     setDenyN((n) => n + 1);
-    bumpCoinHud();
+    denyCoinGlow();
   };
 
   const pay = () => {
     // 币不够车费：赊账上车是合法规则——命令照派，只是上车前币条先
     // 跳一下（与事件/市场同一第三通道；车票在弹窗关掉前已摇过）
-    if (!canPay && fee > 0) bumpCoinHud();
+    if (!canPay && fee > 0) denyCoinGlow();
     playSparkAt(doorRef.current);
     send({ type: 'PAY_BUS' });
   };
