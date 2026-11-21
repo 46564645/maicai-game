@@ -489,23 +489,9 @@ export function MarketPanel({
         ? createPortal(
             <div className="phone-float-stack">
               {stallFanBlock}
-              {/* R6 N3：≤700 时栏内选中块随弹窗让位隐藏，栈内这份
-                  专行接棒（Picked 行 + 算式；CSS 只在 ≤700 显示，
-                  701+ 栏内 foot 的选中块/算式行是正主） */}
-              {sel && (
-                <div className="panel-selected panel-selected--float">
-                  <span className="panel-selected-line">
-                    {strings.panel.selectedMark}
-                    <CardIcon icon={sel.icon} /> {sel.name} ({sel.price}{' '}
-                    {coinWord(sel.price)})
-                  </span>
-                  <CoinMath
-                    coins={me.coins}
-                    spend={sel.price}
-                    className="cb-math--float"
-                  />
-                </div>
-              )}
+              {/* 交互审 U1：浮层里的「Picked: …」信息丸已撤——选中卡由
+                  导引行点名、价由投放行/栏内算式（CoinMath）显示，
+                  信息不再穿按钮的衣服重复一遍 */}
               {actionBlock}
             </div>,
             handFloatEl,
@@ -528,25 +514,9 @@ export function MarketPanel({
             hideMath
           />
         </div>
-        {sel && (
-          <p className="panel-text panel-selected" aria-live="polite">
-            <span className="panel-selected-line">
-              {strings.panel.selectedMark}
-              <CardIcon icon={sel.icon} /> {sel.name}{' '}
-              {/* R6 S2：价格括注独立成片——手机竖栏只有 ~166px 内容宽，
-                  整行必折成残片；手机档藏掉这一片（价在卡面价丸/买钮/
-                  算式三处都在），只留「Picked: 名」短句一行 */}
-              <span className="sel-price-part">
-                ({sel.price} {coinWord(sel.price)})
-              </span>
-            </span>
-            <span className="panel-selected-line">
-              {me.coins >= sel.price
-                ? fmt(strings.panel.afterBuy, { n: me.coins - sel.price })
-                : strings.panel.noCoins}
-            </span>
-          </p>
-        )}
+        {/* 交互审 U1：「Picked: X（N 币）/ After you buy: …」信息丸
+            已删——同一笔减法金币条算式已经在同屏给出，选中卡由导引行
+            点名；信息不进按钮形状的元素（业主明令） */}
         {/* R6 N6：手机档算式改在此独占一行（行内式在手机隐藏，
             CSS 见 phone.css .cb-math--foot）；桌面不渲染这一份 */}
         {sel && (

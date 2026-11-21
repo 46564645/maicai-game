@@ -518,35 +518,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* R6 N3：浮层栈内选中/算式专行与导引句站名段——只在 ≤700 浮层里
-   出现（701+ 时栏内 foot 的选中块/算式行就是正主，栈内这份隐藏；
-   站名段同理，只补 ≤700 让位后缺的那一份） */
-.panel-selected--float {
-  display: none;
-}
+/* 导引句站名段：只补 ≤700 让位后缺的那一份（701+ 栏内标题是正主）。
+   原 R6 N3 的浮层「Picked」专行已随交互审 U1 删除。 */
 .stall-guide-station {
   display: none;
 }
 @media (max-width: 700px) {
-  .phone-float-stack .panel-selected--float {
-    /* 一行制：Picked 短句 + 算式同行（算式的结果就是「买后剩」，
-       不再单起一行）——栈高预算 ≤335 里只占 ~36px */
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
-    white-space: nowrap;
-    background: var(--color-surface);
-    border: 2px solid var(--color-line);
-    border-radius: var(--radius-card);
-    padding: var(--space-1) var(--space-3);
-  }
-  .phone-float-stack .cb-math--float {
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    font-variant-numeric: tabular-nums;
-  }
   .phone-float-stack .stall-guide-station {
     display: inline;
     font-weight: var(--font-weight-bold);
