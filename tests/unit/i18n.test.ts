@@ -34,7 +34,9 @@ import { Feast } from '../../src/screens/Feast';
 import { boot, jumpTo, patchPlayer, run } from './helpers';
 
 /* localStorage 替身（node 测试环境无 window；store 对缺失环境有降级，
-   这里装上替身以验证持久化读写路径） */
+   这里装上替身以验证持久化读写路径）。WS5：motion（framer-motion 的
+   ProjectionNode）在 SSR 渲染时会给 window 挂 resize 监听——替身再补
+   一组 no-op 事件口，renderToStaticMarkup 走通即可 */
 const storageData = new Map<string, string>();
 (globalThis as { window?: unknown }).window = {
   localStorage: {
@@ -42,6 +44,8 @@ const storageData = new Map<string, string>();
     setItem: (k: string, v: string) => void storageData.set(k, v),
     removeItem: (k: string) => void storageData.delete(k),
   },
+  addEventListener: () => () => undefined,
+  removeEventListener: () => undefined,
 };
 
 afterEach(() => {
