@@ -169,3 +169,19 @@ the following restrictions:
   金币点、天气时刻相位机、名片内容推导，全部手写纯函数。
 - `src/board/three/Scene.tsx` 的 `WeatherDresser` / `RainVeil`：灯光渐变与
   InstancedMesh 雨丝阵为手写（instanced 写法同 `Flora.tsx` 惯例）。
+
+## WS2「卡片与面板 React Bits 翻新」（2026-11-19，分支 rb/ws2-cards）
+
+以下条目同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
+许可证 **MIT + Commons Clause**（可用于本项目；不得将组件本身作为商品出售），
+与上文 R10 各条同一出处、同一许可证。移植文件集中在
+`src/components/reactbits/`，全部不引入 `motion`/`gsap`/`ogl` 新依赖——
+原组件的动效一律以本仓自包含实现替代（CSS transition / transform 弹簧 /
+rAF 插值），且不含 @keyframes（归 WS5 所有）：
+
+- Glare Hover → `src/components/reactbits/GlareHover.tsx`（B4）：
+  裁剪移植扫光引擎——保留 sheen 光型与对角线几何量测/余弦缓动核心，
+  裁掉 follow/loop 模式与 streak/twin 光型；改为贴进 CardView 内部的
+  光层（原版是外包 div），触发从 hover-only 改为 pointerdown（触屏）+
+  pointerenter（鼠标）+ focus-visible（键盘）三路径。
+  应用于 `src/components/CardView.tsx` 的可点卡面。
