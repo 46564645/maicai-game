@@ -1,0 +1,38 @@
+/* ==========================================================================
+   bits.css —— React Bits 移植组件样式（WS1 按钮与交互控件）。
+   只用 tokens.css 的变量；新动效全部走 WAAPI / motion，无 @keyframes。
+   ========================================================================== */
+
+/* —— Glare Hover 移植：按钮本体挂光带扫面 ——
+   源组件把光带叠在 wrapper 上；这里收成一枚 aria-hidden 的 .bits-sheen，
+   由 PressButton 在 pointerenter / pointerdown 时用 WAAPI 推过按钮面。
+   reduced-motion 下整层不渲染动画（JS 侧同样不触发）。 */
+.bits-press {
+  position: relative;
+  overflow: hidden;
+}
+
+.bits-sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -40%;
+  width: 45%;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-surface) 40%, transparent) 50%,
+    transparent
+  );
+  filter: blur(4px);
+  transform: translateX(-120%) skewX(-12deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bits-sheen {
+    display: none;
+  }
+}
