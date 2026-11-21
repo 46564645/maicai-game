@@ -1020,6 +1020,7 @@ button.card-view--selected:active,
    格子警示脉动（warn）。transform/opacity only。
    ========================================================================== */
 .coin-bar {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
