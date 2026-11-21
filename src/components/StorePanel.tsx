@@ -26,6 +26,7 @@ import { Hand } from './cards/Hand';
 import { PlayableGlow } from './cards/PlayableGlow';
 import { playSparkAt } from './cards/PlaySpark';
 import { TiltCard } from './cards/TiltCard';
+import { PixelCard } from './reactbits/PixelCard';
 import { useDragPlay } from './cards/useDragPlay';
 import type { DropZoneRef } from './cards/useDragPlay';
 import type { HandItem } from './cards/Hand';
@@ -172,24 +173,27 @@ export function StorePanel({
   });
 
   // 其他组 = 紧凑网格（§2.7），但卡面换成新剖面（cardId 直出美术）
+  // B11（React Bits "Pixel Card" 裁剪移植）：格子里的诱惑卡——
+  // 按下时一簇像素慢明灭（PRESS 触发，平板无悬停；reduced-motion 无层）
   const storeCard = (id: CardId) => {
     const ing = getIngredient(id);
     if (!ing) return null;
     return (
-      <CardView
-        key={id}
-        cardId={id}
-        icon={ing.icon}
-        name={cardName(ing.id)}
-        price={cost(id)}
-        mark={missing.includes(id)}
-        selected={selected === id}
-        disabled={boughtHere.includes(id)}
-        testid={`action-store-${id}`}
-        ariaLabel={`${cardName(ing.id)}, ${cost(id)} ${coinWord(cost(id))}`}
-        onClick={() => setSelected(selected === id ? null : id)}
-        onFocus={() => setSelected(id)}
-      />
+      <PixelCard key={id}>
+        <CardView
+          cardId={id}
+          icon={ing.icon}
+          name={cardName(ing.id)}
+          price={cost(id)}
+          mark={missing.includes(id)}
+          selected={selected === id}
+          disabled={boughtHere.includes(id)}
+          testid={`action-store-${id}`}
+          ariaLabel={`${cardName(ing.id)}, ${cost(id)} ${coinWord(cost(id))}`}
+          onClick={() => setSelected(selected === id ? null : id)}
+          onFocus={() => setSelected(id)}
+        />
+      </PixelCard>
     );
   };
 

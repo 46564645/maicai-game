@@ -15,6 +15,7 @@ import { CardIcon } from './CardIcon';
 import { CoinDots } from './CoinDots';
 import { cardArtFor } from './cards/cardArt';
 import { StatusMark } from './StatusMark';
+import { SpotlightLayer } from './reactbits/SpotlightCard';
 
 function cardIcon(id: CardId): string {
   return (
@@ -64,6 +65,9 @@ export function BotCard({
 }) {
   const bot = cards.bots.find((b) => b.id === player.characterId);
   const bought = [...player.collected, ...player.extras, ...player.temptations];
+  // B8（React Bits "Spotlight Card"）：按压柔光只加在卡壳层——
+  // lap-gain 徽标与「正在想…」指示器的标记/类名/行为一律不动
+  const cardRef = useRef<HTMLButtonElement>(null);
 
   /* —— 手感审计 #1：动作落地痕迹 ——
      prevBoughtRef 记上一次提交的买到清单，actedStamp 变化时做多重集
@@ -121,6 +125,7 @@ export function BotCard({
   return (
     <button
       type="button"
+      ref={cardRef}
       className={
         'bot-card' +
         (thinking ? ' bot-card--thinking' : '') +
@@ -136,6 +141,9 @@ export function BotCard({
       aria-expanded={expanded}
       onClick={onOpen ? () => onOpen(player.id) : undefined}
     >
+      {/* B8：按压聚光（触屏 pointerdown 点亮、跟随、松手渐隐；
+          键盘 focus-visible 在卡中心点亮；reduced-motion 直亮不滑） */}
+      <SpotlightLayer host={cardRef} size={110} intensity={0.55} />
       <span className="bot-card-avatar" aria-hidden="true">
         {bot?.icon ?? '●'}
       </span>

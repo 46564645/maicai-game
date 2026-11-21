@@ -15,10 +15,12 @@ import { cardName } from '../i18n/cardText';
 import type { Command, GameState } from '../game/types';
 import { Button } from './Button';
 import { CardView } from './CardView';
+import { CardIcon } from './CardIcon';
 import { playSparkAt } from './cards/PlaySpark';
 import { cardArtFor } from './cards/cardArt';
 import { AnimatedContent } from './motion/AnimatedContent';
 import { RecipeCard } from './RecipeCard';
+import { StepTrack } from './reactbits/Stepper';
 
 const FLY_MS = 220; // 单张飞锅时长
 const STAGGER_MS = 50; // 逐张错峰（5 张全落锅 ≈ 420ms < 500ms 预算）
@@ -145,13 +147,30 @@ export function CookPanel({
       <div ref={recipeRef}>
         <RecipeCard recipeId={me.recipeId} collected={me.collected} />
       </div>
+      {/* B13（React Bits "Stepper" 移植，与 B20 共用 StepTrack）：
+          「Got a of b」换成读得懂的食材步轨——每味食材一格：进锅打勾、
+          下一味滑行指示停在那里、未收为空圈。做饭流程/顺序/飞锅
+          演出不变；进度文字保留在步轨 aria-label 供读屏 */}
       {recipe && (
-        <p className="panel-text">
-          {fmt(strings.screens.progress, {
+        <StepTrack
+          ariaLabel={fmt(strings.screens.progress, {
             a: me.collected.length,
             b: recipe.ingredientIds.length,
           })}
-        </p>
+          current={(() => {
+            const missing = recipe.ingredientIds.findIndex(
+              (id) => !me.collected.includes(id),
+            );
+            // 全收齐时滑块停在最后一格（每格都打勾）
+            return missing < 0 ? recipe.ingredientIds.length : missing + 1;
+          })()}
+          dotPx={34}
+          steps={recipe.ingredientIds.map((id) => ({
+            key: id,
+            icon: <CardIcon icon={getIngredient(id)?.icon ?? '❔'} />,
+            done: me.collected.includes(id),
+          }))}
+        />
       )}
 
       {/* R10E（§3）：成品大卡时刻——菜出锅弹到世界中心等孩子点掉，
