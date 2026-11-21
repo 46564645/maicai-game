@@ -15,6 +15,7 @@ import { supportLevel } from '../ui/supportLevel';
 import type { Command, GameState, Player } from '../game/types';
 import { Button } from '../components/Button';
 import { CardView } from '../components/CardView';
+import { AnimatedList } from '../components/reactbits/AnimatedList';
 import { Hand } from '../components/cards/Hand';
 import { TiltCard } from '../components/cards/TiltCard';
 import type { HandItem } from '../components/cards/Hand';
@@ -142,30 +143,53 @@ export function Reflection({
     <main className="intro-shell" data-testid="screen-reflection">
       <h1 className="intro-title intro-title--sm">{prompt}</h1>
 
+      {/* B25（React Bits "Animated List" 改写）：逐人感想卡按弹簧错峰
+          入场 + 滑行高亮环贴到最新一张（说一张滑过去一张）；选项行与
+          账本区不属于本项，保持不动。aria-live 朗读语义保留 */}
       <section className="reflection-list" aria-live="polite">
-        {state.players.map((p) => {
-          const r = said.get(p.id);
-          if (!r) return null;
+        {(() => {
+          const saidItems = state.players
+            .filter((p) => said.has(p.id))
+            .map((p) => ({
+              key: p.id,
+              node: (
+                <p className="reflection-card" data-testid={`reflection-card-${p.id}`}>
+                  <span className="reflection-avatar" aria-hidden="true">
+                    {avatarOf(p)}
+                  </span>
+                  <span className="reflection-text">
+                    <span className="reflection-name">{playerDisplayName(p)}:</span>{' '}
+                    {reflectionEntryText(said.get(p.id)!)}
+                  </span>
+                </p>
+              ),
+            }));
+          const items = [
+            ...saidItems,
+            ...(!finished && !humanPending
+              ? [
+                  {
+                    key: 'waiting-bots',
+                    node: (
+                      <p className="reflection-line reflection-line--muted">
+                        {strings.reflection.waitingBots}
+                      </p>
+                    ),
+                  },
+                ]
+              : []),
+          ];
+          const lastSpeaker = state.reflections[state.reflections.length - 1]?.playerId;
+          const highlight = saidItems.findIndex((it) => it.key === lastSpeaker);
           return (
-            <p
-              key={p.id}
-              className="reflection-card"
-              data-testid={`reflection-card-${p.id}`}
-            >
-              <span className="reflection-avatar" aria-hidden="true">
-                {avatarOf(p)}
-              </span>
-              <span className="reflection-text">
-                <span className="reflection-name">{playerDisplayName(p)}:</span> {reflectionEntryText(r)}
-              </span>
-            </p>
+            <AnimatedList
+              animation="pop"
+              staggerMs={80}
+              items={items}
+              highlightIndex={highlight}
+            />
           );
-        })}
-        {!finished && !humanPending && (
-          <p className="reflection-line reflection-line--muted">
-            {strings.reflection.waitingBots}
-          </p>
-        )}
+        })()}
       </section>
 
       {finished && (
