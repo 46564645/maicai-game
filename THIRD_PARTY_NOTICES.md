@@ -185,3 +185,10 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   光层（原版是外包 div），触发从 hover-only 改为 pointerdown（触屏）+
   pointerenter（鼠标）+ focus-visible（键盘）三路径。
   应用于 `src/components/CardView.tsx` 的可点卡面。
+- Spotlight Card → `src/components/reactbits/SpotlightCard.tsx`（B8/B22）：
+  裁剪移植光斑引擎——保留柔边 falloff 光斑、位置指数平滑跟随、
+  presence 渐显与按压 flare 的核心 tick；裁掉 beam 形、grain 噪点、
+  edge 描边光、ambient 漂移与双主题板；触发从 hover/proximity 改为
+  pointerdown 点亮（触屏口径 press-not-hover）+ focus-visible。
+  拆两形态：`SpotlightLayer` 贴进既有卡（`BotCard.tsx`），
+  `SpotlightCard`/`SpotlightLayer` 贴进 `src/screens/Intro.tsx` 数字卡。
