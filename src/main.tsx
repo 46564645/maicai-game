@@ -4,6 +4,7 @@ import App from './App';
 import { initSplash } from './splash';
 import './theme/tokens.css';
 import './theme/base.css';
+import './components/bits/bits.css';
 import './theme/layout.css';
 import './board.css';
 import './hud.css';
