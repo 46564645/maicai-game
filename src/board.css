@@ -157,6 +157,13 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* 交互审 U6：从角落气泡移入的说明行（邀请分摊 / 不借不送）——
+   小字弱化，但仍在 15px 功能文字地板之上 */
+.board-await-note {
+  font-size: var(--font-size-xs);
+  opacity: 0.85;
+}
+
 /* 手感审计 #4：到达扫光——与 PlayableGlow 同一条 pglow-sweep 关键帧、
    同一条光带，进场只扫一次就收（不循环、不常驻）。overflow 收在浮签
    自己的圆角里。reduced-motion 下整段不播。 */
