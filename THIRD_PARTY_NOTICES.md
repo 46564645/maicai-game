@@ -210,3 +210,7 @@ the following restrictions:
 - Pill Nav → `src/components/PillNav.tsx`（E3 游戏顶栏胶囊条：裁剪为
   纯承载结构——logo/移动抽屉/路由链接全部去掉，只留奶油胶囊 +
   描边光圈；槽内按钮本体不动）。
+- Rubber Segment → `src/components/RubberSegment.tsx`（E7 语言切换钮：
+  选中底为橡皮筋胶囊拇指，切换按弹簧形变游走、可拖拽吸附；原组件
+  基于 motion，本版同库裁剪为水平两段受控模式，垂直/非受控模式
+  未搬入）。
