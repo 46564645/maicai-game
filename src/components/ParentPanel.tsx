@@ -43,6 +43,7 @@ import { useSpeech } from '../ui/useSpeech';
 import type { ParentTurn } from '../parent/parentLive';
 import { Button } from './Button';
 import { CardView } from './CardView';
+import { TextType } from './reactbits/TextType';
 import { Hand } from './cards/Hand';
 import { PendingChip } from './cards/PendingChip';
 import { PlayableGlow } from './cards/PlayableGlow';
@@ -319,7 +320,9 @@ export function ParentPanel({
         <ParentStatus live={statusLive} />
         <ParentHero />
         <div className="chat">
-          <p className="chat-bubble chat-bubble--ai">{parentIntro()}</p>
+          <p className="chat-bubble chat-bubble--ai">
+            <TextType text={parentIntro()} />
+          </p>
         </div>
         <div className="panel-actions">
           <Button
@@ -424,8 +427,15 @@ export function ParentPanel({
         <ParentStatus live={statusLive} />
         <ParentHero />
         <div className="chat" data-testid="parent-chat" ref={liveChatRef}>
-          <p className="chat-bubble chat-bubble--ai">{parentIntro()}</p>
-          <p className="chat-bubble chat-bubble--ai">{parentQuestionText(questions[0])}</p>
+          {/* B16（React Bits "Text Type" 自包含改写）：家长（AI）气泡
+              逐字定速显出，点一下立即看全句；孩子自己的话/系统行
+              不进打字机，照旧直出 */}
+          <p className="chat-bubble chat-bubble--ai">
+            <TextType text={parentIntro()} />
+          </p>
+          <p className="chat-bubble chat-bubble--ai">
+            <TextType text={parentQuestionText(questions[0])} />
+          </p>
           {live.bubbles.map((b, i) =>
             b.who === 'sys' ? (
               <p key={i} className="chat-system">
@@ -433,7 +443,7 @@ export function ParentPanel({
               </p>
             ) : (
               <p key={i} className={`chat-bubble chat-bubble--${b.who}`}>
-                {b.text}
+                {b.who === 'ai' ? <TextType text={b.text} /> : b.text}
               </p>
             ),
           )}
@@ -681,10 +691,15 @@ function ChatHistory({
           {systemText}
         </p>
       )}
-      <p className="chat-bubble chat-bubble--ai">{parentIntro()}</p>
+      <p className="chat-bubble chat-bubble--ai">
+        <TextType text={parentIntro()} />
+      </p>
       {questions.slice(0, upto + 1).map((qq, i) => (
         <span key={qq.id} className="chat-pair">
-          <p className="chat-bubble chat-bubble--ai">{parentQuestionText(qq)}</p>
+          {/* B16：家长问句同样走打字机定速显出（tap-to-complete 可点） */}
+          <p className="chat-bubble chat-bubble--ai">
+            <TextType text={parentQuestionText(qq)} />
+          </p>
           {/* 示范：第一问还没答时，先演一遍「像这样说，就可以」 */}
           {demo && i === 0 && (
             <span className="chat-demo">
@@ -715,7 +730,7 @@ function ChatHistory({
       ))}
       {aiText && (
         <p className="chat-bubble chat-bubble--ai" aria-live="polite">
-          {aiText}
+          <TextType text={aiText} />
         </p>
       )}
     </div>

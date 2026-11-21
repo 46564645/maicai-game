@@ -228,3 +228,9 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   打孔撕缝线/检票口缺口/票根飞旋渐隐均以本仓手写 CSS transition
   实现，无 motion。撕裂态由外部受控（BusPanel 选中=撕）。
   应用于 `src/components/BusPanel.tsx` 公交车票。
+- Text Type → `src/components/reactbits/TextType.tsx`（B16）：
+  自包含改写——原版 GSAP/SplitType 逐字打字机；此处以 setInterval
+  定速逐字（~40 字/秒）+ 小竖线光标实现同一阅读节奏，补
+  tap-to-complete（点一下看全句，打字中为 button 语义、全句走
+  aria-label）；无 gsap/SplitType 依赖。
+  应用于 `src/components/ParentPanel.tsx` 家长（AI）回复气泡。

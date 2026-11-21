@@ -459,6 +459,17 @@ button.rb-step-ind:focus-visible {
   background: currentColor;
   opacity: 0.8;
 }
+/* 打字中整句可点（tap-to-complete）：块级撑满气泡、指针与焦点环 */
+.rb-tt-typing {
+  display: block;
+  cursor: pointer;
+  outline: none;
+  border-radius: 6px;
+}
+.rb-tt-typing:focus-visible {
+  outline: 2px solid var(--amber, #f4b942);
+  outline-offset: 2px;
+}
 
 /* —— JellyRadio（B21，React Bits "Jelly Radio" 自包含弹簧改写）—— */
 /* 选中块膨胀 + 邻位让位：transform 弹簧缓动，JS 计算位移。
