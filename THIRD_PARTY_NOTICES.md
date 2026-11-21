@@ -168,6 +168,14 @@ the following restrictions:
   第一枚提示先等 350ms，任一出现后 2.5s 暖窗内兄弟即答，同刻只出一条；
   点按切换、悬停臂出；原组件 gsap 实现未采用，弹出由 `motion` 驱动。
   提示条样式沿用本仓原 ::after 版式（.meta-tip 元素态）。
+- Animated List（滑动选中）→ `src/components/bits/GlideRing.tsx` +
+  `src/screens/Game.tsx` `.order-strip`（C8）。借「指示环弹簧滑到
+  选中项」机制：选中片语义仍是 .order-chip--next，环为叠加指示，
+  由 `motion` 弹簧驱动；行弹入式 AnimatedList 裁剪版另见 C20。
+- Stepper → `src/screens/Game.tsx` 进度簇（C9：`.stop-pips`/`.lap-dots`/
+  `.prog`）。借「可读步进轨」版式：珠间连轨线 + 当前步指示环
+  （复用 GlideRing）；原组件的 hugeicons 对勾未引入——本仓珠为
+  双色态色块，无图标需求；指示环由 `motion` 驱动。
 
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 

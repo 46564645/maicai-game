@@ -17,6 +17,7 @@ import { cardName, localizeLogText, playerDisplayName, stationGoal, stationName 
 import { awaitingHumanKind } from '../ui/awaitingHuman';
 import { coinDeltaText, useCoinDelta } from '../ui/useCoinDelta';
 import { AnimatedContent } from '../components/bits/AnimatedContent';
+import { GlideRing } from '../components/bits/GlideRing';
 import { lapGainOf } from '../ui/lapGain';
 import { botThinkLine } from '../ui/botThink';
 import { botTrait } from '../ui/botTrait';
@@ -114,6 +115,10 @@ export function Game({
      棋盘上；站名浮签留在竖栏弹窗头里（浮层不进栏、栏不再滚动，
      浮签自然整颗入镜）。 */
   const [weatherFloatEl, setWeatherFloatEl] = useState<HTMLDivElement | null>(null);
+  /* WS3 C8/C9：Animated List「滑动选中」/ Stepper「当前步指示」的目标元素
+     ——顺序条 next 片、站点珠 here 珠，GlideRing 用 motion 滑上去 */
+  const [nextChipEl, setNextChipEl] = useState<HTMLElement | null>(null);
+  const [herePipEl, setHerePipEl] = useState<HTMLElement | null>(null);
   const openSpot = (id: PlayerId) => setSpot({ id, manual: true });
   const closeSpot = () => setSpot(null);
   /* R1-E3 快进入口：点「正在行动的 bot」的角落小卡 = 先给它的回合
@@ -342,9 +347,13 @@ export function Game({
         ))}
       </span>
       <span className="stop-pips" aria-hidden="true">
+        {/* WS3 C9：Stepper 当前步指示——指示环 motion 滑到脚下这站
+            （轨线走 .stop-pips::before / .lap-dots::before） */}
+        <GlideRing className="pip-glider" target={herePipEl} outset={2} />
         {gameConfig.stations.map((s, i) => (
           <i
             key={s.id}
+            ref={i === state.stationIndex ? setHerePipEl : undefined}
             className={
               'stop-pip' +
               (i < state.stationIndex
@@ -371,6 +380,7 @@ export function Game({
     return (
       <span
         key={id}
+        ref={isNext ? setNextChipEl : undefined}
         className={
           'order-chip' + (isNext ? ' order-chip--next' : '')
         }
@@ -746,7 +756,12 @@ export function Game({
             <div className="lap-card">
               {progressCluster}
               {orderChips.length > 0 && (
-                <span className="order-strip">{orderChips}</span>
+                <span className="order-strip">
+                  {/* WS3 C8：Animated List 滑动选中——指示环 motion 滑到
+                      「下一个」片；片本身的抬升/描边保持原样 */}
+                  <GlideRing className="order-strip-glider" target={nextChipEl} />
+                  {orderChips}
+                </span>
               )}
             </div>
           </aside>
