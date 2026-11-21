@@ -60,10 +60,18 @@ export function GlideRing({
     };
 
     place(false);
+    // 目标自身的 CSS 过渡（如 .order-chip--next 上抬）不在 RO 视野内——
+    // 落定节拍补几次瞬移贴合，覆盖过渡/换行等位置漂移
+    const settle = [120, 300, 560].map((ms) =>
+      window.setTimeout(() => place(true), ms),
+    );
     const ro = new ResizeObserver(() => place(true));
     ro.observe(host);
     if (target) ro.observe(target);
-    return () => ro.disconnect();
+    return () => {
+      settle.forEach(clearTimeout);
+      ro.disconnect();
+    };
   }, [target, offsetY, outset, reduce]);
 
   return <span ref={ref} className={className} aria-hidden="true" />;
