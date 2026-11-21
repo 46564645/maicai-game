@@ -1155,6 +1155,38 @@ button.card-view--selected:active,
   }
 }
 
+/* WS3 C12：Swipe-Toast 式引信——同一位置换成「待燃引线 + 燃头火星」。
+   燃烧进度由组件 motion 驱动（scaleX 1→0 / 火星 x 位移），无 CSS 动画；
+   reduced-motion 显示静止满引线。旧 .pending-chip-bar 规则保留给 WS5 F11。 */
+.pending-chip-fuse {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  border-radius: 0 0 var(--radius-button) var(--radius-button);
+  overflow: hidden;
+}
+.pending-chip-fuse-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+  transform-origin: left center;
+}
+.pending-chip-fuse-ember {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent-yellow);
+  box-shadow:
+    0 0 4px 1px color-mix(in srgb, var(--color-accent-yellow) 85%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
 /* ==========================================================================
    reduced-motion：R10 专属时长全部归零/缩 120ms（base.css 全局规则兜底，
    这里只处理「不能用全局压平」的结构性动效——翻牌保留快速翻面以传意）

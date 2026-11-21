@@ -159,6 +159,10 @@ the following restrictions:
   钮、手机钱包钮）。设计改写：原组件基于 gsap/ScrollTrigger，本项目未
   引入 gsap，用 `motion` 重写同形设计（抬升淡入 → 可选驻留 → 抬升淡出，
   单条 keyframes 时间轴）；reduced-motion 渲染静态终态。
+- Swipe Toast → `src/components/cards/PendingChip.tsx` 引信倒计时（C12）。
+  设计借用：借「燃烧引线 + 燃头火星」的倒计时视觉，组件结构与
+  usePending/pendingCommit 时序为本仓库既有；燃烧进度由 `motion`
+  `animate()` 在组件内驱动，原组件交互实现未搬入。
 
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 
