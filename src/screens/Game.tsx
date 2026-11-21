@@ -629,7 +629,15 @@ export function Game({
               aria-label={fmt(strings.panel.buysLeft, { n: marketBuysLeft })}
             >
               <i className="popup-coin-badge-dot" aria-hidden="true" />
-              <span aria-hidden="true">×{marketBuysLeft}</span>
+              {/* WS3 C14：角标数字与 C2 同走 CoinCounter 滚动位
+                  （外圈 role=img + aria-label 读屏口径不变） */}
+              <span aria-hidden="true">
+                ×
+                <CoinCounter
+                  value={marketBuysLeft}
+                  label={fmt(strings.panel.buysLeft, { n: marketBuysLeft })}
+                />
+              </span>
             </span>
           ) : undefined
         }

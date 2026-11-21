@@ -7,11 +7,38 @@
 import { strings } from '../../data/strings';
 import { fmt } from '../../game/stations/shared';
 import { coinDeltaText, useCoinDelta } from '../../ui/useCoinDelta';
+import { CoinCounter } from './CoinCounter';
 
 interface Cell {
   key: string;
   seg: 'recipe' | 'bus' | 'free';
   lit: 'idle' | 'spend' | 'warn';
+}
+
+/** WS3 C2：算式「12 − 3 → 9」的结果位换成 CoinCounter 滚动数字——
+    教学格式与前两位静态不变，三处 .cb-math 共用同一段；父级已
+    aria-hidden（读屏口径不变），label 仍供 CoinCounter 的 live 文案 */
+export function CoinMath({
+  coins,
+  spend,
+  className = '',
+}: {
+  coins: number;
+  spend: number;
+  className?: string;
+}) {
+  const after = Math.max(0, coins - spend);
+  const [pre, post] = strings.coinbar.math.split('{c}');
+  return (
+    <span className={`cb-math ${className}`.trim()} aria-hidden="true">
+      {fmt(pre, { a: coins, b: spend })}
+      <CoinCounter
+        value={after}
+        label={fmt(strings.coinbar.math, { a: coins, b: spend, c: after })}
+      />
+      {post}
+    </span>
+  );
 }
 
 export function CoinBar({
@@ -87,11 +114,7 @@ export function CoinBar({
         {seg('bus', strings.coinbar.bus)}
         {seg('free', strings.coinbar.free)}
       </div>
-      {spend > 0 && !hideMath && (
-        <p className="cb-math" aria-hidden="true">
-          {fmt(strings.coinbar.math, { a: coins, b: spend, c: Math.max(0, coins - spend) })}
-        </p>
-      )}
+      {spend > 0 && !hideMath && <CoinMath coins={coins} spend={spend} />}
     </div>
   );
 }
