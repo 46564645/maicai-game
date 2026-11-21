@@ -176,6 +176,17 @@ the following restrictions:
   `.prog`）。借「可读步进轨」版式：珠间连轨线 + 当前步指示环
   （复用 GlideRing）；原组件的 hugeicons 对勾未引入——本仓珠为
   双色态色块，无图标需求；指示环由 `motion` 驱动。
+- Split Text → `src/components/text/SplitText.tsx`（C15：`.game-title`、
+  `.popup-title`）。原组件基于 gsap/SplitText + ScrollTrigger，本项目未
+  引入 gsap，用 `motion` 重写同形设计（按词分组、逐字升起淡入错峰）；
+  key=text 换文案重播；reduced-motion 静态直出。
+- Blur Text → `src/components/text/BlurText.tsx`（C15：`.intro-title` 六处
+  屏幕级标题）。原组件即 motion 实现，按本项目裁剪重写：逐字
+  「失焦→聚焦」+ 微上浮错峰；reduced-motion 静态直出。
+- Shiny Text → `src/components/bits/ShinyText.tsx`（C17 `.weather-result`
+  结果词）。原版式 = 背景裁剪高光带循环扫过；本项目扫光由 `motion`
+  驱动（不新增 CSS 动画），基色取元素计算色保对比，默认单次扫过；
+  reduced-motion 无扫光。
 
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 

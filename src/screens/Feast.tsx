@@ -18,6 +18,7 @@ import { Button } from '../components/Button';
 import { CardIcon } from '../components/CardIcon';
 import { cardArtFor, cardBgFor } from '../components/cards/cardArt';
 import { CoinCounter } from '../components/cards/CoinCounter';
+import { BlurText } from '../components/text/BlurText';
 import { playSparkAt } from '../components/cards/PlaySpark';
 
 /* R6：不能放模块级 —— 语言切换时要按当前语言现取（模块级会冻住英文） */
@@ -70,7 +71,8 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
     const ledger = moneyLedger(state, human.id);
     return (
       <main className="intro-shell" data-testid="screen-feast">
-        <h1 className="intro-title intro-title--sm">{strings.ledger.title}</h1>
+        {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+        <BlurText as="h1" className="intro-title intro-title--sm" text={strings.ledger.title} />
         <div className="ledger" data-testid="ledger">
           <p className="ledger-line ledger-line--start">
             {fmt(strings.ledger.start, { n: ledger.startCoins })}
@@ -140,7 +142,8 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
 
   return (
     <main className="intro-shell" data-testid="screen-feast">
-      <h1 className="intro-title intro-title--sm">{strings.feast.title}</h1>
+      {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+      <BlurText as="h1" className="intro-title intro-title--sm" text={strings.feast.title} />
       <p className="screen-note">{strings.feast.subtitle}</p>
       <div className="feast-table">
         {(state.plates ?? []).map((plate, i) => {

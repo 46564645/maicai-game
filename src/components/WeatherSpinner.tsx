@@ -8,6 +8,7 @@ import { cards } from '../data/cards';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
 import { cardName } from '../i18n/cardText';
+import { ShinyText } from './bits/ShinyText';
 import type { CardId } from '../game/types';
 
 export function WeatherSpinner({ weatherId }: { weatherId: CardId | null }) {
@@ -50,7 +51,13 @@ export function WeatherSpinner({ weatherId }: { weatherId: CardId | null }) {
           ))}
         </div>
       </div>
-      <p className="weather-result">{fmt(strings.event.spunTo, { name: landed ? cardName(landed.id) : '' })}</p>
+      {/* WS3 C17：结果词 sheen 扫光（Shiny Text vendored，motion 驱动；
+          单次扫过、reduced-motion 无扫光） */}
+      <p className="weather-result">
+        <ShinyText speed={2.2} delay={0.7}>
+          {fmt(strings.event.spunTo, { name: landed ? cardName(landed.id) : '' })}
+        </ShinyText>
+      </p>
     </div>
   );
 }

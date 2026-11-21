@@ -15,6 +15,7 @@ import { supportLevel } from '../ui/supportLevel';
 import type { Command, GameState, Player } from '../game/types';
 import { Button } from '../components/Button';
 import { CardView } from '../components/CardView';
+import { BlurText } from '../components/text/BlurText';
 import { Hand } from '../components/cards/Hand';
 import { TiltCard } from '../components/cards/TiltCard';
 import type { HandItem } from '../components/cards/Hand';
@@ -140,7 +141,8 @@ export function Reflection({
 
   return (
     <main className="intro-shell" data-testid="screen-reflection">
-      <h1 className="intro-title intro-title--sm">{prompt}</h1>
+      {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+      <BlurText as="h1" className="intro-title intro-title--sm" text={prompt} />
 
       <section className="reflection-list" aria-live="polite">
         {state.players.map((p) => {
