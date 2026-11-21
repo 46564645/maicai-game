@@ -30,19 +30,23 @@
 button.card-view--selected,
 .card-view--selected {
   /* 「抬起」：选中的卡浮起来一点（ww M4.5.6b：菜市场/小卖部选中态一致）
-     T-1 无边框后选中描边改走外圈光环（box-shadow 环，不占卡面）
-     R6（ww Part 1.3）：选中必须与「只是可点」明显不同——抬升加倍
-     （-4px > hover 的 -2px）+ 3px 粗环，不靠颜色单独区分 */
-  transform: translateY(-4px);
+     owner F2（Thong 2026-11-21，覆盖 R6「3px 粗环」）：扇里硬橙环会被
+     邻卡/倾斜面裁掉一圈——描边环撤除，改柔光圈：大范围原色双层晕
+     （无硬边）+ 原 -4px 抬升 + 微放大 1.03，选中与「只是可点」仍不靠
+     颜色单独区分（抬升+放大是形状差）。注意：tc-face overflow 会把
+     卡面这层 box-shadow 裁掉——Tilt 卡的选中光晕挂在 .tc 外层
+     （见 cards.css .tc:has(.card-view--selected)），本条服务直挂卡 */
+  transform: translateY(-4px) scale(1.03);
   box-shadow:
-    0 0 0 3px var(--color-primary),
+    0 0 14px 4px var(--glow-primary),
+    0 0 34px 10px var(--glow-primary-soft),
     var(--shadow-md),
     var(--inset-light);
 }
 
-/* R6：选中卡按下仍保持抬起（-2px），不沉回平面 */
+/* R6：选中卡按下仍保持抬起（-2px），不沉回平面；选中放大保留 */
 button.card-view--selected:not(:disabled):active {
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.03);
 }
 
 @media (prefers-reduced-motion: no-preference) {
