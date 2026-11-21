@@ -43,6 +43,7 @@ import { PopupOutlet, StationPopup } from '../components/StationPopup';
 import type { RecipeStripItem } from '../components/StationPopup';
 import { StorePanel } from '../components/StorePanel';
 import { Toast } from '../components/Toast';
+import { CountUp } from '../components/bits/CountUp';
 import { CoinCounter } from '../components/cards/CoinCounter';
 import { Hand } from '../components/cards/Hand';
 import { ProfileCard } from '../components/cards/ProfileCard';
@@ -388,7 +389,8 @@ export function Game({
             <span className="order-chip-num" aria-hidden="true">{p.coins}</span>
             {gain > 0 && (
               <span className="order-chip-gain" aria-hidden="true">
-                +{gain}
+                {/* WS3 C7：与角落卡同源 lapGainOf——gain 变化走 Count Up 滚动 */}
+                +<CountUp to={gain} duration={0.5} />
               </span>
             )}
           </span>

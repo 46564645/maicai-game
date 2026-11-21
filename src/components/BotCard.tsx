@@ -13,6 +13,7 @@ import { playerDisplayName } from '../i18n/cardText';
 import type { CardId, Player, PlayerId } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { CoinDots } from './CoinDots';
+import { CountUp } from './bits/CountUp';
 import { cardArtFor } from './cards/cardArt';
 
 function cardIcon(id: CardId): string {
@@ -139,7 +140,10 @@ export function BotCard({
           <CoinDots n={player.coins} cap={8} hideExtra />
           <span className="bot-coin-num" aria-hidden="true">{player.coins}</span>
           {lapGain !== undefined && lapGain > 0 && (
-            <span className="bot-lap-gain" aria-hidden="true">+{lapGain}</span>
+            <span className="bot-lap-gain" aria-hidden="true">
+              {/* WS3 C7：得币角标数字走 vendored Count Up——gain 变化即滚动 */}
+              +<CountUp to={lapGain} duration={0.5} />
+            </span>
           )}
         </span>
         {bought.length > 0 && (
