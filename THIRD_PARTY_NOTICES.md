@@ -165,6 +165,58 @@ the following restrictions:
 - 许可：MIT License，Copyright (c) 2024 Motion B.V.——许可文本与本文件
   第一节所载 MIT 文本相同（版权行以上述为准）。
 
+
+## WS3「文字与徽章」（2026-11-21）
+
+以下条目同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
+许可证 **MIT + Commons Clause**，与上文 R10 各条同一出处、同一许可证。
+本步新增（随各 commit 逐条登记）：
+
+- Count Up → `src/components/bits/CountUp.tsx`（C4 `.coins-count` 币数读数；
+  C7 `.bot-lap-gain` / `.order-chip-gain` 圈得币角标、C20 流水分组小计
+  同用）。裁剪版：只留 count 式（数字插值滚动；逐位滚动仍归 C1
+  CoinCounter），保留 easeOut/linear/expo/spring 缓动与格式化；动画由
+  `motion` 的 `animate()` 驱动（原组件即 motion 实现）；reduced-motion
+  直接落终值。
+- Animated Content → `src/components/bits/AnimatedContent.tsx`（C5
+  `.coin-delta-chip` 金币增减小片的升起+淡出，三处宿主：金币条、桌面钱包
+  钮、手机钱包钮）。设计改写：原组件基于 gsap/ScrollTrigger，本项目未
+  引入 gsap，用 `motion` 重写同形设计（抬升淡入 → 可选驻留 → 抬升淡出，
+  单条 keyframes 时间轴）；reduced-motion 渲染静态终态。
+- Swipe Toast → `src/components/cards/PendingChip.tsx` 引信倒计时（C12）。
+  设计借用：借「燃烧引线 + 燃头火星」的倒计时视觉，组件结构与
+  usePending/pendingCommit 时序为本仓库既有；燃烧进度由 `motion`
+  `animate()` 在组件内驱动，原组件交互实现未搬入。
+- Warm Tooltip → `src/components/bits/WarmTooltip.tsx` +
+  `src/components/cards/MetaIcon.tsx`（C11 记号释义条）。暖组设计改写：
+  第一枚提示先等 350ms，任一出现后 2.5s 暖窗内兄弟即答，同刻只出一条；
+  点按切换、悬停臂出；原组件 gsap 实现未采用，弹出由 `motion` 驱动。
+  提示条样式沿用本仓原 ::after 版式（.meta-tip 元素态）。
+- Animated List（滑动选中）→ `src/components/bits/GlideRing.tsx` +
+  `src/screens/Game.tsx` `.order-strip`（C8）。借「指示环弹簧滑到
+  选中项」机制：选中片语义仍是 .order-chip--next，环为叠加指示，
+  由 `motion` 弹簧驱动；行弹入式 AnimatedList 裁剪版另见 C20。
+- Stepper → `src/screens/Game.tsx` 进度簇（C9：`.stop-pips`/`.lap-dots`/
+  `.prog`）。借「可读步进轨」版式：珠间连轨线 + 当前步指示环
+  （复用 GlideRing）；原组件的 hugeicons 对勾未引入——本仓珠为
+  双色态色块，无图标需求；指示环由 `motion` 驱动。
+- Split Text → `src/components/text/SplitText.tsx`（C15：`.game-title`、
+  `.popup-title`）。原组件基于 gsap/SplitText + ScrollTrigger，本项目未
+  引入 gsap，用 `motion` 重写同形设计（按词分组、逐字升起淡入错峰）；
+  key=text 换文案重播；reduced-motion 静态直出。
+- Blur Text → `src/components/text/BlurText.tsx`（C15：`.intro-title` 六处
+  屏幕级标题）。原组件即 motion 实现，按本项目裁剪重写：逐字
+  「失焦→聚焦」+ 微上浮错峰；reduced-motion 静态直出。
+- Shiny Text → `src/components/bits/ShinyTextOnce.tsx`（C17 `.weather-result`
+  结果词）。原版式 = 背景裁剪高光带循环扫过；本项目扫光由 `motion`
+  驱动（不新增 CSS 动画），基色取元素计算色保对比，默认单次扫过；
+  reduced-motion 无扫光。
+- Animated List → `src/components/bits/AnimatedList.tsx`（C20：Feast
+  「看看钱花到哪了」流水明细行弹入）。裁剪版：保留行项错峰弹簧入场
+  （pop/slide/fade 三式）与可选滑动选中环（复用 GlideRing）；不搬原
+  组件的滚动视口/渐变遮罩/键盘导航/点选（本仓流水为静态只读短表）；
+  hugeicons 未引入（无图标需求）；动画由 `motion` 驱动。
+
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 
 以下两条同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），

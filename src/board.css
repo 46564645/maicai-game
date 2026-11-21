@@ -710,10 +710,26 @@
   margin: var(--space-1) 0;
 }
 .lap-dots {
+  position: relative;
   display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
 }
+/* WS3 C9：Stepper 步进轨——点间垫一条连线（readable step-track），
+   珠本身两态着色保持原样；::before 垫底、珠 position:relative 压线 */
+.lap-dots::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 2px;
+  translate: 0 -50%;
+  background: var(--color-line-strong);
+  opacity: 0.3;
+}
 .lap-dot {
+  position: relative;
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -743,10 +759,36 @@
   }
 }
 .stop-pips {
+  position: relative;
   display: inline-flex;
+  align-items: center;
   gap: 3px;
 }
+/* WS3 C9：站点步进轨——珠间连线 + 当前站滑动指示环（.pip-glider，
+   bits/GlideRing 用 motion 驱动，不碰任何关键帧；F34 的 lap-dot
+   脉动归 WS5 收编） */
+.stop-pips::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 2px;
+  translate: 0 -50%;
+  background: var(--color-line-strong);
+  opacity: 0.3;
+}
+.pip-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ink) 60%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
 .stop-pip {
+  position: relative;
   width: 10px;
   height: 10px;
   border-radius: 3px;
@@ -774,9 +816,23 @@
   gap: var(--space-1);
 }
 .order-strip {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+}
+/* WS3 C8：Animated List 滑动选中环——motion 滑到「下一个」片
+   （.order-chip--next 的上抬/描边保持原样，环是叠加的滑动指示） */
+.order-strip-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-button);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--color-ink) 55%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  pointer-events: none;
+  z-index: 2;
 }
 .order-chip {
   position: relative;

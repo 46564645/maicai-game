@@ -17,6 +17,7 @@ import type { Command, GameState, Player } from '../game/types';
 import { Button } from '../components/Button';
 import { CardView } from '../components/CardView';
 import { AnimatedList } from '../components/reactbits/AnimatedList';
+import { BlurText } from '../components/text/BlurText';
 import { Hand } from '../components/cards/Hand';
 import { TiltCard } from '../components/cards/TiltCard';
 import type { HandItem } from '../components/cards/Hand';
@@ -155,7 +156,8 @@ export function Reflection({
 
   return (
     <main className="intro-shell" data-testid="screen-reflection">
-      <h1 className="intro-title intro-title--sm">{prompt}</h1>
+      {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+      <BlurText as="h1" className="intro-title intro-title--sm" text={prompt} />
 
       {/* B25（React Bits "Animated List" 改写）：逐人感想卡按弹簧错峰
           入场 + 滑行高亮环贴到最新一张（说一张滑过去一张）；选项行与

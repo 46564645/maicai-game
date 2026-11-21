@@ -18,6 +18,7 @@ import type { ReactNode } from 'react';
 import { strings } from '../data/strings';
 import { useFocusTrap } from '../ui/useFocusTrap';
 import { CardIcon } from './CardIcon';
+import { SplitText } from './text/SplitText';
 
 /** 菜谱进度条的一项（调用方用既有 selector 数据拼好递进来） */
 export interface RecipeStripItem {
@@ -64,7 +65,9 @@ export function StationPopup({
       >
         <header className="popup-head">
           <div className="popup-head-main">
-            <h2 className="popup-title">{title}</h2>
+            {/* WS3 C15：弹窗标题逐字错峰入场（Split Text 改写，motion；
+                key=text 在 SplitText 内部——换站重播） */}
+            <SplitText as="h2" className="popup-title" text={title} />
             {(goal || (recipe && recipe.length > 0)) && (
               <div className="popup-sub">
                 {goal && <span className="popup-goal">{goal}</span>}

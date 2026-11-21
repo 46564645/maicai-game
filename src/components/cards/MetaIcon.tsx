@@ -5,8 +5,9 @@
  * - list：绿圆 + 白勾——只给「菜谱里有」（On my list），别处禁用；
  * - food：橙色胡萝卜（食材）；
  * - fun：紫色星星（趣味/诱惑品）。
- * 每枚记号带 aria-label（全名）+ data-tip（桌面悬停/聚焦时出
- * 14px 提示条，样式在 cards.css）；图例在求助牌（HelpCard），
+ * 每枚记号带 aria-label（全名）+ 暖组提示条（WS3 C11，React Bits
+ * Warm Tooltip 改写）：点按/悬停出 14px 全名条——第一下稍等，
+ * 暖窗内兄弟记号即答（bits/WarmTooltip）。图例在求助牌（HelpCard），
  * 第一次进市场时提示条会把三枚记号的意思播一遍（仅一次）。
  * 视觉尺寸：布局 26px——手机市场卡扇整扇 zoom 0.79（T-1 口径），
  * 26×0.79≈20.5px 渲染，桌面 26px，都 ≥20px（Part 2.1）。
@@ -15,6 +16,7 @@
  * 逐卡实测见 R10_DESIGN R6 节）。
  */
 import { strings } from '../../data/strings';
+import { useWarmTip, WarmTipBubble } from '../bits/WarmTooltip';
 
 export type MetaIconKind = 'list' | 'food' | 'fun';
 
@@ -29,12 +31,13 @@ export function metaIconLabel(kind: MetaIconKind): string {
 
 export function MetaIcon({ kind }: { kind: MetaIconKind }) {
   const label = metaIconLabel(kind);
+  const { bind, open } = useWarmTip();
   return (
     <span
       className={`meta-icon meta-icon--${kind}`}
       role="img"
       aria-label={label}
-      data-tip={label}
+      {...bind}
     >
       {kind === 'list' && (
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -79,6 +82,10 @@ export function MetaIcon({ kind }: { kind: MetaIconKind }) {
           />
         </svg>
       )}
+      {/* C11：暖组释义条——元素态（顶替旧 ::after），motion 弹出 */}
+      <WarmTipBubble open={open} className="meta-tip">
+        {label}
+      </WarmTipBubble>
     </span>
   );
 }

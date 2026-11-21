@@ -249,6 +249,14 @@ button.card-view--selected:not(:disabled):active {
   border-bottom: 1px solid var(--color-line);
 }
 
+/* WS3 C20：明细行容器（vendored AnimatedList 弹入行）——
+   行距与原直排 gap 保持一致 */
+.ledger-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .ledger-group-title {
   display: flex;
   justify-content: space-between;

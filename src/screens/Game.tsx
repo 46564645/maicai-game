@@ -16,6 +16,9 @@ import { LangToggle } from '../i18n/LangToggle';
 import { cardName, localizeLogText, playerDisplayName, stationGoal, stationName } from '../i18n/cardText';
 import { awaitingHumanKind } from '../ui/awaitingHuman';
 import { coinDeltaText, useCoinDelta } from '../ui/useCoinDelta';
+import { AnimatedContent as AnimatedSpan } from '../components/bits/AnimatedContent';
+import { GlideRing } from '../components/bits/GlideRing';
+import { SplitText } from '../components/text/SplitText';
 import { lapGainOf } from '../ui/lapGain';
 import { botThinkLine } from '../ui/botThink';
 import { botTrait } from '../ui/botTrait';
@@ -44,6 +47,7 @@ import { PopupOutlet, StationPopup } from '../components/StationPopup';
 import type { RecipeStripItem } from '../components/StationPopup';
 import { StorePanel } from '../components/StorePanel';
 import { Toast } from '../components/Toast';
+import { CountUp } from '../components/bits/CountUp';
 import { CoinCounter } from '../components/cards/CoinCounter';
 import { PillNav } from '../components/bits/PillNav';
 import { SpecularPill } from '../components/bits/SpecularPill';
@@ -51,7 +55,6 @@ import { ShinyText } from '../components/bits/ShinyText';
 import { BubbleMenu } from '../components/bits/BubbleMenu';
 import { Hand } from '../components/cards/Hand';
 import { ProfileCard } from '../components/cards/ProfileCard';
-import { DeltaChip } from '../components/motion/DeltaChip';
 import { AnimatedContent } from '../components/motion/AnimatedContent';
 
 function playerIcon(characterId: string | null): string {
@@ -119,6 +122,10 @@ export function Game({
      棋盘上；站名浮签留在竖栏弹窗头里（浮层不进栏、栏不再滚动，
      浮签自然整颗入镜）。 */
   const [weatherFloatEl, setWeatherFloatEl] = useState<HTMLDivElement | null>(null);
+  /* WS3 C8/C9：Animated List「滑动选中」/ Stepper「当前步指示」的目标元素
+     ——顺序条 next 片、站点珠 here 珠，GlideRing 用 motion 滑上去 */
+  const [nextChipEl, setNextChipEl] = useState<HTMLElement | null>(null);
+  const [herePipEl, setHerePipEl] = useState<HTMLElement | null>(null);
   const openSpot = (id: PlayerId) => setSpot({ id, manual: true });
   const closeSpot = () => setSpot(null);
   /* R1-E3 快进入口：点「正在行动的 bot」的角落小卡 = 先给它的回合
@@ -347,9 +354,13 @@ export function Game({
         ))}
       </span>
       <span className="stop-pips" aria-hidden="true">
+        {/* WS3 C9：Stepper 当前步指示——指示环 motion 滑到脚下这站
+            （轨线走 .stop-pips::before / .lap-dots::before） */}
+        <GlideRing className="pip-glider" target={herePipEl} outset={2} />
         {gameConfig.stations.map((s, i) => (
           <i
             key={s.id}
+            ref={i === state.stationIndex ? setHerePipEl : undefined}
             className={
               'stop-pip' +
               (i < state.stationIndex
@@ -376,6 +387,7 @@ export function Game({
     return (
       <span
         key={id}
+        ref={isNext ? setNextChipEl : undefined}
         className={
           'order-chip' + (isNext ? ' order-chip--next' : '')
         }
@@ -395,7 +407,8 @@ export function Game({
             <span className="order-chip-num" aria-hidden="true">{p.coins}</span>
             {gain > 0 && (
               <span className="order-chip-gain" aria-hidden="true">
-                +{gain}
+                {/* WS3 C7：与角落卡同源 lapGainOf——gain 变化走 Count Up 滚动 */}
+                +<CountUp to={gain} duration={0.5} />
               </span>
             )}
           </span>
@@ -661,7 +674,15 @@ export function Game({
               aria-label={fmt(strings.panel.buysLeft, { n: marketBuysLeft })}
             >
               <i className="popup-coin-badge-dot" aria-hidden="true" />
-              <span aria-hidden="true">×{marketBuysLeft}</span>
+              {/* WS3 C14：角标数字与 C2 同走 CoinCounter 滚动位
+                  （外圈 role=img + aria-label 读屏口径不变） */}
+              <span aria-hidden="true">
+                ×
+                <CoinCounter
+                  value={marketBuysLeft}
+                  label={fmt(strings.panel.buysLeft, { n: marketBuysLeft })}
+                />
+              </span>
             </span>
           ) : undefined
         }
@@ -739,7 +760,8 @@ export function Game({
     >
       {!phoneLand && (
         <header className="game-topbar">
-          <h1 className="game-title">{strings.title}</h1>
+          {/* WS3 C15：标题逐字错峰入场（Split Text 改写，motion） */}
+          <SplitText as="h1" className="game-title" text={strings.title} />
           <div className="game-topbar-actions">
             {/* WS1 A5/A6：顶栏动作走 Pill Nav 轨道（设置钮仍是禁用占位，
                 不新增设置面；求助钮行为不变；语言开关不动） */}
@@ -785,7 +807,12 @@ export function Game({
             <div className="lap-card">
               {progressCluster}
               {orderChips.length > 0 && (
-                <span className="order-strip">{orderChips}</span>
+                <span className="order-strip">
+                  {/* WS3 C8：Animated List 滑动选中——指示环 motion 滑到
+                      「下一个」片；片本身的抬升/描边保持原样 */}
+                  <GlideRing className="order-strip-glider" target={nextChipEl} />
+                  {orderChips}
+                </span>
               )}
             </div>
           </aside>
@@ -826,9 +853,21 @@ export function Game({
               })}
             >
               {walletChip && (
-                <DeltaChip key={walletChip.stamp}>
+                /* WS3 C5：升起+淡出由 AnimatedContent（motion）驱动；
+                   animation:none 摘掉对 CSS 关键帧的依赖（F26 归 WS5 收编） */
+                <AnimatedSpan
+                  key={walletChip.stamp}
+                  className="coin-delta-chip"
+                  style={{ animation: 'none' }}
+                  aria-hidden="true"
+                  distance={4}
+                  duration={0.17}
+                  disappearAfter={0.44}
+                  disappearDuration={0.5}
+                  exitDistance={-13}
+                >
                   {coinDeltaText(walletChip.delta)}
-                </DeltaChip>
+                </AnimatedSpan>
               )}
               <CoinDots n={human.coins} className="coin-pile-dots" hideExtra />
               <span className="coin-pile-num">
@@ -1002,9 +1041,20 @@ export function Game({
               main={
                 <>
                   {walletChip && (
-                    <DeltaChip key={walletChip.stamp}>
+                    {/* WS3 C5：同桌面钱包——motion 驱动的升起+淡出，弃用 CSS 关键帧 */}
+                    <AnimatedSpan
+                      key={walletChip.stamp}
+                      className="coin-delta-chip"
+                      style={{ animation: 'none' }}
+                      aria-hidden="true"
+                      distance={4}
+                      duration={0.17}
+                      disappearAfter={0.44}
+                      disappearDuration={0.5}
+                      exitDistance={-13}
+                    >
                       {coinDeltaText(walletChip.delta)}
-                    </DeltaChip>
+                    </AnimatedSpan>
                   )}
                   <span aria-hidden="true">🪙</span>
                   <span className="phone-fab-num">
