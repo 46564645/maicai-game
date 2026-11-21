@@ -70,7 +70,9 @@
 
 .board-station--featured .board-station-name {
   font-size: var(--font-size-md);
-  color: var(--color-primary);
+  /* opt/ui F4：主色在奶油砖上只有 2.68:1（20px 粗字也低于 3:1 大字线），
+     换同色系深橙 --color-primary-deep（实测 5.20:1） */
+  color: var(--color-primary-deep);
 }
 
 .board-pawns {
@@ -623,7 +625,15 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-ink);
   text-align: center;
-  animation: think-pop var(--motion-med) var(--ease-spring) backwards;
+}
+/* opt/ui F5：弹出动画收进 no-preference 门（与 think-halo 同口径）——
+   reduce 下实测仍跑 300ms think-pop；三个变体（think-pop /
+   think-pop-phone / think-pop-phone-end）的时长都来自这条简写，
+   关掉简写即全关，气泡本体照常出现 */
+@media (prefers-reduced-motion: no-preference) {
+  .think-bubble {
+    animation: think-pop var(--motion-med) var(--ease-spring) backwards;
+  }
 }
 @keyframes think-pop {
   from {
@@ -989,7 +999,9 @@ button.bot-card:focus-visible {
   border-radius: var(--radius-button);
   background: var(--color-accent-yellow);
   border: 1px solid var(--color-line-strong);
-  font-size: calc(var(--font-size-xs) * 0.86);
+  /* opt/ui F1：旧值 ×0.86 实测 12.9px，低于 14px 地板与项目功能字 15px
+     口径（tokens.css --font-size-xs）；与同源 .bot-lap-gain 同字号 15px */
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-heavy);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
