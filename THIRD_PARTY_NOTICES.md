@@ -179,3 +179,20 @@ the following restrictions:
   `AnimatePresence`）。WS5 同包同版本，集成时去重。
 - 许可：MIT License，Copyright (c) 2026 Motiondivision Inc.
   许可全文与本文件第一节所载 MIT 文本相同（版权行以上述为准）。
+
+### 10. React Bits 动效改写/收编（WS4，MIT + Commons Clause）
+以下组件改编自 **React Bits by David Haz**
+（https://github.com/DavidHDev/react-bits），许可证 **MIT + Commons Clause**
+（可用于本项目；不得将组件本身作为商品出售）。原组件多数基于 gsap，
+本项目不采用 gsap——凡注明「gsap 设计改写」者均以 `motion/react` 重新实现
+同一设计意图（慢、轻、儿童向，且 `prefers-reduced-motion` 直接给终态）：
+
+- AnimatedContent → `src/components/motion/AnimatedContent.tsx`
+  （滑入+缩放+可选柔焦入场包裹层；gsap 设计改写为 motion）。
+  **共享原语——WS5 同路径同名落地，集成时去重。**
+- FadeContent → `src/components/motion/FadeContent.tsx`
+  （淡入/淡出+可选柔焦包裹层；gsap 设计改写为 motion）。
+  **共享原语——WS5 同路径同名落地，集成时去重。**
+- Swipe Toast → `src/components/SwipeToast.tsx`（D1+A11 提示条包装层：
+  升起入场 + 燃烧引线倒计时 + 垂直滑甩关断；裁剪为车道内包装层，
+  @hugeicons 图标一律不用，关闭 × 沿用既有文字样式）。
