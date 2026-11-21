@@ -12,8 +12,8 @@ import type { CardId, Command, GameState } from '../game/types';
 import { Button } from '../components/Button';
 import { Coins } from '../components/Coins';
 import { MiniCardRow } from '../components/MiniCardRow';
+import { BlurText } from '../components/text/BlurText';
 import { RecipeCard } from '../components/RecipeCard';
-import { CoinCounter } from '../components/cards/CoinCounter';
 import { AnimatedList } from '../components/reactbits/AnimatedList';
 
 function MiniChips({ ids }: { ids: CardId[] }) {
@@ -36,7 +36,8 @@ export function BasketReview({
 
   return (
     <main className="intro-shell" data-testid="screen-basket">
-      <h1 className="intro-title intro-title--sm">{strings.screens.basketTitle}</h1>
+      {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+      <BlurText as="h1" className="intro-title intro-title--sm" text={strings.screens.basketTitle} />
 
       <div className="basket-self">
         <RecipeCard recipeId={human.recipeId} collected={human.collected} />
@@ -47,17 +48,11 @@ export function BasketReview({
               ` · ${fmt(strings.panel.recipeMissing, { items: missing.map(cardName).join(', ') })}`}
           </p>
         )}
-        {/* 币数与全局口径一致：真金币排 + 旁边的纯数字（CoinCounter），
-            「My coins: n」整句只走读屏 aria-label（同 WalletDrawer） */}
+        {/* 币数与全局口径一致：真金币排 + 旁边的数字（WS3 C4 起走
+            Count Up 滚动；「My coins: n」整句只走读屏 aria-label） */}
         <Coins
           count={human.coins}
           label={fmt(strings.game.myCoins, { n: human.coins })}
-          counter={
-            <CoinCounter
-              value={human.coins}
-              label={fmt(strings.game.myCoins, { n: human.coins })}
-            />
-          }
         />
         {/* B23（React Bits "Animated List"，与 B19 共用移植件）：
             自己篮子各行错峰弹入——内容、账本与版式不变，只加入场动效 */}

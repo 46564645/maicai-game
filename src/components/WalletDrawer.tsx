@@ -15,7 +15,6 @@ import { MiniCardRow } from './MiniCardRow';
 import { RecipeCard } from './RecipeCard';
 import { StationPopup } from './StationPopup';
 import { CoinBar } from './cards/CoinBar';
-import { CoinCounter } from './cards/CoinCounter';
 import { AnimatedList } from './reactbits/AnimatedList';
 
 export function WalletDrawer({
@@ -51,13 +50,9 @@ export function WalletDrawer({
           )}
         </section>
         <section className="wallet-col" aria-label={strings.hud.wallet}>
-          {/* 币数与全局口径一致：真金币排 + 旁边的纯数字（CoinCounter），
-              「My coins: n」整句只走读屏 aria-label，不再写出来重复读 */}
-          <Coins
-            count={me.coins}
-            label={myCoinsLabel}
-            counter={<CoinCounter value={me.coins} label={myCoinsLabel} />}
-          />
+          {/* 币数与全局口径一致：真金币排 + 旁边的数字（WS3 C4 起走
+              Count Up 滚动；「My coins: n」整句只走读屏 aria-label） */}
+          <Coins count={me.coins} label={myCoinsLabel} />
           {/* 金币条：抽象的「菜谱还差X/车费Y/自由花Z」画成三段金币格 */}
           <CoinBar coins={w.coins} missingCost={w.missingCost} busDebt={w.busDebt} />
           {/* B19（React Bits "Animated List"）：流水/先等等夹/待付夹/提示

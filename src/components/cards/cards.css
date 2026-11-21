@@ -196,10 +196,11 @@
 .card-view-tagicon {
   line-height: 1;
 }
-/* —— 类别记号本体 + 悬停/聚焦释义条（ww Part 2.4）——
-   记号 22px；释义条 15px（≥14），桌面 hover 记号或卡获焦时浮出，
-   在卡内（卡身 overflow:hidden，条贴记号上方、压美术区下缘，
-   不出卡界）；手机端释义走选中行 + 首访提示条 + 求助牌图例 */
+/* —— 类别记号本体 + 释义条（ww Part 2.4）——
+   记号 22px；释义条 15px（≥14），点按/悬停都出（WS3 C11 暖组提示：
+   第一下稍等、暖窗内兄弟即答），在卡内（卡身 overflow:hidden，
+   条贴记号上方、压美术区下缘，不出卡界）；手机端释义除本条外
+   仍有选中行 + 首访提示条 + 求助牌图例 */
 .meta-icon {
   position: relative;
   display: inline-flex;
@@ -217,14 +218,15 @@
   height: 100%;
   display: block;
 }
-.meta-icon::after {
-  content: attr(data-tip);
+/* WS3 C11：释义条从 ::after 换成 .meta-tip 元素（WarmTooltip 驱动，
+   点按/悬停都出；居中用独立 translate 属性，不和 motion transform 打架） */
+.meta-tip {
   position: absolute;
   left: 50%;
   /* 抬到美术区下缘：记号正上方就是卡名，条压名上等于把名字盖掉
      （实测）——多抬 22px 让条落在图区，不碰文字区任何一行 */
   bottom: calc(100% + 22px);
-  transform: translateX(-50%);
+  translate: -50% 0;
   padding: 2px var(--space-2);
   border-radius: var(--radius-button);
   background: var(--color-ink);
@@ -233,22 +235,14 @@
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
+  transform-origin: bottom center;
   z-index: 30;
 }
-/* 只在真悬停（桌面指记号）时出条——ww 口径就是 hover 出释义；
-   鼠标/触摸点选不触发（点选释义走面板选中行与图例），免得每次
-   选中都糊一条在卡上 */
-.meta-icon:hover::after {
-  opacity: 1;
-  visibility: visible;
-}
 /* 右侧 ✓ 的释义条右对齐，免出卡右界被 overflow 裁掉一半 */
-.card-view-mark .meta-icon::after {
+.card-view-mark .meta-tip {
   left: auto;
   right: -6px;
-  transform: none;
+  translate: none;
 }
 /* —— 可点卡的按压/悬停反馈（R6，ww Part 1.2）——
    可点 = <button class=card-view>：悬停（真指针）抬 2px、按下抬 3px，
@@ -1231,6 +1225,38 @@ button.card-view:focus-visible {
   .pending-chip-bar {
     animation: none;
   }
+}
+
+/* WS3 C12：Swipe-Toast 式引信——同一位置换成「待燃引线 + 燃头火星」。
+   燃烧进度由组件 motion 驱动（scaleX 1→0 / 火星 x 位移），无 CSS 动画；
+   reduced-motion 显示静止满引线。旧 .pending-chip-bar 规则保留给 WS5 F11。 */
+.pending-chip-fuse {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  border-radius: 0 0 var(--radius-button) var(--radius-button);
+  overflow: hidden;
+}
+.pending-chip-fuse-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+  transform-origin: left center;
+}
+.pending-chip-fuse-ember {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent-yellow);
+  box-shadow:
+    0 0 4px 1px color-mix(in srgb, var(--color-accent-yellow) 85%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 45%, transparent);
 }
 
 /* ==========================================================================

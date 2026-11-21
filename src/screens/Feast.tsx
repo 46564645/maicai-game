@@ -18,6 +18,9 @@ import { Button } from '../components/Button';
 import { CardIcon } from '../components/CardIcon';
 import { cardArtFor, cardBgFor } from '../components/cards/cardArt';
 import { CoinCounter } from '../components/cards/CoinCounter';
+import { AnimatedList } from '../components/bits/AnimatedList';
+import { CountUp } from '../components/bits/CountUp';
+import { BlurText } from '../components/text/BlurText';
 import { playSparkAt } from '../components/cards/PlaySpark';
 import { AnimatedContent } from '../components/motion/AnimatedContent';
 
@@ -71,7 +74,8 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
     const ledger = moneyLedger(state, human.id);
     return (
       <main className="intro-shell" data-testid="screen-feast">
-        <h1 className="intro-title intro-title--sm">{strings.ledger.title}</h1>
+        {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+        <BlurText as="h1" className="intro-title intro-title--sm" text={strings.ledger.title} />
         <div className="ledger" data-testid="ledger">
           <p className="ledger-line ledger-line--start">
             {fmt(strings.ledger.start, { n: ledger.startCoins })}
@@ -82,21 +86,36 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
                 <p className="ledger-group-title">
                   {g.label}
                   <span className="ledger-group-total">
-                    {fmt(strings.ledger.groupTotal, { n: g.total })}
+                    {/* WS3 C20：分组小计走 vendored Count Up 滚动（与
+                        ledger-left 的 CoinCounter 同口径分句） */}
+                    {strings.ledger.groupTotal.split('{n}')[0]}
+                    <CountUp to={g.total} duration={0.6} />
+                    {strings.ledger.groupTotal.split('{n}')[1]}
                   </span>
                 </p>
-                {g.lines.map((l) => (
-                  <p key={l.id} className="ledger-line">
-                    {g.kind === 'gain' ? '+' : '−'}
-                    {l.coins} {coinWord(l.coins)} ·{' '}
-                    {l.lap !== undefined && (
-                      <span className="ledger-line-lap">
-                        {fmt(strings.ledger.lapTag, { n: l.lap })} ·{' '}
-                      </span>
-                    )}
-                    {l.text}
-                  </p>
-                ))}
+                {/* WS3 C20：明细行弹入 = vendored Animated List（行弹簧
+                    错峰入场；reduced-motion 静态直出） */}
+                <AnimatedList
+                  className="ledger-lines"
+                  itemClassName="ledger-line"
+                  animation="pop"
+                  stagger={0.045}
+                  items={g.lines.map((l) => ({
+                    key: `${g.kind}-${l.id}`,
+                    node: (
+                      <>
+                        {g.kind === 'gain' ? '+' : '−'}
+                        {l.coins} {coinWord(l.coins)} ·{' '}
+                        {l.lap !== undefined && (
+                          <span className="ledger-line-lap">
+                            {fmt(strings.ledger.lapTag, { n: l.lap })} ·{' '}
+                          </span>
+                        )}
+                        {l.text}
+                      </>
+                    ),
+                  }))}
+                />
               </section>
             ))}
           </div>
@@ -141,7 +160,8 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
 
   return (
     <main className="intro-shell" data-testid="screen-feast">
-      <h1 className="intro-title intro-title--sm">{strings.feast.title}</h1>
+      {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+      <BlurText as="h1" className="intro-title intro-title--sm" text={strings.feast.title} />
       <p className="screen-note">{strings.feast.subtitle}</p>
       <div className="feast-table">
         {(state.plates ?? []).map((plate, i) => {
