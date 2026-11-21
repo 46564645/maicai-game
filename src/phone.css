@@ -1513,14 +1513,14 @@
   position: relative;
 }
 
-/* 手感审计 #1（手机侧）：bot 动作落地时小头像片迸一圈薄荷闪——覆盖层
-   与桌面 BotCard 共用 card-played-flash 关键帧/900ms，一次性 */
+/* 手感审计 #1（手机侧）：bot 动作落地时小头像片迸一圈柔光脉冲——
+   F4 改造：覆盖层与桌面 BotCard 共用 pglow-pulse 关键帧/900ms，一次性 */
 .phone-bot-acted {
   position: absolute;
   inset: -2px;
   border-radius: var(--radius-button);
   pointer-events: none;
-  animation: card-played-flash var(--motion-slow) var(--motion-ease) 1;
+  animation: pglow-pulse var(--motion-slow) var(--motion-ease) 1;
 }
 .phone-bot--next {
   transform: translateY(-3px);

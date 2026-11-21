@@ -305,11 +305,17 @@ describe('Slice D 交付样式验收', () => {
     expect(block).toContain('position: absolute');
     expect(block).toContain('pointer-events: none');
   });
-  it('「可点不可打」：180ms 横摇 + 价格宝石红闪（opacity-only）', () => {
-    expect(cssBlock(cardsCss, '.card-deny {')).toContain('card-deny-shake');
-    const gem = cssBlock(cardsCss, '.card-deny .card-view-gem::before');
-    expect(gem).toContain('var(--color-deny)');
-    expect(gem).toMatch(/animation:\s*gem-deny-flash[^;]*forwards/);
+  it('「可点不可打」：拒付 = 卡面+价格宝石单次柔红晕脉冲（不摇不闪）', () => {
+    // F20/F21（WS5）：横摇与红闪撤除，换成 Border Glow warn 变体的
+    // 单次柔红晕脉冲——卡面一圈 + 价格宝石一圈，同脉冲同色系
+    const deny = cssBlock(cardsCss, '.card-deny {');
+    expect(deny).toContain('pglow-warn-pulse');
+    expect(deny).not.toContain('shake');
+    const gem = cssBlock(cardsCss, '.card-deny .card-view-gem {');
+    expect(gem).toContain('pglow-warn-pulse');
+    // 旧的横摇/红闪 keyframe 已移除
+    expect(cardsCss).not.toContain('card-deny-shake');
+    expect(cardsCss).not.toContain('gem-deny-flash');
   });
   it('事件后果回声行：正常态薄荷底 / 缺口态警示底', () => {
     expect(cssBlock(cardsCss, '.panel-echo {')).toContain('var(--color-mint)');

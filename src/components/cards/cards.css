@@ -320,16 +320,36 @@ button.card-view--selected:active,
   display: block;
 }
 
-/* 刚打出：短暂薄荷绿闪（命令落地后 600ms 内挂该类） */
+/* 刚打出：F4 改造——平面薄荷闪换为 Border Glow 一次性柔光脉冲
+   （墨环 + 黄晕绽放后回收；命令落地后 600ms 内挂该类，一次性、结束即静止）。
+   同族 warn 变体（F10/F20/F21）：拒付/警示的单次红晕脉冲，语义同形换色。 */
 .card-view--just-played {
-  animation: card-played-flash var(--motion-slow) var(--motion-ease) 1;
+  animation: pglow-pulse var(--motion-slow) var(--motion-ease) 1;
 }
-@keyframes card-played-flash {
+@keyframes pglow-pulse {
   0% {
-    box-shadow: var(--shadow-md), 0 0 0 4px var(--color-mint), var(--inset-light);
+    box-shadow:
+      var(--shadow-md),
+      0 0 0 3px var(--color-ink),
+      0 0 22px var(--glow-amber);
   }
   100% {
-    box-shadow: var(--shadow-sm), var(--inset-light);
+    box-shadow:
+      var(--shadow-sm),
+      0 0 0 0 rgb(0 0 0 / 0),
+      0 0 0 rgb(0 0 0 / 0);
+  }
+}
+@keyframes pglow-warn-pulse {
+  0% {
+    box-shadow:
+      0 0 0 3px var(--color-deny),
+      0 0 20px var(--glow-warn);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgb(0 0 0 / 0),
+      0 0 0 rgb(0 0 0 / 0);
   }
 }
 
@@ -633,6 +653,25 @@ button.card-view--selected:active,
 @keyframes pglow-sweep {
   to {
     transform: translateX(120%);
+  }
+}
+
+/* WS5：PlayableGlow 的一次性柔光脉冲层（pulse/pulseKey 消费口）——
+   与 .card-view--just-played / .card-deny / .cb-cell--warn 共用同族
+   keyframe（pglow-pulse 黄晕落地 / pglow-warn-pulse 柔红警示） */
+.pglow-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: pglow-pulse var(--motion-slow) var(--motion-ease) 1;
+}
+.pglow-pulse--warn {
+  animation-name: pglow-warn-pulse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pglow-pulse {
+    animation: none;
   }
 }
 
@@ -1066,19 +1105,12 @@ button.card-view--selected:active,
   background: var(--color-primary);
   transform: scale(1.12);
 }
-/* 价格溢出到菜谱/车费段 → 该段格警示脉动（opacity，不抢帧） */
+/* 价格溢出到菜谱/车费段 → 警示格：F10 改造——来回脉动换成
+   Border Glow warn 变体的单次柔红晕脉冲（一次性、结束即静止） */
 .cb-cell--warn {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  animation: cb-warn-pulse 0.8s ease-in-out infinite alternate;
-}
-@keyframes cb-warn-pulse {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 1;
-  }
+  animation: pglow-warn-pulse 0.8s var(--motion-ease) 1;
 }
 .cb-label {
   font-size: var(--font-size-xs);
@@ -1093,7 +1125,7 @@ button.card-view--selected:active,
 @media (prefers-reduced-motion: reduce) {
   .cb-cell--warn {
     animation: none;
-    opacity: 0.8;
+    box-shadow: 0 0 0 2px var(--color-deny);
   }
 }
 
@@ -1808,35 +1840,15 @@ button.card-view--selected:active,
   pointer-events: none;
 }
 
-/* —— 「可点不可打」拒付反馈（interaction #6）：180ms 横摇 + 价格宝石
-   红闪（opacity-only 的红罩淡入即褪；HUD 币条跳是第三通道） —— */
+/* —— 「可点不可打」拒付反馈（interaction #6）：F20/F21 改造——横摇与
+   宝石红闪全部撤除（观众规则不摇不闪），换成 Border Glow warn 变体的
+   单次柔红晕脉冲：卡面一圈 + 价格宝石一圈，同脉冲同色系。
+   （HUD 侧的第三通道改走 hud-deny-glow，见 hud.css） —— */
 .card-deny {
-  animation: card-deny-shake var(--shake-ms) var(--ease-out);
+  animation: pglow-warn-pulse var(--motion-slow) var(--motion-ease) 1;
 }
-@keyframes card-deny-shake {
-  25% {
-    transform: translateX(-5px);
-  }
-  75% {
-    transform: translateX(5px);
-  }
-}
-.card-deny .card-view-gem::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  background: var(--color-deny);
-  pointer-events: none;
-  animation: gem-deny-flash var(--shake-ms) ease-out forwards;
-}
-@keyframes gem-deny-flash {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.card-deny .card-view-gem {
+  animation: pglow-warn-pulse var(--motion-slow) var(--motion-ease) 1;
 }
 
 /* —— 事件「后果回声」（education #7）：后悔窗口旁的短句——花钱后买菜
@@ -1863,9 +1875,15 @@ button.card-view--selected:active,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-deny,
-  .card-deny .card-view-gem::before {
+  .card-deny {
     animation: none;
+    /* 拒付信号在静态档仍有形：柔红环（无色脉冲退场等价物） */
+    box-shadow: 0 0 0 3px var(--glow-warn);
+    border-radius: var(--radius-card);
+  }
+  .card-deny .card-view-gem {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--glow-warn);
   }
   .hand-item--inspect {
     /* 检视仍要看得出「放大了」——位移撤掉、保留缩放 */
