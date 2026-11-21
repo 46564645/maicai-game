@@ -769,6 +769,20 @@
   max-width: 480px;
 }
 
+/* opt/ui F7（整合线实测 + 本线复测）：矮幅桌面（≤480px 高）下带
+   .coin-bar 的弹窗（市场/商店/做饭）是居中纵列，面板脚的金币条随
+   内容浮在中段，33vh 车道的 toast 正压其上——874×402 实测
+   ∩ 7519px²、667×375 实测 ∩ 11190px²、商店 874 实测 ∩ 3564px²，
+   金币条「币−花=剩」在 4s 停留期内不可读。沿用手机浮层口径
+   （phone.css 浮层在场藏条）：这类弹窗在场时藏条，board-log 日志
+   行照常可读，弹窗关掉条自然回来；4s 生命周期 / 队列 / z 层级
+   一概不动。手机横屏竖栏几何已验不相交（F2），不走此规则 */
+@media (max-height: 480px) {
+  .app-shell:has(.popup .coin-bar):not(:has(.game-screen--phone-land)) .toast-stack {
+    visibility: hidden;
+  }
+}
+
 /* 合并条换行时行距收紧（单条仍是一行药丸的观感） */
 .toast-text {
   line-height: 1.35;
