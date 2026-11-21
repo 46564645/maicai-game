@@ -4,8 +4,9 @@
  * bot 回合由 useBotDriver 自动提交，台词直接出现在列表里；
  * 全部说完（phase='finished'）：「再玩一局」。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { cards } from '../data/cards';
 import { strings } from '../data/strings';
 import { missingIngredients } from '../game/selectors';
@@ -18,6 +19,7 @@ import { CardView } from '../components/CardView';
 import { Hand } from '../components/cards/Hand';
 import { TiltCard } from '../components/cards/TiltCard';
 import type { HandItem } from '../components/cards/Hand';
+import { fireJellyPick } from '../components/bits/jellyPick';
 
 /** 自写选项 id（cards.json reflections.humanOptions 最后一项 rho-6） */
 const FREE_OPTION_ID = 'rho-6';
@@ -59,6 +61,10 @@ export function Reflection({
      发 CHOOSE_REFLECTION。旧版点卡即交，卡面又被扇叠住看不清，
      孩子没机会看清自己选了哪句。命令与选项数据一字未动。 */
   const [pickedId, setPickedId] = useState<string | null>(null);
+  /* WS1 A17：Jelly Radio——选中项果冻挤压、相邻项轻让（WAAPI 脉冲，
+     独立于 --sel 的静态抬升；reduced-motion 不触发） */
+  const optionsRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
   // 换一位说（bot 先后说完/重开一局）→ 选中态清掉，不带到下一位
   const pendingPlayer = pd.kind === 'reflection' ? pd.playerId : null;
   useEffect(() => {
@@ -84,6 +90,14 @@ export function Reflection({
   );
   const anyDone = preset.some((o) => done[o.id]);
   const free = options.find((o) => o.id === FREE_OPTION_ID);
+  useEffect(() => {
+    if (!pickedId) return;
+    fireJellyPick(
+      optionsRef.current,
+      preset.findIndex((o) => o.id === pickedId),
+      reduceMotion,
+    );
+  }, [pickedId]);
   // 卡片顺序 = 开饭页座位顺序（players 即座位序，真人 p0 固定左上）；
   // 引擎按座位序依次提问，reflections 本来就是前缀，这里再按 players 显式排
   const said = new Map(state.reflections.map((r) => [r.playerId, r]));
@@ -186,7 +200,7 @@ export function Reflection({
         </Button>
       ) : (
         humanPending && (
-          <div className="reflection-options">
+          <div className="reflection-options" ref={optionsRef}>
             {anyDone && (
               <p className="reflection-personal">{strings.reflection.personalHint}</p>
             )}

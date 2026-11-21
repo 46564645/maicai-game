@@ -15,6 +15,18 @@ import { forwardRef, useCallback, useRef } from 'react';
 import type { ButtonHTMLAttributes, PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
+/* 运行环境能否承载 motion：motion.* 元素渲染期就建 ProjectionNode
+   并往 window 挂 resize 监听——SSR / node 测试（window 替身缺
+   addEventListener/matchMedia）会直接抛错。探不上的环境退回原生
+   标签渲染（服务端本就跑不出动画）。 */
+export function canMotion(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  return (
+    typeof window.addEventListener === 'function' &&
+    typeof window.matchMedia === 'function'
+  );
+}
+
 /* Magnet（React Bits）默认弹簧：stiffness 170 / damping 16 / mass 1 */
 export const PRESS_SPRING = {
   type: 'spring' as const,
@@ -70,6 +82,15 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
   };
 
   const cls = ['bits-press', className].filter(Boolean).join(' ');
+  /* SSR / node 测试（window 替身无事件面）：退回原生 <button>——
+     服务端渲染本就跑不出扫光与弹簧（canMotion 探测见上） */
+  if (!canMotion()) {
+    return (
+      <button type="button" className={className} ref={ref} {...rest}>
+        {children}
+      </button>
+    );
+  }
   return (
     <motion.button
       type="button"
