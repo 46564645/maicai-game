@@ -998,9 +998,14 @@
 }
 
 .chip--selected {
-  border-color: var(--color-primary);
-  border-width: 3px;
+  /* owner F2（Thong 2026-11-21）：与 .card-view--selected 同口径——撤除
+     橙色描边强调，边框转透明，改柔光圈（双层原色晕 + 原底影） */
+  border-color: transparent;
   background: var(--color-primary-soft);
+  box-shadow:
+    0 0 14px 4px var(--glow-primary),
+    0 0 34px 10px var(--glow-primary-soft),
+    var(--shadow-sm);
 }
 
 .swap-row {

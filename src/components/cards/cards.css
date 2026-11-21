@@ -278,22 +278,25 @@ button.card-view:active {
 }
 
 /* R6 N1 复核修正（实测缺陷）：选中环/抬升原先被 hover/active 影
-   盖掉——鼠标停在已选中卡上时，hover 规则特异性更高，3px 主色环
+   盖掉——鼠标停在已选中卡上时，hover 规则特异性更高，选中记号
    消失、抬升也沉回（点选 Toy 后环不见、移开才现；Part 1.3「选中
-   须明显不同」在鼠标下不成立）。选中 + 悬停/按下时环保留、抬升
-   保持选中档 -4px（按下回 -2px 的口径在 screens.css 不变） */
+   须明显不同」在鼠标下不成立）。选中 + 悬停/按下时光圈保留、抬升
+   保持选中档 -4px（按下回 -2px 的口径在 screens.css 不变）
+   owner F2：3px 橙环撤除，统一改柔光圈（screens.css 同款双层晕） */
 button.card-view--selected:hover,
 .tc-face button.card-view--selected:hover {
-  transform: translateY(-4px);
+  transform: translateY(-4px) scale(1.03);
   box-shadow:
-    0 0 0 3px var(--color-primary),
+    0 0 14px 4px var(--glow-primary),
+    0 0 34px 10px var(--glow-primary-soft),
     var(--shadow-md),
     var(--inset-light);
 }
 button.card-view--selected:active,
 .tc-face button.card-view--selected:active {
   box-shadow:
-    0 0 0 3px var(--color-primary),
+    0 0 14px 4px var(--glow-primary),
+    0 0 34px 10px var(--glow-primary-soft),
     var(--shadow-md),
     var(--inset-light);
 }
@@ -341,6 +344,17 @@ button.card-view--selected:active,
   perspective: 800px;
   width: 100%;
   height: 100%;
+}
+/* owner F2：选中卡的柔光圈不能画在 .card-view 上——.tc-face
+   overflow:hidden 会把超出卡框的 box-shadow 整层裁掉（旧 3px 橙环
+   在 Tilt 卡里同样被裁成「断环」，owner 截图所见）。光晕挂到未被
+   裁切的 .tc 外层（卡面 100% 充满 .tc）：两层大范围原色晕出 halo，
+   无硬边。卡自身的抬升/放大仍在卡面规则上（tc 内裁切仅 ~2px 边缘） */
+.tc:has(.card-view--selected) {
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 14px 4px var(--glow-primary),
+    0 0 34px 10px var(--glow-primary-soft);
 }
 .tc-tilt {
   width: 100%;
@@ -662,7 +676,8 @@ button.card-view--selected:active,
   transition:
     transform var(--motion-fast) var(--ease-spring),
     background-color var(--motion-fast) var(--motion-ease),
-    border-color var(--motion-fast) var(--motion-ease);
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease);
 }
 .drop-zone--basket {
   background: var(--drop-basket-bg);
@@ -673,20 +688,22 @@ button.card-view--selected:active,
 .drop-zone:disabled {
   opacity: 0.45;
 }
-/* 有卡被选中/正拖拽 → 区亮边框「能收了」。R10C（UI #2）：每屏只有一个
-   主命令——篮子（买下）亮成实心橙渐变丸；「先等等」保持安静纸面
-   （虚线=投放区语义保留，不是第二颗主按钮） */
+/* 有卡被选中/正拖拽 → 「能收了」。owner F2（Thong 2026-11-21）：彩色
+   描边强调撤除（旧 armed=橙/墨色虚线框，巴士车门那颗主动作钮上的
+   虚线橙圈就是它）——虚线边保留投放区语义（3px dashed transparent
+   占位不动），强调改与选中卡同一套柔光圈 + 抬升 + 微放大。
+   R10C（UI #2）每屏只有一个主命令不变：篮子（买下）亮成实心橙渐变
+   丸；「先等等」保持安静纸面，只有光圈不填色 */
 .drop-zone--armed:not(:disabled) {
-  border-color: var(--color-primary);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    0 0 14px 4px var(--glow-primary),
+    0 0 34px 10px var(--glow-primary-soft),
+    var(--shadow-md);
 }
 .drop-zone--basket.drop-zone--armed:not(:disabled) {
   background: var(--gradient-primary);
   color: var(--button-primary-fg);
-  border-color: var(--color-ink);
-  box-shadow: var(--shadow-md);
-}
-.drop-zone--hold.drop-zone--armed:not(:disabled) {
-  border-color: var(--color-line-strong);
 }
 /* 拖拽命中可接受区 → 薄荷高亮 + 微放大（Magnet 视觉端） */
 .drop-zone--hot:not(:disabled) {
