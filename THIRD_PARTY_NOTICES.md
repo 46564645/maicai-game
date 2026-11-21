@@ -169,3 +169,23 @@ the following restrictions:
   金币点、天气时刻相位机、名片内容推导，全部手写纯函数。
 - `src/board/three/Scene.tsx` 的 `WeatherDresser` / `RainVeil`：灯光渐变与
   InstancedMesh 雨丝阵为手写（instanced 写法同 `Flora.tsx` 惯例）。
+
+## React Bits —— WS6 背景与壳（2026-11-21）
+
+以下同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
+许可证 **MIT + Commons Clause**（可用于本项目；不得将组件本身作为商品出售），
+与上文 R10 各条同一出处、同一许可证：
+
+- Gradual Blur → `src/components/StationPopup.tsx` 内 `GradualBlur`（逐层
+  mask + backdrop-filter 的渐进边缘模糊）：**vendored 裁剪版**——保留
+  分层模糊叠层与渐层遮罩核心，去掉滚动/悬停联动。G3 用在弹窗遮罩四缘、
+  G5 用在手机竖栏上下端缘（同一组件，Game.tsx 引用）。
+- Noise → G1 应用背景静态颗粒（`src/App.css` `.app-shell::before`）：
+  **设计适配**——取其「印刷颗粒铺满页面」的形式，落地为单帧冻结的
+  feTurbulence SVG 瓦片（无动画/无 rAF/无位移；动态颗粒=闪光，项目禁用），
+  无 JS 组件。
+- Silk → **未落地（原型门槛未过）**：G6 intro-shell 背景绸在 SwiftShader
+  （CPU WebGL）实测全屏片元着色中位帧间隔 ≈2183ms、p95 ≈2400ms
+  （内部 960×600，DPR 0.75），距 ≤34ms 门槛 ~64 倍；内部降分至可用极限
+  仍无法达标且折纹不存。按门槛规则放弃转换——`.intro-shell` 保留原样，
+  Silk 代码不入库（原型记录：shots/ws6/gate.mjs 与最终汇报）。
