@@ -351,6 +351,53 @@ button.rb-step-ind:focus-visible {
   color: color-mix(in srgb, var(--text-warm, #5a4632) 80%, transparent);
 }
 
+/* —— Stack（B5，React Bits "Stack" 裁剪移植：拖/甩穿牌堆）—— */
+/* 顶卡按钮是常驻透明 hitbox——卡面铬（边/底/影）挪到 .rb-stack-visual，
+   拖/甩只动视觉层，点按主路径任何时刻都落在按钮上（叠在摞位）。 */
+.rb-stack {
+  position: relative;
+}
+.rb-stack-top {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+}
+.rb-stack-top:focus-visible {
+  outline: 2px solid var(--amber, #f4b942);
+  outline-offset: 3px;
+  border-radius: var(--radius-card);
+}
+.rb-stack-visual {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 2px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  will-change: transform;
+}
+/* 拖动顶卡时底卡向前挪一档：中间的 b 平铺到顶位，底下的 a 占 b 位
+   （React Bits Stack「next card comes forward」预演） */
+.rb-stack .deck-under {
+  transition: transform 0.3s ease;
+}
+.rb-stack--drag .deck-under--a {
+  transform: rotate(4deg) translate(4px, 3px);
+}
+.rb-stack--drag .deck-under--b {
+  transform: none;
+}
+
 /* —— PixelCard（B11，React Bits "Pixel Card" 裁剪移植：慢速按压萤火）—— */
 /* canvas 像素层贴在卡面上；密度/速度全部由 JS 控制，
    reduced-motion 下组件直接不渲染（JS 端判断）。 */
