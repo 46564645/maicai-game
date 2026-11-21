@@ -1877,3 +1877,22 @@
   display: inline-block;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   WS4 D4：收编 RotatingText（React Bits，MIT + Commons Clause）的附加样式
+   ——只新增。按键提示/说明短语整块轮换：定高单行窗、词块在窗内上下滑
+   交叠（motion 内联驱动 y/opacity，mode="wait" 逐条进出不并宽）。
+   prefers-reduced-motion 由组件给第一条常驻，这里不另写媒体查询。
+   ========================================================================== */
+.rotating-text {
+  display: inline-flex;
+  align-items: center;
+  /* 单行窗：滑出词不露出窗缘；1.35em 与 .toast-text 行高同口径 */
+  height: 1.35em;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.rotating-text__word {
+  display: inline-block;
+  white-space: nowrap;
+}

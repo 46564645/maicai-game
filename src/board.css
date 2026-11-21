@@ -1155,3 +1155,54 @@ button.bot-card:focus-visible {
   display: inline-flex;
   align-items: center;
 }
+
+/* ==========================================================================
+   WS4 E3：收编 PillNav（React Bits，MIT + Commons Clause）的附加样式——
+   只新增。顶栏动作（设置/玩法/语言）收进一条奶油胶囊：整组共享一枚
+   描边光圈 + 柔和投影，槽内按钮/开关本体样式一概不动（A5/A6 归 WS1、
+   E7 开关由 RubberSegment 承担）。
+   .game-topbar-actions 旧类仍挂在 nav 根上（flex/gap 由本块接管）。
+   ========================================================================== */
+.pill-nav {
+  display: inline-flex;
+}
+.pill-nav__bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1);
+  border-radius: var(--radius-button);
+  background: var(--gradient-card);
+  /* 与 .lang-toggle 同口径的「内嵌描边代 border」胶囊边 */
+  box-shadow:
+    inset 0 0 0 2px var(--color-line-strong),
+    var(--shadow-md),
+    var(--inset-light);
+}
+.pill-nav__track {
+  display: flex;
+}
+.pill-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pill-nav__item {
+  display: flex;
+}
+.pill-nav__slot {
+  display: flex;
+  align-items: center;
+}
+/* 胶囊内圈一点亮唇（描边光圈的「光」那半；aria-hidden 纯装饰） */
+.pill-nav__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-surface);
+  opacity: 0.5;
+  pointer-events: none;
+}
