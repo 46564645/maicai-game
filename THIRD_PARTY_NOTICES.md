@@ -142,6 +142,27 @@ the following restrictions:
 - Counter → `src/components/cards/CoinCounter.tsx`（逐位滚动数字，裁剪为整数 0–99）
 - ClickSpark → `src/components/cards/PlaySpark.tsx`（打出/买入迸溅短线；canvas 版改为零 rAF 的 DOM+CSS 实现，保留全局并发上限思路）
 
+## WS5 动效目录（2026-11 补记）
+
+以下组件同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
+许可证 **MIT + Commons Clause**；原组件依赖 gsap/ScrollTrigger，本项目一律用
+`motion`（motion.dev）重写——实现代码为本仓库改写，借的是组件设计与变体语义：
+
+- Animated Content → `src/components/motion/AnimatedContent.tsx`
+  （入场揭示包装器：slide/scale/blur/pop/rise/quest 变体；gsap 版改写为 motion 弹簧）
+- Fade Content → `src/components/motion/FadeContent.tsx`
+  （淡入+淡出包装器：fade/fade-down/blur/sink 变体；gsap 版改写为 motion tween）
+- Flip Card → `src/components/motion/FlipCard.tsx`
+  （front/back 双面 rotateY 翻卡；motion 弹簧翻面）
+- Star Border → `src/components/motion/StarBorder.tsx`
+  （沿边框巡游的星点光轨；叠加层改写，只作选中卡的强调光效）
+
+### 9. motion（motion.dev）— MIT
+- 项目：https://github.com/motiondivision/motion ；本项目用版本 14.14.0
+  （`motion/react` 入口，树摇后仅按需打包）。
+- 许可：MIT License，Copyright (c) 2024 Motion B.V.——许可文本与本文件
+  第一节所载 MIT 文本相同（版权行以上述为准）。
+
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 
 以下两条同归 **React Bits by David Haz**（https://github.com/DavidHDev/react-bits），
