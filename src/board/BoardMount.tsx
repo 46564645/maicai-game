@@ -20,18 +20,21 @@ import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 
 import type { ErrorInfo, ReactNode } from 'react';
 import type { BoardViewProps } from './BoardView';
 import { detectWebGL } from './three/webgl';
+import { FadeContent } from '../components/motion/FadeContent';
 
 type Props = BoardViewProps & { children?: ReactNode };
 
-/** 3D 棋盘失败卡：与缓冲页错误卡同一模式（英文短句 + Try again） */
+/** 3D 棋盘失败卡：与缓冲页错误卡同一模式（英文短句 + Try again）。
+    WS4 D8：卡的进场改走收编 FadeContent（淡入+轻柔焦落定）；
+    文案、重试流程、.board-retry 按钮样式一概不动（按钮归 WS1） */
 function BoardError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="board-error" role="alert">
+    <FadeContent className="board-error" role="alert" blur={6}>
       <p className="board-error-text">Oops! The board didn&rsquo;t start. Tap Try again.</p>
       <button type="button" className="board-retry" onClick={onRetry}>
         Try again
       </button>
-    </div>
+    </FadeContent>
   );
 }
 
