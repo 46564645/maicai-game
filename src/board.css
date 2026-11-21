@@ -931,7 +931,9 @@ button.bot-card:focus-visible {
   border-radius: var(--radius-button);
   background: var(--color-accent-yellow);
   border: 1px solid var(--color-line-strong);
-  font-size: calc(var(--font-size-xs) * 0.86);
+  /* opt/ui F1：旧值 ×0.86 实测 12.9px，低于 14px 地板与项目功能字 15px
+     口径（tokens.css --font-size-xs）；与同源 .bot-lap-gain 同字号 15px */
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-heavy);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
