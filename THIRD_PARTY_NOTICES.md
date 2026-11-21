@@ -216,3 +216,9 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   随机旋转（本堆底卡为装饰牌背，牌背全同则穿摞循环视觉等价）。
   点按抽牌始终是主路径（tap-rescue 口径与 useDragPlay 同）。
   应用于 `src/components/cards/Deck.tsx` 抽牌堆。
+- Pixel Card → `src/components/reactbits/PixelCard.tsx`（B11）：
+  裁剪移植——保留 canvas 像素格在卡面上随机点亮的核心思路；
+  触发从悬停改为按压（pointerdown/键盘，平板无 hover），节奏压
+  到慢明灭（~350ms 淡入/淡出、~14 格错峰 ≤380ms，远低于闪烁
+  敏感阈值），一簇播完即停无常驻 rAF；裁掉三档 variant 预设。
+  应用于 `src/components/StorePanel.tsx` 小卖部「全部食材」格卡。
