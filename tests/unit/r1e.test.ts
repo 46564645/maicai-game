@@ -6,7 +6,7 @@
  *   weatherMoment  E3 bot 天气简版换布景等待（400ms，远小于真人整圈）
  *   Deck           E2 翻牌时长（560 / reduced 120）
  * 源码/CSS 断言（沿 r10e 体例，readFileSync）：
- *   E6 BoardMount 外层 fallback 不带 children
+ *   E6 BoardMount 无 2D 回退（2026-11-21 改版：占位不带 children + 失败落错误卡）
  *   E2 EventPanel spin 可点跳过 / CookPanel 等待段可点 / CameraRig reduced 兜底
  *   E3 Scene bot 简版不推近 + Game 自动高光 ~1s 角落态 + 快进信号接线
  *   E4 bot 三处可见数字（BotCard / order-chip / phone-bot）
@@ -171,14 +171,28 @@ describe('deckFlipMs (E2)', () => {
   });
 });
 
-/* ============ E6：BoardMount fallback 不带 children ============ */
-describe('BoardMount fallback (E6)', () => {
-  it('外层 Boundary/Suspense 共用不带 children 的 fallbackBoard', () => {
-    expect(boardMount).toContain('children={undefined}');
-    expect(boardMount).toContain('fallback={fallbackBoard}');
-    expect(boardMount).toContain('<Suspense fallback={fallbackBoard}>');
-    // 带 children 的 Board2D 只剩「真回退」一条路径（!use3d）
-    expect(boardMount).toContain('if (!use3d) return <Board2D {...props} />');
+/* ============ E6 改版（2026-11-21）：BoardMount 无 2D 回退 ============
+   旧 E6 断言的是「外层 fallback 用不带 children 的 Board2D 占位 +
+   !use3d 时渲染带 children 的 Board2D 真回退」。2D 棋盘整体移除后
+   改为断言新不变量：BoardMount 永不渲染 Board2D、占位仍不带
+   children（主按钮全场一份）、失败只落错误卡 + Try again。 */
+describe('BoardMount no-2D-fallback (E6 revised)', () => {
+  it('不再 import/渲染 Board2D，也不再读暖机失败标记与 board 模式', () => {
+    expect(boardMount).not.toContain('Board2D');
+    expect(boardMount).not.toContain('board3DFailed');
+    expect(boardMount).not.toContain('boardMode');
+  });
+  it('Suspense 占位不带 children（R1-E6 不变量延续）', () => {
+    expect(boardMount).toContain('<Suspense fallback={placeholder}>');
+    expect(boardMount).toContain('className="board-loading"');
+  });
+  it('失败一律落错误卡 + Try again，不落可玩棋盘', () => {
+    expect(boardMount).toContain('className="board-error"');
+    expect(boardMount).toContain('role="alert"');
+    expect(boardMount).toContain('Try again');
+    expect(boardMount).toContain(
+      'if (!glOk || failed) return <BoardError onRetry={retry} />',
+    );
   });
 });
 

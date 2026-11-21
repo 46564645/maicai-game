@@ -1051,3 +1051,58 @@ button.bot-card:focus-visible {
   opacity: 0;
   pointer-events: none;
 }
+
+/* 3D 棋盘加载占位 + 失败错误卡（2026-11-21 移除 2D 回退后新增）：
+   占位只占棋盘的全屏区域、不带任何可交互元素（R1-E6 不变量延续）；
+   错误卡沿用缓冲页错误卡模式——奶油底居中卡、英文短句、橙色大按钮 */
+.board-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 0; /* 与 .board3d 同层：页面背景之上、全部 2D UI 之下 */
+  background: var(--color-bg);
+}
+
+.board-error {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--color-bg);
+  text-align: center;
+}
+
+.board-error-text {
+  margin: 0;
+  max-width: 420px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+/* 尺寸/字重对齐缓冲页 .splash-retry（min-height 56px ≥ 48px 下限） */
+.board-retry {
+  min-width: 160px;
+  min-height: 56px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: var(--shadow-md);
+}
+
+.board-retry:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-sm);
+}
