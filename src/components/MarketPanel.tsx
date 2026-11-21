@@ -22,7 +22,7 @@ import { Button } from './Button';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
 import { KeyHint } from './KeyHint';
-import { CoinBar } from './cards/CoinBar';
+import { CoinBar, CoinMath } from './cards/CoinBar';
 import { cardArtFor } from './cards/cardArt';
 import { Hand } from './cards/Hand';
 import { MetaIcon, metaIconLabel, type MetaIconKind } from './cards/MetaIcon';
@@ -406,15 +406,14 @@ export function MarketPanel({
             </span>
             {strings.buttons.hold}
           </button>
-          {/* R2-14：算式从金币条下挪到卡片下方、与按钮同一行，不压卡片 */}
+          {/* R2-14：算式从金币条下挪到卡片下方、与按钮同一行，不压卡片
+              WS3 C2：结果位走 CoinMath（CoinCounter 滚动） */}
           {sel && (
-            <span className="cb-math cb-math--inrow" aria-hidden="true">
-              {fmt(strings.coinbar.math, {
-                a: me.coins,
-                b: sel.price,
-                c: Math.max(0, me.coins - sel.price),
-              })}
-            </span>
+            <CoinMath
+              coins={me.coins}
+              spend={sel.price}
+              className="cb-math--inrow"
+            />
           )}
           <Button
             variant="secondary"
@@ -500,13 +499,11 @@ export function MarketPanel({
                     <CardIcon icon={sel.icon} /> {sel.name} ({sel.price}{' '}
                     {coinWord(sel.price)})
                   </span>
-                  <span className="cb-math cb-math--float" aria-hidden="true">
-                    {fmt(strings.coinbar.math, {
-                      a: me.coins,
-                      b: sel.price,
-                      c: Math.max(0, me.coins - sel.price),
-                    })}
-                  </span>
+                  <CoinMath
+                    coins={me.coins}
+                    spend={sel.price}
+                    className="cb-math--float"
+                  />
                 </div>
               )}
               {actionBlock}
@@ -553,13 +550,11 @@ export function MarketPanel({
         {/* R6 N6：手机档算式改在此独占一行（行内式在手机隐藏，
             CSS 见 phone.css .cb-math--foot）；桌面不渲染这一份 */}
         {sel && (
-          <span className="cb-math cb-math--foot" aria-hidden="true">
-            {fmt(strings.coinbar.math, {
-              a: me.coins,
-              b: sel.price,
-              c: Math.max(0, me.coins - sel.price),
-            })}
-          </span>
+          <CoinMath
+            coins={me.coins}
+            spend={sel.price}
+            className="cb-math--foot"
+          />
         )}
 
         {/* 桌面：主操作原地接在状态行之后（与旧版顺序一致）；
