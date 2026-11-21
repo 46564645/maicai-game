@@ -12,6 +12,7 @@ import type { CardId, Command, GameState } from '../game/types';
 import { Button } from '../components/Button';
 import { Coins } from '../components/Coins';
 import { MiniCardRow } from '../components/MiniCardRow';
+import { BlurText } from '../components/text/BlurText';
 import { RecipeCard } from '../components/RecipeCard';
 
 function MiniChips({ ids }: { ids: CardId[] }) {
@@ -34,7 +35,8 @@ export function BasketReview({
 
   return (
     <main className="intro-shell" data-testid="screen-basket">
-      <h1 className="intro-title intro-title--sm">{strings.screens.basketTitle}</h1>
+      {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+      <BlurText as="h1" className="intro-title intro-title--sm" text={strings.screens.basketTitle} />
 
       <div className="basket-self">
         <RecipeCard recipeId={human.recipeId} collected={human.collected} />

@@ -18,6 +18,7 @@ import { awaitingHumanKind } from '../ui/awaitingHuman';
 import { coinDeltaText, useCoinDelta } from '../ui/useCoinDelta';
 import { AnimatedContent } from '../components/bits/AnimatedContent';
 import { GlideRing } from '../components/bits/GlideRing';
+import { SplitText } from '../components/text/SplitText';
 import { lapGainOf } from '../ui/lapGain';
 import { botThinkLine } from '../ui/botThink';
 import { botTrait } from '../ui/botTrait';
@@ -723,7 +724,8 @@ export function Game({
     >
       {!phoneLand && (
         <header className="game-topbar">
-          <h1 className="game-title">{strings.title}</h1>
+          {/* WS3 C15：标题逐字错峰入场（Split Text 改写，motion） */}
+          <SplitText as="h1" className="game-title" text={strings.title} />
           <div className="game-topbar-actions">
             <Button variant="secondary" disabled aria-label={strings.hud.settings}>
               {'⚙ ' + strings.hud.settings}

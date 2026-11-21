@@ -5,6 +5,7 @@ import { gameConfig } from '../config/gameConfig';
 import { strings } from '../data/strings';
 import type { Command } from '../game/types';
 import { Button } from '../components/Button';
+import { BlurText } from '../components/text/BlurText';
 
 export function Intro({ send }: { send: (c: Command) => unknown }) {
   const stats = [
@@ -16,7 +17,8 @@ export function Intro({ send }: { send: (c: Command) => unknown }) {
 
   return (
     <main className="intro-shell" data-testid="screen-intro">
-      <h1 className="intro-title">{strings.title}</h1>
+      {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
+      <BlurText as="h1" className="intro-title" text={strings.title} />
       <p className="intro-tagline">{strings.tagline}</p>
 
       <div className="intro-stats" role="list">
