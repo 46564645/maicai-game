@@ -694,11 +694,16 @@
   top: calc(var(--space-5) + var(--button-height) + var(--space-2));
   left: 50%;
   transform: translateX(-50%);
-  /* R2-4 + R3 修复（必改 2）：层级排在站点弹窗（.popup-backdrop z 20）、
-     高光帘（z 22）、手机竖栏（z 8）与手机浮层（z 7）之下——提示条永远
-     在卡片/面板下层，任何状态都不盖按钮；手机浮层打开时另有让位规则
-     （phone.css :has 段）直接藏条 */
-  z-index: 5;
+  /* owner F1（Thong 2026-11-21，覆盖 R2-4/R3「提示条压在卡片/面板下层」
+     口径）：「dark UI always on top」——可见吐司不再被卡片/面板盖字。
+     实测层梯：站点弹窗背板 z20 → 高光帘 z22 → 时刻卡 z26 → 大浮签/兜卡
+     z40 → 语言开关 z60 → 飞卡 z90 → 迸币 z95 → 竖屏旋转门 z100。
+     取 96：高于全部内容层（含瞬时飞卡/迸币），只低于旋转门——竖屏门
+     是「请旋转手机」全屏挡板，本就该盖过一切（含提示条），故停其下。
+     toast 与 .popup-backdrop 同 stacking 域（实测 z30 已压过背板 20），
+     提到 96 后弹窗开/关、bot 回合、全部视口均在上层；手机浮层打开时
+     的 :has 藏条规则（phone.css）与矮幅 coin-bar 藏条规则（F7）不变 */
+  z-index: 96;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -743,21 +748,13 @@
   }
 }
 
-/* R6 N2（ww 必改）：弹窗在场时 toast 原车道（顶中 88）正撞浮在
-   舞台顶中的站名签（.popup-head，R10E），且 z 5 被弹窗（z 21）
-   压住——实测 1440 市场景 toast∩站名签 = 7285px²、消息读不清，
-   关闭 × 也被背板盖住点不到。修法分两层：
-   ① 层级：弹窗在场时 toast 升到弹窗之上（z 30，仍低于高光层
-   40）——消息永远读得到、× 点得到，不再从卡/签后「探头」；
-   ② 几何（市场景专属）：市场弹窗是全高纵列（签在顶、摊位帖在
-   底），中段是空的压暗岛面——toast 挪到 33vh 的空段，与签、
-   开关、扇上卡名零重叠（其余弹窗的签在盒内顶端、原车道实测
-   不相交，保持原位只升层级）。
-   无弹窗时（bot 回合主场景）原车道原层级不变；手机横屏 toast
-   锚在岛左下、与竖栏里的签/开关天然不相交，不走此规则 */
-.app-shell:has(.popup-backdrop):not(:has(.game-screen--phone-land)) .toast-stack {
-  z-index: 30;
-}
+/* R6 N2（ww 必改）→ owner F1 覆盖：层级不再随弹窗切换。F1 起
+   .toast-stack 恒 z 96（见上注：高于一切内容层、仅低于旋转门），
+   原「弹窗在场升到 30」的规则撤除——留着会反向把弹窗态的 toast
+   压回 96 之下。保留几何规则：市场弹窗是全高纵列（签在顶、摊位
+   在底、中段空），toast 挪到 33vh 空段并限宽 480px，与站名签、
+   语言开关、扇上卡名零重叠；手机横屏 toast 锚在岛左下、与竖栏
+   天然不相交，不走此规则 */
 .app-shell:has(.popup[data-testid='panel-market']):not(:has(.game-screen--phone-land)) .toast-stack {
   top: 33vh;
 }
