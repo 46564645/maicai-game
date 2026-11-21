@@ -11,6 +11,7 @@ import { strings } from '../data/strings';
 import { fmt, marketPriceOf } from '../game/stations/shared';
 import type { CardId, Command, GameState, Player, PlayerId } from '../game/types';
 import { BoardMount } from '../board/BoardMount';
+import { GradualBlur } from '../components/StationPopup';
 import { toBoardView } from '../board/boardModel';
 import { LangToggle } from '../i18n/LangToggle';
 import { cardName, localizeLogText, playerDisplayName, stationGoal, stationName } from '../i18n/cardText';
@@ -926,6 +927,27 @@ export function Game({
                 el.scrollHeight - el.scrollTop - el.clientHeight < 16;
             }}
           >
+            {/* G5（React Bits GradualBlur）：竖栏上下端缘渐进模糊，
+                柔化栏与场景的分界；fixed 钉栏区右缘，不随内容滚动，
+                pointer-events:none 不拦点 */}
+            <GradualBlur
+              position="top"
+              target="page"
+              height="14%"
+              strength={1}
+              layers={5}
+              zIndex={6}
+              style={{ left: 'auto', right: 0, width: 'var(--rail-w)' }}
+            />
+            <GradualBlur
+              position="bottom"
+              target="page"
+              height="14%"
+              strength={1}
+              layers={5}
+              zIndex={6}
+              style={{ left: 'auto', right: 0, width: 'var(--rail-w)' }}
+            />
             <LangToggle />
             <div className="phone-turn">{boardOverlay}</div>
             {proposalEl}

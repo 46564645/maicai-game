@@ -180,6 +180,11 @@
 }
 
 /* —— 弹窗（StationPopup 壳）—— */
+/* G3：vendored GradualBlur 的装饰层只吃 backdrop-filter，绝不拦点 */
+.gradual-blur {
+  pointer-events: none;
+}
+
 .popup-backdrop {
   position: fixed;
   inset: 0;
