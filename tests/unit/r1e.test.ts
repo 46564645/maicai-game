@@ -356,13 +356,13 @@ describe('round-2 HUD batch (source assertions)', () => {
     expect(badgeBlock.slice(0, 600)).not.toContain('text-overflow: ellipsis');
     expect(boardCss).toContain('.game-screen--phone-land .pc');
   });
-  it('R2-4 Toast：4s 自动消失、层级在弹窗之下', () => {
+  it('R2-4 Toast：4s 自动消失、层级压过一切卡片/面板（owner F1）', () => {
     expect(toastTsx).toContain('TOAST_VISIBLE_MS = 4000');
     expect(tokensCss).toContain('--toast-visible-ms: 4000ms');
-    // R3 修复（ww 第 5 轮）：层级断言改关系式——不写死 z 数值，解析
-    // 各层实际 z-index 断言相对次序：提示条必须在手机浮层（装着卡片
-    // 与按钮）、右栏、站点弹窗、高光帘之下，任何一层的数值将来调整
-    // 都不该让提示条爬到卡片/按钮上面去
+    // owner F1（Thong 2026-11-21，覆盖 R3「提示条在卡片/面板下层」口径）：
+    // 「dark UI always on top」——关系式断言改为提示条高于手机浮层、右栏、
+    // 站点弹窗、高光帘、瞬时飞卡与迸币；只保留竖屏旋转门在其上（全屏挡板
+    // 本就盖过一切）。任何一层的数值将来调整都不该让卡片/面板盖到提示条上
     const zOf = (css: string, selector: string): number => {
       const i = css.indexOf(selector);
       expect(i, `selector ${selector}`).toBeGreaterThanOrEqual(0);
@@ -371,10 +371,14 @@ describe('round-2 HUD batch (source assertions)', () => {
       return Number(m![1]);
     };
     const toastZ = zOf(hudCss, '.toast-stack {');
-    expect(toastZ).toBeLessThan(zOf(phoneCss, '.phone-market-float,'));
-    expect(toastZ).toBeLessThan(zOf(phoneCss, '.phone-rail {'));
-    expect(toastZ).toBeLessThan(zOf(hudCss, '.popup-backdrop {'));
-    expect(toastZ).toBeLessThan(zOf(boardCss, '.spotlight-veil {'));
+    expect(toastZ).toBeGreaterThan(zOf(phoneCss, '.phone-market-float,'));
+    expect(toastZ).toBeGreaterThan(zOf(phoneCss, '.phone-rail {'));
+    expect(toastZ).toBeGreaterThan(zOf(hudCss, '.popup-backdrop {'));
+    expect(toastZ).toBeGreaterThan(zOf(boardCss, '.spotlight-veil {'));
+    const cardsCss = readSrc('components/cards/cards.css');
+    expect(toastZ).toBeGreaterThan(zOf(cardsCss, '.card-fly {'));
+    expect(toastZ).toBeGreaterThan(zOf(cardsCss, '.play-spark {'));
+    expect(toastZ).toBeLessThan(zOf(phoneCss, '.rotate-gate {'));
     // (b) 提示条不拦点击：整层 pointer-events: none，按钮照常可点
     const toastBlock = hudCss.slice(hudCss.indexOf('.toast-stack {'), hudCss.indexOf('.toast-stack {') + 1500);
     expect(toastBlock).toContain('pointer-events: none');
