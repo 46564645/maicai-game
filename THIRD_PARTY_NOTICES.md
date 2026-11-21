@@ -222,3 +222,9 @@ rAF 插值），且不含 @keyframes（归 WS5 所有）：
   到慢明灭（~350ms 淡入/淡出、~14 格错峰 ≤380ms，远低于闪烁
   敏感阈值），一簇播完即停无常驻 rAF；裁掉三档 variant 预设。
   应用于 `src/components/StorePanel.tsx` 小卖部「全部食材」格卡。
+- Tear Ticket → `src/components/reactbits/TearTicket.tsx`（B12）：
+  自包含改写——原组件按住票根拖撕（drag-to-tear），本游戏改为
+  「点一下撕票根」（tap-to-tear，1–3 年级精细拖拽不合适）；
+  打孔撕缝线/检票口缺口/票根飞旋渐隐均以本仓手写 CSS transition
+  实现，无 motion。撕裂态由外部受控（BusPanel 选中=撕）。
+  应用于 `src/components/BusPanel.tsx` 公交车票。

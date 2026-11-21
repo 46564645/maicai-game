@@ -350,6 +350,33 @@ button.rb-step-ind:focus-visible {
   font-weight: 700;
   color: color-mix(in srgb, var(--text-warm, #5a4632) 80%, transparent);
 }
+/* 车票本体 = 原生按钮（点按即撕/贴回）：去按钮铬，留 ≥48px 触击与焦点环 */
+.rb-tt-btn {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.rb-tt-btn:focus-visible {
+  outline: 2px solid var(--amber, #f4b942);
+  outline-offset: 3px;
+}
+/* 票身车型图标（替原卡面 emoji 位） */
+.rb-tt-ico {
+  font-size: 22px;
+  line-height: 1;
+}
+/* 横版车票后，拖拽壳由卡尺寸回内容自适应（cards.css 原 var(--card-w/h) 废止） */
+.bus-ticket-drag {
+  width: auto;
+  height: auto;
+}
 
 /* —— Stack（B5，React Bits "Stack" 裁剪移植：拖/甩穿牌堆）—— */
 /* 顶卡按钮是常驻透明 hitbox——卡面铬（边/底/影）挪到 .rb-stack-visual，
