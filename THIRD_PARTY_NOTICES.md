@@ -199,3 +199,6 @@ the following restrictions:
 - Status Mark → `src/components/StatusMark.tsx`（D10 bot 回合指示：
   常驻淡环 → 进度弧缓转 → 对勾描画三态；原组件基于 motion，
   本版同库裁剪为 idle/running/done 三态，1.4s/圈慢速不闪）。
+- Text Type → `src/components/TextType.tsx`（D11 提议气泡逐字现身 +
+  点按即补全；gsap 设计改写为 rAF 节流逐字显隐，字符原位占位不抖
+  行高；短句专用，总时长封顶 ~2.4s）。

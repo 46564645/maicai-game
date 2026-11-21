@@ -10,6 +10,7 @@ import { fmt } from '../game/stations/shared';
 import { cardName, inviteSplitNote, playerDisplayName } from '../i18n/cardText';
 import type { Player, Proposal } from '../game/types';
 import { Button } from './Button';
+import { TextType, type TextTypeHandle } from './TextType';
 
 export function SpeechBubble({
   from,
@@ -39,13 +40,23 @@ export function SpeechBubble({
         give: cardName(proposal.giveCardId ?? ''),
         want: cardName(proposal.wantCardId ?? ''),
       });
+  /* WS4 D11：问句走收编 TextType 逐字现身——点气泡任意处立即补全
+     （点 Yes/No 顺带补全再回命令，不抢按钮）。reduced-motion 整句直出 */
+  const typeRef = useRef<TextTypeHandle>(null);
   return (
-    <div ref={ref} className="speech-bubble" data-testid="bubble-proposal">
+    <div
+      ref={ref}
+      className="speech-bubble"
+      data-testid="bubble-proposal"
+      onClick={() => typeRef.current?.complete()}
+    >
       <p className="speech-bubble-from">
         {playerDisplayName(from)}
         {strings.bubble.fromSuffix}
       </p>
-      <p className="speech-bubble-text">{text}</p>
+      <p className="speech-bubble-text">
+        <TextType ref={typeRef} text={text} />
+      </p>
       <p className="speech-bubble-note">{invite ? inviteSplitNote(invite) : strings.bubble.note}</p>
       <div className="speech-bubble-actions">
         <Button
