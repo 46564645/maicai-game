@@ -1,8 +1,9 @@
 /**
  * PendingChip.tsx —— R10C 后悔窗口的撤销片：派发挂起期间显示的
- * 大按钮「等等！收回xxx」。倒计时用 ::after 底条动画（transform/opacity
- * 的兄弟方案：宽度动画换 scaleX——纯 transform）。keyboard 自然可达
- * （原生 button），Esc 也可撤销（由调用方挂在全局 Esc 或此处自带）。
+ * 大按钮「等等！收回xxx」。倒计时 = 底部「燃烧引信」动画（F11
+ * fuse-burn：墨绳 scaleX 烧短 + 端点火头——纯 transform）。
+ * keyboard 自然可达（原生 button），Esc 也可撤销（由调用方挂在
+ * 全局 Esc 或此处自带）。
  */
 import { useEffect } from 'react';
 import { strings } from '../../data/strings';

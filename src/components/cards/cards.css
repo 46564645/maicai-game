@@ -278,25 +278,36 @@ button.card-view:active {
 }
 
 /* R6 N1 复核修正（实测缺陷）：选中环/抬升原先被 hover/active 影
-   盖掉——鼠标停在已选中卡上时，hover 规则特异性更高，选中记号
-   消失、抬升也沉回（点选 Toy 后环不见、移开才现；Part 1.3「选中
-   须明显不同」在鼠标下不成立）。选中 + 悬停/按下时光圈保留、抬升
-   保持选中档 -4px（按下回 -2px 的口径在 screens.css 不变）
-   owner F2：3px 橙环撤除，统一改柔光圈（screens.css 同款双层晕） */
+   盖掉——鼠标停在已选中卡上时，hover 规则特异性更高，选中光晕
+   消失、抬升也沉回（Part 1.3「选中须明显不同」在鼠标下不成立）。
+   选中 + 悬停/按下时晕保留、抬升保持选中档 -4px（按下回 -2px 的
+   口径在 screens.css 不变）。F37：光晕与 screens.css 同组（柔光环
+   非硬描边），巡游光带走 ::before/::after 不受影响 */
 button.card-view--selected:hover,
 .tc-face button.card-view--selected:hover {
   transform: translateY(-4px) scale(1.03);
   box-shadow:
-    0 0 14px 4px var(--glow-primary),
-    0 0 34px 10px var(--glow-primary-soft),
+    0 0 14px 2px var(--glow-ring),
+    0 0 24px 4px var(--glow-amber),
     var(--shadow-md),
     var(--inset-light);
 }
 button.card-view--selected:active,
 .tc-face button.card-view--selected:active {
   box-shadow:
-    0 0 14px 4px var(--glow-primary),
-    0 0 34px 10px var(--glow-primary-soft),
+    0 0 14px 2px var(--glow-ring),
+    0 0 24px 4px var(--glow-amber),
+    var(--shadow-md),
+    var(--inset-light);
+}
+
+/* F37：键盘焦点也用「光环形」——全局 :focus-visible 的 3px 实线
+   outline 之上再叠一层柔光晕（glow 口径，与 Star Border 同族），
+   键盘选中/聚焦一眼可辨且没有硬描边信号 */
+button.card-view:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--glow-ring),
+    0 0 18px var(--glow-amber),
     var(--shadow-md),
     var(--inset-light);
 }
@@ -323,16 +334,36 @@ button.card-view--selected:active,
   display: block;
 }
 
-/* 刚打出：短暂薄荷绿闪（命令落地后 600ms 内挂该类） */
+/* 刚打出：F4 改造——平面薄荷闪换为 Border Glow 一次性柔光脉冲
+   （墨环 + 黄晕绽放后回收；命令落地后 600ms 内挂该类，一次性、结束即静止）。
+   同族 warn 变体（F10/F20/F21）：拒付/警示的单次红晕脉冲，语义同形换色。 */
 .card-view--just-played {
-  animation: card-played-flash var(--motion-slow) var(--motion-ease) 1;
+  animation: pglow-pulse var(--motion-slow) var(--motion-ease) 1;
 }
-@keyframes card-played-flash {
+@keyframes pglow-pulse {
   0% {
-    box-shadow: var(--shadow-md), 0 0 0 4px var(--color-mint), var(--inset-light);
+    box-shadow:
+      var(--shadow-md),
+      0 0 0 3px var(--color-ink),
+      0 0 22px var(--glow-amber);
   }
   100% {
-    box-shadow: var(--shadow-sm), var(--inset-light);
+    box-shadow:
+      var(--shadow-sm),
+      0 0 0 0 rgb(0 0 0 / 0),
+      0 0 0 rgb(0 0 0 / 0);
+  }
+}
+@keyframes pglow-warn-pulse {
+  0% {
+    box-shadow:
+      0 0 0 3px var(--color-deny),
+      0 0 20px var(--glow-warn);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgb(0 0 0 / 0),
+      0 0 0 rgb(0 0 0 / 0);
   }
 }
 
@@ -474,11 +505,10 @@ button.card-view--selected:active,
   transform-origin: 50% 110%; /* 扇形像从掌心转出来 */
   transform: rotate(var(--fan-rot)) translateY(var(--fan-drop));
   /* R10D（motion）：上抬/邻卡让位 180ms + ease-out（不过冲）——
-     入场弹入仍走 hand-pop 的 ease-spring 动画，不受影响 */
+     入场弹入已收编进卡内 AnimatedContent 弹簧（F5/F6），与扇位无关 */
   transition:
     transform var(--hand-raise-ms) var(--ease-out),
     opacity var(--motion-med) var(--motion-ease);
-  animation-delay: calc(var(--fan-i) * 40ms);
 }
 .hand--fan .hand-item {
   width: var(--hand-card-w);
@@ -507,11 +537,15 @@ button.card-view--selected:active,
 /* 卡面撑满手牌位（drag 层 / glow 层 / Tilt 链条一路 100%） */
 .hand-item > .hand-drag,
 .hand-item > .pglow,
-.hand-item > .card-view {
+.hand-item > .card-view,
+.hand-item > .hand-item-in {
   display: block;
   width: 100%;
   height: 100%;
 }
+.hand-item-in > .hand-drag,
+.hand-item-in > .pglow,
+.hand-item-in > .card-view,
 .hand-drag > .pglow {
   display: block;
   width: 100%;
@@ -561,31 +595,10 @@ button.card-view--selected:active,
   z-index: 30;
 }
 
-/* 新卡入场弹入（scale 0.6→1 带回弹；逐卡错 40ms 由 animation-delay 给） */
-.hand-item--in {
-  animation: hand-pop var(--motion-med) var(--ease-spring) backwards;
-}
-@keyframes hand-pop {
-  from {
-    opacity: 0;
-    transform: rotate(var(--fan-rot)) translateY(24px) scale(0.6);
-  }
-}
-
-/* 任务卡（菜谱）入场：从上方翻转落入手牌位（§1.5 落位感）。
-   R10C（motion #6）：900ms → 550ms + 不过冲的 --ease-roll，
-   抽牌仪式总死时 ≈1.1s（560 翻 + 550 落），尾巴不拖 */
-.hand-item--quest.hand-item--in {
-  animation-name: quest-land;
-  animation-duration: 550ms;
-  animation-timing-function: var(--ease-roll);
-}
-@keyframes quest-land {
-  from {
-    opacity: 0;
-    transform: rotateX(70deg) translateY(-28px);
-  }
-}
+/* F5/F6（WS5）：新卡入场弹入与任务卡翻落已收编为 AnimatedContent
+   弹簧（Hand.tsx 里 .hand-item-in 包装层，'pop' / 'quest' 变体，
+   逐卡错 40ms）——原 hand-pop / quest-land keyframe 删除；
+   .hand-item--in 类只作「入场中」状态钩子保留 */
 
 /* 非本玩家回合 idle：整手压暗，仍可 hover 查看 */
 .hand--dim .hand-item {
@@ -607,19 +620,11 @@ button.card-view--selected:active,
     cursor: grab;
   }
 }
-.hand-drag--shake {
-  animation: drag-shake 180ms ease-out;
-}
+/* F7（WS5）：旧 .hand-drag--shake / drag-shake 横摇删除——命中拒收区
+   的离手反馈改走 useDragPlay 的弹簧拽引（位移打折）+ 投放区
+   .drop-zone--rejecting 灰虚线；观众规则不摇 */
 .hand-drag--up {
   cursor: grabbing;
-}
-@keyframes drag-shake {
-  25% {
-    transform: translateX(-4px);
-  }
-  75% {
-    transform: translateX(4px);
-  }
 }
 
 /* ==========================================================================
@@ -663,6 +668,25 @@ button.card-view--selected:active,
 @keyframes pglow-sweep {
   to {
     transform: translateX(120%);
+  }
+}
+
+/* WS5：PlayableGlow 的一次性柔光脉冲层（pulse/pulseKey 消费口）——
+   与 .card-view--just-played / .card-deny / .cb-cell--warn 共用同族
+   keyframe（pglow-pulse 黄晕落地 / pglow-warn-pulse 柔红警示） */
+.pglow-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: pglow-pulse var(--motion-slow) var(--motion-ease) 1;
+}
+.pglow-pulse--warn {
+  animation-name: pglow-warn-pulse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pglow-pulse {
+    animation: none;
   }
 }
 
@@ -744,15 +768,12 @@ button.card-view--selected:active,
     white-space: nowrap;
   }
 }
-/* 打出成功：区轻弹确认（300ms 内摘除） */
+/* 打出成功：区轻弹确认（300ms 内摘除）——F8 收编为弹簧缩放：类挂上的
+   瞬间 .drop-zone 自带的 --ease-spring transform 过渡把放大弹到位，
+   摘除类时弹簧落回（不再有独立 keyframe） */
 .drop-zone--pop:not(:disabled) {
-  animation: dz-pop var(--motion-med) var(--ease-spring) 1;
-}
-@keyframes dz-pop {
-  30% {
-    transform: scale(1.07);
-    border-color: var(--color-mint);
-  }
+  transform: scale(1.07);
+  border-color: var(--color-mint);
 }
 
 /* ==========================================================================
@@ -819,27 +840,40 @@ button.card-view--selected:active,
   object-fit: cover;
   border-radius: inherit;
 }
-/* 顶卡翻开瞬间整体轻弹一下（边翻边「离摞」） */
+/* 顶卡翻开瞬间整体轻弹一下（边翻边「离摞」）——F9 弹簧物理基座：
+   --ease-spring 上抬过头、ease-out 回落收定（Stack 组件本体随
+   WS2-B5 落地后，此离摞段即其位移弹簧的 keyframe 形态） */
 .deck--flipping .deck-top {
   animation: deck-lift var(--flip-ms) var(--ease-spring) 1;
 }
 @keyframes deck-lift {
   30% {
     transform: translateY(-14px) scale(1.04);
+    animation-timing-function: var(--ease-out);
   }
 }
 /* R10C（interaction #3）：等待期牌堆轻轻上下浮动 + 提示句——
    同屏唯一的持续动画位（§4.4 预算），点第一次后 deck--idle 消失。
    浮动挂在按钮内的卡面上（.deck-card），按钮本体 hitbox 不动——
-   首触用户点得到（指针稳定判定不吃晃动的视觉） */
+   首触用户点得到（指针稳定判定不吃晃动的视觉）。
+   F9：浮动段上行用 --ease-spring（轻浮起）、回落收 ease-out，
+   与离摞同一弹簧口径 */
 @media (prefers-reduced-motion: no-preference) {
   .deck--idle .deck-card {
     animation: deck-bob 2.4s ease-in-out infinite;
   }
 }
 @keyframes deck-bob {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: var(--ease-spring);
+  }
   50% {
     transform: translateY(-6px);
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    transform: translateY(0);
   }
 }
 .deck-hint {
@@ -1099,19 +1133,12 @@ button.card-view--selected:active,
   background: var(--color-primary);
   transform: scale(1.12);
 }
-/* 价格溢出到菜谱/车费段 → 该段格警示脉动（opacity，不抢帧） */
+/* 价格溢出到菜谱/车费段 → 警示格：F10 改造——来回脉动换成
+   Border Glow warn 变体的单次柔红晕脉冲（一次性、结束即静止） */
 .cb-cell--warn {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  animation: cb-warn-pulse 0.8s ease-in-out infinite alternate;
-}
-@keyframes cb-warn-pulse {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 1;
-  }
+  animation: pglow-warn-pulse 0.8s var(--motion-ease) 1;
 }
 .cb-label {
   font-size: var(--font-size-xs);
@@ -1126,7 +1153,7 @@ button.card-view--selected:active,
 @media (prefers-reduced-motion: reduce) {
   .cb-cell--warn {
     animation: none;
-    opacity: 0.8;
+    box-shadow: 0 0 0 2px var(--color-deny);
   }
 }
 
@@ -1143,8 +1170,12 @@ button.card-view--selected:active,
 }
 
 /* ==========================================================================
-   后悔窗口撤销片（R10C interaction #2）：黄底墨边大按钮 + 底部倒计时条
-   （scaleX transform-only；reduced-motion 下倒计时条静止但按钮照按）
+   后悔窗口撤销片（R10C interaction #2 + F11）：黄底墨边大按钮 + 底部
+   「燃烧引信」倒计时——墨绳 scaleX 烧短，端点挂一枚橙亮火头（::after
+   随绳一起收窄=火苗烧到尽头熄灭）。scaleX transform-only；
+   reduced-motion 下引信静止但按钮照按。
+   F11 → Swipe Toast fuse 设计：芯片本体/文案由 WS3-C12 收编，
+   本段只交付引信的运动/样式实现。
    ========================================================================== */
 .pending-chip {
   position: relative;
@@ -1172,9 +1203,23 @@ button.card-view--selected:active,
   background: var(--color-ink);
   opacity: 0.35;
   transform-origin: left center;
-  animation: pending-chip-drain var(--pending-ms, 1500ms) linear forwards;
+  animation: fuse-burn var(--pending-ms, 1500ms) linear forwards;
 }
-@keyframes pending-chip-drain {
+/* 引信火头：钉在燃烧前沿（right:-3px 在 scaleX 前坐标系里，绳收窄
+   火头跟着收、烧到尽头化成一点） */
+.pending-chip-bar::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 6px var(--glow-amber);
+  transform: translateY(-50%);
+}
+@keyframes fuse-burn {
   from {
     transform: scaleX(1);
   }
@@ -1207,11 +1252,6 @@ button.card-view--selected:active,
     animation: none;
   }
   .tc-foil {
-    animation: none;
-  }
-  .hand-item,
-  .hand-item--in,
-  .hand-item--quest-in {
     animation: none;
   }
 }
@@ -1264,13 +1304,13 @@ button.card-view--selected:active,
 }
 /* 落定天气：T-1 统一卡尺寸（不再是小一号缩略卡；名字在文字区
    完整可见，必改 3a 的裁尾问题随之消失）。等转盘（--wheel-ms）
-   停稳后淡入——不抢剧透。R10C（motion #6）：延迟与转盘时长同 token */
+   停稳后淡入——不抢剧透。R10C（motion #6）：延迟与转盘时长同 token。
+   F12（WS5）：入场收编为 EventPanel 里的 AnimatedContent 'slide'
+   包装（延迟走 weatherCardDelayMs）——原 event-weather-in 删除 */
 .event-weather {
   flex: none;
   width: var(--card-w);
   height: var(--card-h);
-  animation: event-weather-in var(--motion-med) var(--ease-spring)
-    calc(var(--wheel-ms) + 120ms) backwards;
 }
 .event-weather .card-view {
   width: 100%;
@@ -1296,13 +1336,9 @@ button.card-view--selected:active,
   padding-left: 0;
   padding-right: 0;
 }
-@keyframes event-weather-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) rotate(6deg) scale(0.7);
-  }
-}
-/* 事件卡翻开落定：轻弹进场 */
+/* 事件卡翻开落定：轻弹进场
+   F13（WS5）→ Animated Content 'blur' 变体同值（scale .9 + 6px 模糊 +
+   淡入）——故事卡的入场由它承担；大卡时刻入口另有 'moment' 变体 */
 .event-reveal {
   flex: none;
   width: var(--card-w);
@@ -1316,7 +1352,8 @@ button.card-view--selected:active,
 @keyframes event-reveal-pop {
   from {
     opacity: 0;
-    transform: scale(0.82) rotate(-3deg);
+    transform: scale(0.9);
+    filter: blur(6px);
   }
 }
 .event-text {
@@ -1483,7 +1520,15 @@ button.card-view--selected:active,
   width: 100%;
   height: 100%;
 }
+/* F14 → Magnet spring-to-target + 落定：78% 处先略过落点（缩 .42/
+   透 .22）、末帧回定（.45/.15）——共享弹簧飞行系统的 keyframe
+   形态（位移曲线仍吃 --fly-dx/--fly-dy 目标变量） */
 @keyframes card-fly {
+  78% {
+    transform: translate(var(--fly-dx), var(--fly-dy)) scale(0.42);
+    opacity: 0.22;
+    animation-timing-function: var(--ease-out);
+  }
   to {
     transform: translate(var(--fly-dx), var(--fly-dy)) scale(0.45);
     opacity: 0.15;
@@ -1572,8 +1617,9 @@ button.card-view--selected:active,
      动画的落点（--fx/--fy 由 JS 量到锅心）不受尺寸影响 */
   width: var(--card-w);
   height: var(--card-h);
-  /* 飞进锅：--fx/--fy 由 JS 量到锅心；错峰 --stagger，落锅后淡出 */
-  animation: cook-fly 220ms var(--motion-ease) var(--stagger, 0ms) forwards;
+  /* 飞进锅：--fx/--fy 由 JS 量到锅心；错峰 --stagger，落锅后淡出。
+     F15：与 F14 同一弹簧飞行口径（--ease-spring 曲线 + 落定帧） */
+  animation: cook-fly 220ms var(--ease-spring) var(--stagger, 0ms) forwards;
 }
 .cook-card .card-view {
   width: 100%;
@@ -1583,12 +1629,21 @@ button.card-view--selected:active,
   55% {
     opacity: 1;
   }
+  /* F15 → 弹簧到点 + 落定：78% 略过锅心、末帧收定 */
+  78% {
+    transform: translate(var(--fx, 0px), var(--fy, -80px)) scale(0.36)
+      rotate(10deg);
+    animation-timing-function: var(--ease-out);
+  }
   to {
-    transform: translate(var(--fx, 0px), var(--fy, -80px)) scale(0.4) rotate(12deg);
+    transform: translate(var(--fx, 0px), var(--fy, -80px)) scale(0.4)
+      rotate(12deg);
     opacity: 0;
   }
 }
-/* 成品菜：全部食材落锅后从锅心弹出来（--dish-delay 由组件算好） */
+/* 成品菜：全部食材落锅后从锅心弹出来（--dish-delay 由组件算好）。
+   F16（WS5）：入场收编为 CookPanel 里的 AnimatedContent 'scale'
+   包装（delay 吃 dishDelay）——原 cook-dish-in keyframe 删除 */
 .cook-dish {
   position: relative;
   display: flex;
@@ -1600,8 +1655,6 @@ button.card-view--selected:active,
   overflow: hidden;
   border: 2px solid var(--color-ink);
   background: var(--color-surface);
-  animation: cook-dish-in var(--motion-med) var(--ease-spring) var(--dish-delay, 300ms)
-    backwards;
 }
 .cook-dish.card-foil::after {
   /* foil 闪光跟着成品走：成品落位后再扫（原 380ms 叠加 dishDelay） */
@@ -1614,12 +1667,6 @@ button.card-view--selected:active,
 }
 .cook-dish-icon {
   font-size: 44px;
-}
-@keyframes cook-dish-in {
-  from {
-    opacity: 0;
-    transform: scale(0.25) rotate(-8deg);
-  }
 }
 /* 蒸汽两朵：成品落位后各冒一次（一次性，不是常驻循环） */
 .cook-steam {
@@ -1654,17 +1701,9 @@ button.card-view--selected:active,
     transform: translateY(-24px) scale(1.3);
   }
 }
-/* 开饭盘卡逐张弹入（R10C motion #7：stagger 60ms + 260ms，4 盘 ≈440ms 收完） */
-.plate-in {
-  animation: plate-in 260ms var(--motion-ease) backwards;
-  animation-delay: var(--stagger, 0ms);
-}
-@keyframes plate-in {
-  from {
-    opacity: 0;
-    transform: translateY(26px) scale(0.7) rotate(4deg);
-  }
-}
+/* 开饭盘卡逐张弹入——F18（WS5）已收编为 Feast.tsx 里的
+   AnimatedContent 'pop' 错峰包装（stagger 60ms/张 + SPRING_POP，
+   4 盘 ≈440ms 收完；原 plate-in keyframe 删除） */
 /* 盘里的菜插画：T-1 统一卡面口径——整幅 contain 直落在盘卡美术区，
    不裁不圆裁（旧圆盘 cover 废止；与 screens.css .plate-card 解剖同工） */
 .plate-art {
@@ -1841,35 +1880,15 @@ button.card-view--selected:active,
   pointer-events: none;
 }
 
-/* —— 「可点不可打」拒付反馈（interaction #6）：180ms 横摇 + 价格宝石
-   红闪（opacity-only 的红罩淡入即褪；HUD 币条跳是第三通道） —— */
+/* —— 「可点不可打」拒付反馈（interaction #6）：F20/F21 改造——横摇与
+   宝石红闪全部撤除（观众规则不摇不闪），换成 Border Glow warn 变体的
+   单次柔红晕脉冲：卡面一圈 + 价格宝石一圈，同脉冲同色系。
+   （HUD 侧的第三通道改走 hud-deny-glow，见 hud.css） —— */
 .card-deny {
-  animation: card-deny-shake var(--shake-ms) var(--ease-out);
+  animation: pglow-warn-pulse var(--motion-slow) var(--motion-ease) 1;
 }
-@keyframes card-deny-shake {
-  25% {
-    transform: translateX(-5px);
-  }
-  75% {
-    transform: translateX(5px);
-  }
-}
-.card-deny .card-view-gem::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  background: var(--color-deny);
-  pointer-events: none;
-  animation: gem-deny-flash var(--shake-ms) ease-out forwards;
-}
-@keyframes gem-deny-flash {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.card-deny .card-view-gem {
+  animation: pglow-warn-pulse var(--motion-slow) var(--motion-ease) 1;
 }
 
 /* —— 事件「后果回声」（education #7）：后悔窗口旁的短句——花钱后买菜
@@ -1896,9 +1915,15 @@ button.card-view--selected:active,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-deny,
-  .card-deny .card-view-gem::before {
+  .card-deny {
     animation: none;
+    /* 拒付信号在静态档仍有形：柔红环（无色脉冲退场等价物） */
+    box-shadow: 0 0 0 3px var(--glow-warn);
+    border-radius: var(--radius-card);
+  }
+  .card-deny .card-view-gem {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--glow-warn);
   }
   .hand-item--inspect {
     /* 检视仍要看得出「放大了」——位移撤掉、保留缩放 */
@@ -1910,17 +1935,14 @@ button.card-view--selected:active,
    Slice B reduced-motion 收尾：飞行/弹入/闪光/迸溅全部压平
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .event-weather {
-    animation-delay: 0ms;
-  }
   .card-fly {
     animation-duration: 120ms;
   }
   .cook-card,
-  .plate-in,
   .event-reveal,
-  .event-story,
-  .event-weather {
+  .event-story {
+    /* F16/F18：.cook-dish/.plate-in 入场已收编为 AnimatedContent
+       包装器（自身不再带 CSS 动画），压平名单随之收缩 */
     animation: none;
   }
   .card-foil::after {
@@ -2360,4 +2382,104 @@ button.card-view--selected:active,
   color: var(--color-disabled);
   border-color: var(--color-line);
   box-shadow: none;
+}
+
+/* ==========================================================================
+   WS5：Star Border（F37）与 FlipCard（F23）的样式基座
+   ========================================================================== */
+
+/* —— Star Border 巡游光带（组件 .sb-star 与 .card-view--selected 伪元素
+   共用同一视觉）：顶/底缘各一条 300% 宽渐变光带反向巡游（纯 transform
+   的 sb-travel）。亮段在光带 48.5–51.5% 处（≈卡面 1.5 倍宽），巡游区间
+   translateX 0 → -66.667% 让亮段恰好掠过整条可见边再消失；
+   reduced-motion：光带静止居中（translateX -33.333%）成一条柔光。
+   同一时刻只允许一个 active 实例（消费方保证）。 —— */
+.sb {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.sb-body {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+}
+.sb:not(.sb--on) .sb-star {
+  display: none;
+}
+.sb-star,
+.card-view--selected::before,
+.card-view--selected::after {
+  position: absolute;
+  left: 0;
+  width: 300%;
+  height: 5px;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 42%,
+    var(--sb-color, var(--glow-ring)) 48%,
+    var(--sb-color, var(--glow-amber)) 50%,
+    var(--sb-color, var(--glow-ring)) 52%,
+    transparent 58%,
+    transparent 100%
+  );
+}
+.sb-star {
+  z-index: 2;
+}
+.sb-star--top,
+.card-view--selected::before {
+  top: 0;
+}
+.sb-star--bot,
+.card-view--selected::after {
+  bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sb--on .sb-star,
+  .card-view--selected::before,
+  .card-view--selected::after {
+    animation: sb-travel var(--sb-speed, 2.8s) linear infinite;
+  }
+  .sb-star--bot,
+  .card-view--selected::after {
+    animation-direction: reverse;
+  }
+}
+@keyframes sb-travel {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-66.667%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-star,
+  .card-view--selected::before,
+  .card-view--selected::after {
+    /* 静止柔光带：亮段落在卡缘正中，不巡游 */
+    transform: translateX(-33.333%);
+    opacity: 0.45;
+  }
+}
+
+/* —— FlipCard 双面舞台（F23）：motion 管 rotateY，样式只管贴面 —— */
+.flip-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.flip-face--back {
+  transform: rotateY(180deg);
 }

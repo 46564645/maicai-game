@@ -30,16 +30,13 @@
 button.card-view--selected,
 .card-view--selected {
   /* 「抬起」：选中的卡浮起来一点（ww M4.5.6b：菜市场/小卖部选中态一致）
-     owner F2（Thong 2026-11-21，覆盖 R6「3px 粗环」）：扇里硬橙环会被
-     邻卡/倾斜面裁掉一圈——描边环撤除，改柔光圈：大范围原色双层晕
-     （无硬边）+ 原 -4px 抬升 + 微放大 1.03，选中与「只是可点」仍不靠
-     颜色单独区分（抬升+放大是形状差）。注意：tc-face overflow 会把
-     卡面这层 box-shadow 裁掉——Tilt 卡的选中光晕挂在 .tc 外层
-     （见 cards.css .tc:has(.card-view--selected)），本条服务直挂卡 */
-  transform: translateY(-4px) scale(1.03);
+     F37（WS5）→ Star Border：选中信号 = 巡游光带（cards.css 里
+     ::before/::after 的 sb-travel）+ 一圈柔光晕 + 抬起；旧 3px 主色
+     硬环删除——不再是描边信号。抬升加倍（-4px > hover 的 -2px）保留 */
+  transform: translateY(-4px);
   box-shadow:
-    0 0 14px 4px var(--glow-primary),
-    0 0 34px 10px var(--glow-primary-soft),
+    0 0 14px 2px var(--glow-ring),
+    0 0 24px 4px var(--glow-amber),
     var(--shadow-md),
     var(--inset-light);
 }

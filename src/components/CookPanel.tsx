@@ -17,6 +17,7 @@ import { Button } from './Button';
 import { CardView } from './CardView';
 import { playSparkAt } from './cards/PlaySpark';
 import { cardArtFor } from './cards/cardArt';
+import { AnimatedContent } from './motion/AnimatedContent';
 import { RecipeCard } from './RecipeCard';
 
 const FLY_MS = 220; // 单张飞锅时长
@@ -105,7 +106,11 @@ export function CookPanel({
       >
         {/* 大锅/盘：食材卡飞进来，成品菜从这里长出来 */}
         <div className="cook-pan" ref={panRef} aria-hidden="true">
-          <span
+          {/* F16（WS5）：成品菜入场收编为 AnimatedContent 'scale'，
+              延迟照吃 dishDelay（食材全落锅后弹出来） */}
+          <AnimatedContent
+            variant="scale"
+            delay={dishDelay}
             className={`cook-dish${complete ? ' card-foil' : ''}`}
             style={{ '--dish-delay': `${dishDelay}ms` } as CSSProperties}
           >
@@ -114,7 +119,7 @@ export function CookPanel({
             ) : (
               <span className="cook-dish-icon">{recipe?.icon ?? '🍲'}</span>
             )}
-          </span>
+          </AnimatedContent>
           <span className="cook-steam cook-steam--a" style={{ '--dish-delay': `${dishDelay}ms` } as CSSProperties} />
           <span className="cook-steam cook-steam--b" style={{ '--dish-delay': `${dishDelay}ms` } as CSSProperties} />
         </div>
@@ -153,26 +158,29 @@ export function CookPanel({
           期间 OK 不出场（避免两颗「主按钮」抢戏） */}
       {complete && dishPop === 'show' && (
         <div className="moment-pop-wrap">
-          <button
-            type="button"
-            className="moment-card"
-            data-testid="dish-card"
-            data-key={1}
-            data-primary="true"
-            aria-label={strings.panel.dishReady}
-            onClick={() => setDishPop('done')}
-          >
-            <span className="card-foil">
-              <CardView
-                cardId={recipe!.id}
-                icon={recipe!.icon}
-                name={cardName(recipe!.id)}
-              />
-            </span>
-            <span className="moment-tap" aria-hidden="true">
-              {strings.panel.dishReady}
-            </span>
-          </button>
+          {/* F29（WS5）：成品大卡入场收编为 AnimatedContent 'moment' */}
+          <AnimatedContent variant="moment">
+            <button
+              type="button"
+              className="moment-card"
+              data-testid="dish-card"
+              data-key={1}
+              data-primary="true"
+              aria-label={strings.panel.dishReady}
+              onClick={() => setDishPop('done')}
+            >
+              <span className="card-foil">
+                <CardView
+                  cardId={recipe!.id}
+                  icon={recipe!.icon}
+                  name={cardName(recipe!.id)}
+                />
+              </span>
+              <span className="moment-tap" aria-hidden="true">
+                {strings.panel.dishReady}
+              </span>
+            </button>
+          </AnimatedContent>
         </div>
       )}
 
