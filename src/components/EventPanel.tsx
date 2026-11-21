@@ -27,6 +27,7 @@ import type { WeatherMomentPhase } from '../ui/weatherMoment';
 import type { CardId, Command, GameState } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
+import { KeyHelp } from './KeyHelp';
 import { WeatherSpinner } from './WeatherSpinner';
 import { BlurText } from './BlurText';
 import { Deck } from './cards/Deck';
@@ -426,7 +427,7 @@ export function EventPanel({
               items={[spendCard, freeCard]}
               ariaLabel={strings.event.choose}
             />
-            <p className="panel-keyhelp panel-keyhelp--kbd">{strings.panel.keyHelp}</p>
+            <KeyHelp text={strings.panel.keyHelp} />
           </div>
         </>
       )}
