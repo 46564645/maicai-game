@@ -2346,3 +2346,103 @@ button.card-view--selected:active,
   border-color: var(--color-line);
   box-shadow: none;
 }
+
+/* ==========================================================================
+   WS5：Star Border（F37）与 FlipCard（F23）的样式基座
+   ========================================================================== */
+
+/* —— Star Border 巡游光带（组件 .sb-star 与 .card-view--selected 伪元素
+   共用同一视觉）：顶/底缘各一条 300% 宽渐变光带反向巡游（纯 transform
+   的 sb-travel）。亮段在光带 48.5–51.5% 处（≈卡面 1.5 倍宽），巡游区间
+   translateX 0 → -66.667% 让亮段恰好掠过整条可见边再消失；
+   reduced-motion：光带静止居中（translateX -33.333%）成一条柔光。
+   同一时刻只允许一个 active 实例（消费方保证）。 —— */
+.sb {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.sb-body {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+}
+.sb:not(.sb--on) .sb-star {
+  display: none;
+}
+.sb-star,
+.card-view--selected::before,
+.card-view--selected::after {
+  position: absolute;
+  left: 0;
+  width: 300%;
+  height: 5px;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 42%,
+    var(--sb-color, var(--glow-ring)) 48%,
+    var(--sb-color, var(--glow-amber)) 50%,
+    var(--sb-color, var(--glow-ring)) 52%,
+    transparent 58%,
+    transparent 100%
+  );
+}
+.sb-star {
+  z-index: 2;
+}
+.sb-star--top,
+.card-view--selected::before {
+  top: 0;
+}
+.sb-star--bot,
+.card-view--selected::after {
+  bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sb--on .sb-star,
+  .card-view--selected::before,
+  .card-view--selected::after {
+    animation: sb-travel var(--sb-speed, 2.8s) linear infinite;
+  }
+  .sb-star--bot,
+  .card-view--selected::after {
+    animation-direction: reverse;
+  }
+}
+@keyframes sb-travel {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-66.667%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-star,
+  .card-view--selected::before,
+  .card-view--selected::after {
+    /* 静止柔光带：亮段落在卡缘正中，不巡游 */
+    transform: translateX(-33.333%);
+    opacity: 0.45;
+  }
+}
+
+/* —— FlipCard 双面舞台（F23）：motion 管 rotateY，样式只管贴面 —— */
+.flip-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.flip-face--back {
+  transform: rotateY(180deg);
+}
