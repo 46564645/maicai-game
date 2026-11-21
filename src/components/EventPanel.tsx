@@ -29,6 +29,7 @@ import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
 import { WeatherSpinner } from './WeatherSpinner';
 import { AnimatedContent } from './motion/AnimatedContent';
+import { FadeContent } from './motion/FadeContent';
 import { Deck } from './cards/Deck';
 import { Hand } from './cards/Hand';
 import { playSparkAt } from './cards/PlaySpark';
@@ -280,7 +281,9 @@ export function EventPanel({
     setMoment((p) => nextWeatherPhase(p, 'tap'));
     if (sub.weatherId) onWeatherDone?.(sub.weatherId);
   };
-  /* R10E（§3）：故事卡点掉——先 220ms 下沉退场再放选项扇 */
+  /* R10E（§3）：故事卡点掉——先 220ms 下沉退场再放选项扇。
+     F31（WS5）：退场走 FadeContent 'sink'——'sinking' 翻转 show，
+     退出播完 onExitComplete 才进 'done'（reduced 照旧直切） */
   const dismissStory = () => {
     if (story !== 'open') return;
     if (reduced) {
@@ -288,7 +291,6 @@ export function EventPanel({
       return;
     }
     setStory('sinking');
-    window.setTimeout(() => setStory('done'), 220);
   };
 
   /* R2 验收修复：天气时刻整块抽成变量——手机横屏走 portal 浮到
@@ -306,24 +308,27 @@ export function EventPanel({
         />
       ) : (
         weather && (
-          <button
-            type="button"
-            className="moment-card"
-            data-testid="weather-card"
-            data-key={1}
-            data-primary="true"
-            aria-label={cardName(weather.id)}
-            onClick={dismissWeather}
-          >
-            <CardView
-              cardId={weather.id}
-              icon={weather.icon}
-              name={cardName(weather.id)}
-            />
-            <span className="moment-tap" aria-hidden="true">
-              {strings.event.cardTap}
-            </span>
-          </button>
+          /* F29（WS5）：大卡时刻入场收编为 AnimatedContent 'moment' */
+          <AnimatedContent variant="moment">
+            <button
+              type="button"
+              className="moment-card"
+              data-testid="weather-card"
+              data-key={1}
+              data-primary="true"
+              aria-label={cardName(weather.id)}
+              onClick={dismissWeather}
+            >
+              <CardView
+                cardId={weather.id}
+                icon={weather.icon}
+                name={cardName(weather.id)}
+              />
+              <span className="moment-tap" aria-hidden="true">
+                {strings.event.cardTap}
+              </span>
+            </button>
+          </AnimatedContent>
         )
       )}
     </div>
@@ -365,9 +370,16 @@ export function EventPanel({
                  展示（左图右文），「Tap to go on」是说明文字下方一颗
                  真按钮（≥48px、全宽一行）。旧版把提示丸挤在正文右侧，
                  窄栏下正文被压成细条、丸还只有 44px 高。键盘 1 键与
-                 data-testid="event-card" 都落在新按钮上，行为不变 */
-              <div
-                className={'event-story' + (story === 'sinking' ? ' event-story--out' : '')}
+                 data-testid="event-card" 都落在新按钮上，行为不变。
+                 F31：'sinking' 由 FadeContent 'sink' 播退场（enter=false
+                 ——入场仍走自身 event-reveal-pop），播完回调 done */
+              <FadeContent
+                show={story === 'open'}
+                variant="sink"
+                enter={false}
+                duration={220}
+                className="event-story"
+                onExitComplete={() => setStory('done')}
               >
                 <span className="event-story-art">
                   <CardView
@@ -388,7 +400,7 @@ export function EventPanel({
                 >
                   {strings.event.cardTap}
                 </button>
-              </div>
+              </FadeContent>
             )
           ) : (
             <Deck

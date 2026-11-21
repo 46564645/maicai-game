@@ -278,22 +278,36 @@ button.card-view:active {
 }
 
 /* R6 N1 复核修正（实测缺陷）：选中环/抬升原先被 hover/active 影
-   盖掉——鼠标停在已选中卡上时，hover 规则特异性更高，3px 主色环
-   消失、抬升也沉回（点选 Toy 后环不见、移开才现；Part 1.3「选中
-   须明显不同」在鼠标下不成立）。选中 + 悬停/按下时环保留、抬升
-   保持选中档 -4px（按下回 -2px 的口径在 screens.css 不变） */
+   盖掉——鼠标停在已选中卡上时，hover 规则特异性更高，选中光晕
+   消失、抬升也沉回（Part 1.3「选中须明显不同」在鼠标下不成立）。
+   选中 + 悬停/按下时晕保留、抬升保持选中档 -4px（按下回 -2px 的
+   口径在 screens.css 不变）。F37：光晕与 screens.css 同组（柔光环
+   非硬描边），巡游光带走 ::before/::after 不受影响 */
 button.card-view--selected:hover,
 .tc-face button.card-view--selected:hover {
   transform: translateY(-4px);
   box-shadow:
-    0 0 0 3px var(--color-primary),
+    0 0 14px 2px var(--glow-ring),
+    0 0 24px 4px var(--glow-amber),
     var(--shadow-md),
     var(--inset-light);
 }
 button.card-view--selected:active,
 .tc-face button.card-view--selected:active {
   box-shadow:
-    0 0 0 3px var(--color-primary),
+    0 0 14px 2px var(--glow-ring),
+    0 0 24px 4px var(--glow-amber),
+    var(--shadow-md),
+    var(--inset-light);
+}
+
+/* F37：键盘焦点也用「光环形」——全局 :focus-visible 的 3px 实线
+   outline 之上再叠一层柔光晕（glow 口径，与 Star Border 同族），
+   键盘选中/聚焦一眼可辨且没有硬描边信号 */
+button.card-view:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--glow-ring),
+    0 0 18px var(--glow-amber),
     var(--shadow-md),
     var(--inset-light);
 }
@@ -1891,17 +1905,14 @@ button.card-view--selected:active,
    Slice B reduced-motion 收尾：飞行/弹入/闪光/迸溅全部压平
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .event-weather {
-    animation-delay: 0ms;
-  }
   .card-fly {
     animation-duration: 120ms;
   }
   .cook-card,
-  .plate-in,
   .event-reveal,
-  .event-story,
-  .event-weather {
+  .event-story {
+    /* F16/F18：.cook-dish/.plate-in 入场已收编为 AnimatedContent
+       包装器（自身不再带 CSS 动画），压平名单随之收缩 */
     animation: none;
   }
   .card-foil::after {

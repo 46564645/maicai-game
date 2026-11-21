@@ -187,13 +187,19 @@ describe('de-panel CSS', () => {
 
 /* ============ §2 大卡时刻 + 天气布景 ============ */
 describe('moment & weather dress CSS', () => {
-  it('大卡按钮/moment-pop/收进篮子 keyframe 齐', () => {
+  it('大卡按钮/收进篮子壳层齐（F29-F31：keyframe 收编为 motion 包装器）', () => {
     expect(hudCss).toContain('.moment-card {');
-    expect(hudCss).toContain('@keyframes moment-pop');
-    expect(hudCss).toContain('@keyframes moment-pocket');
     expect(hudCss).toContain('.weather-moment {');
     expect(hudCss).toContain('.moment-pop-wrap {');
-    expect(hudCss).toContain('.event-story--out');
+    /* F29/F30/F31（WS5）：moment-pop/moment-pocket/story-sink 三个
+       keyframe 与 .event-story--out 类已删——入场走 AnimatedContent
+       'moment'，收篮走 FadeContent 'pocket'，下沉走 'sink' */
+    expect(hudCss).not.toContain('@keyframes moment-pop');
+    expect(hudCss).not.toContain('@keyframes moment-pocket');
+    expect(hudCss).not.toContain('@keyframes story-sink');
+    expect(hudCss).not.toContain('.event-story--out');
+    /* 收进篮子残影壳仍在（FadeContent 'pocket' 的定位出口） */
+    expect(hudCss).toContain('.moment-card--pocket');
   });
   it('天气洗色三态挂在 .game-screen.weather--*', () => {
     for (const k of ['sunny', 'rainy', 'windy']) {

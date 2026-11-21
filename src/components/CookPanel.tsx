@@ -158,26 +158,29 @@ export function CookPanel({
           期间 OK 不出场（避免两颗「主按钮」抢戏） */}
       {complete && dishPop === 'show' && (
         <div className="moment-pop-wrap">
-          <button
-            type="button"
-            className="moment-card"
-            data-testid="dish-card"
-            data-key={1}
-            data-primary="true"
-            aria-label={strings.panel.dishReady}
-            onClick={() => setDishPop('done')}
-          >
-            <span className="card-foil">
-              <CardView
-                cardId={recipe!.id}
-                icon={recipe!.icon}
-                name={cardName(recipe!.id)}
-              />
-            </span>
-            <span className="moment-tap" aria-hidden="true">
-              {strings.panel.dishReady}
-            </span>
-          </button>
+          {/* F29（WS5）：成品大卡入场收编为 AnimatedContent 'moment' */}
+          <AnimatedContent variant="moment">
+            <button
+              type="button"
+              className="moment-card"
+              data-testid="dish-card"
+              data-key={1}
+              data-primary="true"
+              aria-label={strings.panel.dishReady}
+              onClick={() => setDishPop('done')}
+            >
+              <span className="card-foil">
+                <CardView
+                  cardId={recipe!.id}
+                  icon={recipe!.icon}
+                  name={cardName(recipe!.id)}
+                />
+              </span>
+              <span className="moment-tap" aria-hidden="true">
+                {strings.panel.dishReady}
+              </span>
+            </button>
+          </AnimatedContent>
         </div>
       )}
 
