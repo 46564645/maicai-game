@@ -196,3 +196,6 @@ the following restrictions:
 - Swipe Toast → `src/components/SwipeToast.tsx`（D1+A11 提示条包装层：
   升起入场 + 燃烧引线倒计时 + 垂直滑甩关断；裁剪为车道内包装层，
   @hugeicons 图标一律不用，关闭 × 沿用既有文字样式）。
+- Status Mark → `src/components/StatusMark.tsx`（D10 bot 回合指示：
+  常驻淡环 → 进度弧缓转 → 对勾描画三态；原组件基于 motion，
+  本版同库裁剪为 idle/running/done 三态，1.4s/圈慢速不闪）。

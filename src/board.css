@@ -1134,3 +1134,24 @@ button.bot-card:focus-visible {
   width: 100%;
   min-width: 0;
 }
+
+/* ==========================================================================
+   WS4 D10：收编 StatusMark（React Bits，MIT + Commons Clause）的附加样式
+   ——只新增。bot 名签旁「正在想…」的三态小标记：idle 淡环 / running
+   进度弧（SVG 描边段绕转，motion 内联驱动）/ done 对勾描画。
+   think-pop 弹跳与 think-halo 归 WS5，一概不动。
+   ========================================================================== */
+.status-mark {
+  display: inline-block;
+  /* 与小字行内对齐：基线略下沉，环心对齐 x-height 视觉中线 */
+  vertical-align: -0.18em;
+  margin-right: var(--space-1);
+  /* 弧/环/勾都画 currentColor——继承 .bot-card-thinking 的主色 */
+  color: var(--color-primary);
+  flex: none;
+}
+.bot-card-thinking {
+  /* D10 标记进名签：与文字同行、不撑行高 */
+  display: inline-flex;
+  align-items: center;
+}
