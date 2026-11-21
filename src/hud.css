@@ -165,14 +165,18 @@
   color: var(--color-muted);
 }
 
-.clip-chip--debt {
-  background: var(--color-warning);
-  color: var(--color-warning-contrast);
-  border-color: var(--color-line-strong);
-}
-
-.clip-chip--debt .clip-chip-sub {
-  color: var(--color-warning-contrast);
+/* 交互审 U5：待付注记——纯状态信息，平铺呈现：无卡面渐变、无边框、
+   无阴影、无悬停浮起，只留卡夹图样 + 弱化小字。只有真按钮才像按钮 */
+.clip-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-4);
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
 }
 
 .clip-chip--help {
@@ -1442,6 +1446,11 @@
   }
 
   .clip-chip {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+
+  .clip-note {
     padding-left: var(--space-2);
     padding-right: var(--space-2);
   }
