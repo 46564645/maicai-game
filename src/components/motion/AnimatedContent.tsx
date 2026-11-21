@@ -41,7 +41,10 @@ export function AnimatedContent({
 }: AnimatedContentProps) {
   const reduce = useReducedMotion();
   const sign = direction === 'up' ? 1 : -1;
-  if (reduce) {
+  /* node 环境 SSR（单测 renderToStaticMarkup）：无 document 时 motion
+     元素构造 ProjectionNode 会炸——与 reduced-motion 同路给静态终态
+     （注意是 document：测试会装 window 替身，document 才是可靠判据） */
+  if (reduce || typeof document === 'undefined') {
     return (
       <div className={className} style={style}>
         {children}

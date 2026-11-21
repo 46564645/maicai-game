@@ -37,6 +37,20 @@ export function RotatingText({
     return () => window.clearInterval(t);
   }, [count, rotationInterval, reduce]);
 
+  /* node 环境 SSR（单测 renderToStaticMarkup）：无 document 时 motion
+     元素构造 ProjectionNode 会炸——直接给当前条静态终态；
+     判 document 不判 window（i18n 测试会装 window 替身） */
+  if (typeof document === 'undefined') {
+    return (
+      <span className={`rotating-text${className ? ` ${className}` : ''}`}>
+        <span className="rotating-text__word" aria-hidden="true">
+          {current}
+        </span>
+        <span className="sr-only">{current}</span>
+      </span>
+    );
+  }
+
   return (
     <span className={`rotating-text${className ? ` ${className}` : ''}`}>
       <AnimatePresence mode="wait" initial={false}>
