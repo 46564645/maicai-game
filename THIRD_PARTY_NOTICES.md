@@ -163,6 +163,11 @@ the following restrictions:
   设计借用：借「燃烧引线 + 燃头火星」的倒计时视觉，组件结构与
   usePending/pendingCommit 时序为本仓库既有；燃烧进度由 `motion`
   `animate()` 在组件内驱动，原组件交互实现未搬入。
+- Warm Tooltip → `src/components/bits/WarmTooltip.tsx` +
+  `src/components/cards/MetaIcon.tsx`（C11 记号释义条）。暖组设计改写：
+  第一枚提示先等 350ms，任一出现后 2.5s 暖窗内兄弟即答，同刻只出一条；
+  点按切换、悬停臂出；原组件 gsap 实现未采用，弹出由 `motion` 驱动。
+  提示条样式沿用本仓原 ::after 版式（.meta-tip 元素态）。
 
 ## R10 Slice E「去框舞台」（2026-11-18；E9 登记订正）
 
