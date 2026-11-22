@@ -1460,7 +1460,11 @@
   position: static;
 }
 .game-screen--phone-land .phone-rail .phone-rail-top .lang-toggle {
-  position: static;
+  /* 不能用 static：语言钮的橡皮筋拇指 svg 是 absolute 定位，靠钮
+     本体作包含块（App.css .rubber-segment 的 relative）；改 static
+     会让拇指锚到 .phone-rail-top 上、橙胶囊盖住左边的指南 ? 钮
+     （截图实测）。relative 无偏移、版式等同 static，且恢复包含块 */
+  position: relative;
   align-self: center;
 }
 .phone-guide-btn {
