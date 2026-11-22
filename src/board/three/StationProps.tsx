@@ -260,63 +260,54 @@ function StoreProps() {
   );
 }
 
-/** ⑧ 回家一起做饭：小房子（烟囱冒烟，烟圈上升变淡）+ 门口小饭桌 */
+/** ⑧ 回家一起做饭：小房子（Kenney City Kit Suburban type-d GLB，自带
+ *  烟囱，烟圈照旧上升变淡）+ 门口小饭桌（Furniture Kit 圆桌 GLB）。
+ *  原盒子墙+四棱锥顶与圆柱拼桌已退役。type-d 比 type-a 高挑且有烟囱，
+ *  与原拼房（总高 1.35）体量最接近，故选 d 不选 a（a 留给小卖部）。 */
 function CookProps() {
   const puffs = useRef<(THREE.Mesh | null)[]>([]);
   const mats = useRef<THREE.MeshStandardMaterial[]>([]);
+  // 烟囱口：模型局部 (0.81, 1.24, 0.06) × 0.92 + 房位 (-0.46, 0, -0.18)
+  // → 站点局部 (0.29, 1.14, -0.13)；烟从正上方起
   useAmbient(70, (t) => {
     for (let i = 0; i < 3; i++) {
       const m = puffs.current[i];
       const mat = mats.current[i];
       if (!m || !mat) continue;
       const k = ((t * 0.28 + i * 0.36) % 1 + 1) % 1; // 循环上升
-      m.position.set(-0.32 + i * 0.06 + Math.sin(t * 1.1 + i) * 0.05, 1.55 + k * 0.95, -0.2);
+      m.position.set(0.29 + i * 0.05 + Math.sin(t * 1.1 + i) * 0.05, 1.18 + k * 0.85, -0.13);
       m.scale.setScalar(0.6 + k * 0.9);
       mat.opacity = 0.75 * (1 - k);
     }
   });
   return (
     <group>
-      <group position={[-0.32, 0, -0.15]}>
-        <B args={[1.15, 0.85, 0.85]} p={[0, 0.43, 0]} c={SCENE.tileStation} r={0.08} />
-        <mesh position-y={1.08} rotation-y={Math.PI / 4} castShadow>
-          <coneGeometry args={[0.92, 0.55, 4]} />
-          <meshPhysicalMaterial color={PALETTE.orange} {...PLASTIC} />
-        </mesh>
-        <B args={[0.3, 0.48, 0.06]} p={[0.18, 0.24, 0.44]} c={PALETTE.purple} r={0.04} />
-        <B args={[0.22, 0.22, 0.04]} p={[-0.28, 0.52, 0.44]} c={SCENE.windowBlue} r={0.03} />
-        <B args={[0.14, 0.3, 0.14]} p={[-0.32, 1.18, -0.2]} c={SCENE.wood} r={0.02} />
-        {/* 烟囱冒烟：三团烟循环上升、变大变淡（§8.6） */}
-        {[0.14, 0.17, 0.2].map((r0, i) => (
-          <mesh
-            key={i}
+      <Model path="building-type-d.glb" position={[-0.46, 0, -0.18]} scale={0.92} />
+      {/* 烟囱冒烟：三团烟循环上升、变大变淡（§8.6） */}
+      {[0.14, 0.17, 0.2].map((r0, i) => (
+        <mesh
+          key={i}
+          ref={(m) => {
+            puffs.current[i] = m;
+          }}
+          position={[0.29 + i * 0.05, 1.18, -0.13]}
+        >
+          <sphereGeometry args={[r0, 10, 8]} />
+          <meshPhysicalMaterial
             ref={(m) => {
-              puffs.current[i] = m;
+              if (m) mats.current[i] = m;
             }}
-            position={[-0.32 + i * 0.06, 1.55, -0.2]}
-          >
-            <sphereGeometry args={[r0, 10, 8]} />
-            <meshPhysicalMaterial
-              ref={(m) => {
-                if (m) mats.current[i] = m;
-              }}
-              color={SCENE.tileStation}
-              transparent
-              opacity={0.6}
-            />
-          </mesh>
-        ))}
-      </group>
-      {/* 门口小饭桌 + 锅盘杯（Food Kit） */}
-      <group position={[0.62, 0, 0.45]}>
-        <mesh position-y={0.38} castShadow>
-          <cylinderGeometry args={[0.4, 0.4, 0.05, 20]} />
-          <meshPhysicalMaterial color={SCENE.wood} {...PLASTIC} />
+            color={SCENE.tileStation}
+            transparent
+            opacity={0.6}
+          />
         </mesh>
-        <mesh position-y={0.19}>
-          <cylinderGeometry args={[0.05, 0.08, 0.38, 10]} />
-          <meshPhysicalMaterial color={SCENE.trunk} {...PLASTIC} />
-        </mesh>
+      ))}
+      {/* 门口小饭桌 + 锅盘杯（Food Kit）。圆桌模型原点偏在桌角：
+          position 把几何中心 (0.35, -0.09, -0.40)×1.05 挪回组心、底落地面，
+          桌面高 0.39（原拼桌 0.40），锅盘杯 y 不变 */}
+      <group position={[0.7, 0, 0.48]}>
+        <Model path="table-round.glb" position={[-0.36, 0.28, 0.42]} scale={1.05} />
         <Model path="pot.glb" position={[-0.1, 0.4, -0.08]} scale={0.55} />
         <Model path="plate-dinner.glb" position={[0.14, 0.4, 0.1]} scale={0.5} />
         <Model path="cup.glb" position={[0.05, 0.4, -0.16]} scale={0.9} />
