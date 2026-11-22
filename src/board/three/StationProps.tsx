@@ -57,31 +57,6 @@ function Pole({ p, h, c = SCENE.wood, r = 0.045 }: { p: V3; h: number; c?: strin
   );
 }
 
-/** 条纹棚顶：slatCount 根横条交替色，轻斜面向街道，轻轻随风飘（§8.6） */
-function Awning({ w, d, y, colors }: { w: number; d: number; y: number; colors: [string, string] }) {
-  const n = Math.max(3, Math.round(d / 0.3));
-  const g = useRef<THREE.Group>(null);
-  useAmbient(85, (t) => {
-    if (g.current) g.current.rotation.x = 0.16 + Math.sin(t * 1.35 + w) * 0.028;
-  });
-  return (
-    <group ref={g} position-y={y} rotation-x={0.16}>
-      {Array.from({ length: n }, (_, i) => (
-        <RoundedBox
-          key={i}
-          args={[w, 0.055, (d / n) * 1.06]}
-          radius={0.025}
-          smoothness={3}
-          position={[0, Math.sin((i / (n - 1)) * Math.PI) * 0.03, -d / 2 + (i + 0.5) * (d / n)]}
-          castShadow
-        >
-          <meshPhysicalMaterial color={colors[i % 2]} {...PLASTIC} />
-        </RoundedBox>
-      ))}
-    </group>
-  );
-}
-
 /** 伙伴站小树（Kenney Nature Kit 橡树 GLB，原棒棒糖树已退役）：
  *  标定 1.15 → 高 ≈1.41（原拼树总高 ≈1.53·s，此处 s=0.9 调用 → ≈1.27） */
 function LollyTree({ p, s = 1 }: { p: V3; s?: number }) {
