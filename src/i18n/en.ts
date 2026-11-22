@@ -321,9 +321,7 @@ export const enStrings = {
     /* R10C：对话优先——家长形象名 + 示范对话 + 句首启口片 */
     parentName: 'Grown-up',
     echoLine: '{item} ✓ Clear!',
-    demoTag: 'Example',
-    demoTip: 'Say it like this',
-    demoSkip: 'Skip the example',
+    /* demoTag/demoTip/demoSkip 已删（审计 E2） */
     starters: ['I want to buy…', 'I still need…', 'Next time I will…'],
   },
 
