@@ -77,12 +77,12 @@ const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 export function Game({
   state,
   send,
-  onOpenHelp,
+  onOpenGuide,
   onOpenWallet,
 }: {
   state: GameState;
   send: (c: Command) => unknown;
-  onOpenHelp: () => void;
+  onOpenGuide: () => void;
   onOpenWallet: () => void;
 }) {
   const board = toBoardView(state);
@@ -110,8 +110,8 @@ export function Game({
      R2 验收修复：主操作（投放区/Done）也随卡扇进浮层——竖栏 402
      高里头+状态+三行按钮同屏放不下，Buy/Done 曾被推出帧外。 */
   const [marketHandEl, setMarketHandEl] = useState<HTMLDivElement | null>(null);
-  /* R6：类别记号首访说明条（MarketPanel 首访回调喂进来，Toast 只播一次） */
-  const [iconsNotice, setIconsNotice] = useState<{ id: string; text: string } | null>(null);
+  /* 消息减负审计 B10：类别记号首访说明 Toast 已删（记号图例迁入
+     新手指南第 4 页）——MarketPanel 首访回调与 Toast notice 通道一并退役 */
   /* 手感审计 #2：真人币数落地变化时，钱包钮旁升起增减小片（+2 / −3）——
      车费/事件得币这类「买卡之外」的变化旧版只有数字滚动，方向大小
      看不见。桌面币堆钮与手机钱包圆钮共用这一枚（同一时刻只渲一个布局） */
@@ -511,9 +511,6 @@ export function Game({
           state={state}
           send={send}
           handFloatEl={phoneLand ? marketHandEl : null}
-          onFirstMarketOpen={() =>
-            setIconsNotice({ id: 'icons-intro', text: strings.panel.iconsIntro })
-          }
         />
       );
       break;
@@ -772,22 +769,18 @@ export function Game({
           {/* WS3 C15：标题逐字错峰入场（Split Text 改写，motion） */}
           <SplitText as="h1" className="game-title" text={strings.title} />
           <div className="game-topbar-actions">
-            {/* WS1 A5/A6：顶栏动作走 Pill Nav 轨道（设置钮仍是禁用占位，
-                不新增设置面；求助钮行为不变；语言开关不动） */}
+            {/* 消息减负审计 A13/A14/§6：指南入口全游戏唯一、只在右上角。
+                禁用「设置」占位项删（点了没反应的钮比没有更糟）；旧
+                「玩法」项换成 Guide / 指南，点开新手指南（'help' 层） */}
             <PillNav
               ariaLabel="Game actions"
               items={[
                 {
-                  key: 'settings',
-                  label: '⚙ ' + strings.hud.settings,
-                  disabled: true,
-                  ariaLabel: strings.hud.settings,
-                },
-                {
-                  key: 'howto',
-                  label: '? ' + strings.hud.howTo,
-                  ariaLabel: strings.hud.howTo,
-                  onClick: onOpenHelp,
+                  key: 'guide',
+                  label: '? ' + strings.guide.open,
+                  ariaLabel: strings.guide.open,
+                  attrs: { 'data-testid': 'btn-guide' },
+                  onClick: onOpenGuide,
                 },
               ]}
             />
@@ -918,19 +911,8 @@ export function Game({
               </span>
               <span className="clip-chip-sub">{strings.hud.busDebt}</span>
             </div>
-            {/* R10E（§4）：求助牌=一张小求助卡 */}
-            <button
-              type="button"
-              className="clip-chip clip-chip--help"
-              data-testid="btn-help"
-              onClick={onOpenHelp}
-              aria-label={strings.hud.help}
-            >
-              <span className="help-card-btn" aria-hidden="true">
-                ?
-              </span>
-              <span className="clip-chip-sub">{strings.hud.help}</span>
-            </button>
+            {/* 消息减负审计 A14：底部求助卡入口删——指南入口只留
+                右上角一处（顶栏 Guide / 手机竖栏 ? 钮） */}
           </footer>
         )}
       </div>
@@ -938,7 +920,6 @@ export function Game({
       <Toast
         entries={eventVeiled ? state.log.slice(0, -1) : state.log}
         humanId={state.humanId}
-        notice={iconsNotice}
       />
 
       {phoneLand ? (
@@ -1058,15 +1039,29 @@ export function Game({
               zIndex={6}
               style={{ left: 'auto', right: 0, width: 'var(--rail-w)' }}
             />
-            <LangToggle />
+            {/* 消息减负审计 §6：手机端指南入口 = 竖栏顶部、语言钮左侧
+                的 48px 圆 ? 钮（全游戏唯一指南入口，只在右上角）；
+                与语言钮同排同 sticky 口径，弹窗期间一起随栏滚动 */}
+            <div className="phone-rail-top">
+              <button
+                type="button"
+                className="phone-guide-btn"
+                data-testid="btn-guide"
+                aria-label={strings.guide.open}
+                onClick={onOpenGuide}
+              >
+                ?
+              </button>
+              <LangToggle />
+            </div>
             <div className="phone-turn">{boardOverlay}</div>
             {proposalEl}
             {popupEl}
           </aside>
 
           {/* 左下：Bubble Menu 泡菜单——主泡是钱包面（币数+欠费徽
-              永远显示），点开向上展开 Pill Nav 托盘：钱包 / 求助两个
-              快操动作（A12/A13/A14） */}
+              永远显示），点开向上展开 Pill Nav 托盘：钱包一个快操
+              动作（指南入口已按消息减负审计 §6 收回竖栏顶部） */}
           <div className="phone-quick">
             <BubbleMenu
               mainClassName="phone-fab"
@@ -1128,19 +1123,8 @@ export function Game({
                     </>
                   ),
                 },
-                {
-                  key: 'help',
-                  ariaLabel: strings.hud.help,
-                  onClick: onOpenHelp,
-                  className: 'bubble-item--help',
-                  attrs: { role: 'menuitem', 'data-testid': 'btn-help' },
-                  label: (
-                    <>
-                      <span aria-hidden="true">?</span>
-                      <span>{strings.hud.help}</span>
-                    </>
-                  ),
-                },
+                /* 消息减负审计 A14：泡菜单里的求助项删——指南入口
+                   只留竖栏顶部的 ? 钮（右上角唯一） */
               ]}
             />
           </div>

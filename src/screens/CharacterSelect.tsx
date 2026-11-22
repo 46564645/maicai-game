@@ -17,7 +17,7 @@ export function CharacterSelect({ send }: { send: (c: Command) => unknown }) {
     <main className="intro-shell" data-testid="screen-characters">
       {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
       <BlurText as="h1" className="intro-title intro-title--sm" text={strings.screens.chooseTitle} />
-      <p className="intro-tagline">{strings.screens.chooseHint}</p>
+      {/* 消息减负审计 A9：「点一个小伙伴开始」删——4 张可点卡自明 */}
       <div className="char-grid">
         <JellyRadio>
           {cards.characters.map((c, i) => (

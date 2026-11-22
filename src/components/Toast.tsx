@@ -34,13 +34,9 @@ const JOIN_SEP = ' · ';
 export function Toast({
   entries,
   humanId,
-  notice,
 }: {
   entries: LogEntry[];
   humanId?: PlayerId;
-  /** R6：一次性 UI 说明条（类别记号首访说明）——id 变了才入队，
-   *  同一条只播一次；走同一队列同一 4s 口径，不叠条 */
-  notice?: { id: string; text: string } | null;
 }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const [leavingId, setLeavingId] = useState<string | null>(null);
@@ -63,16 +59,8 @@ export function Toast({
     setItems((prev) => enqueueToastEntries(base ?? prev, fresh, humanId));
   }, [entries, humanId]);
 
-  /* 一次性说明条入队（key -1 与日志 id 永不撞；raw 直渲染） */
-  const noticeSeenRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!notice || noticeSeenRef.current === notice.id) return;
-    noticeSeenRef.current = notice.id;
-    setItems((prev) => [
-      ...prev,
-      { key: -1, rev: 0, texts: [notice.text], mergeable: false, raw: true },
-    ]);
-  }, [notice]);
+  /* 消息减负审计 B10：一次性说明条（notice）通道已删——记号图例
+     迁入新手指南，Toast 只剩日志队列一条来源 */
 
   const current = items[0];
   /* key+rev 合一作条实例标识：并入新内容 rev 变 → 视作新实例重计 4s */

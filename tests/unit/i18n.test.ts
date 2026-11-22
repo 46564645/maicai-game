@@ -107,7 +107,10 @@ describe('R6 中英文切换', () => {
     expect(coinWord(3)).toBe('币');
     html = renderToStaticMarkup(React.createElement(Intro, { send: noop }));
     expect(html).toContain('一起去买菜');
-    expect(html).toContain('每张菜谱总价');
+    /* 消息减负审计 A5：开局数字卡已从 Intro 迁入新手指南第 3 页，
+       Intro 不再渲染该标签；样本键改在字典层断言（指南 Stepper 静态
+       渲染只挂当前页，第 3 页的数字片走字典同一键） */
+    expect(strings.intro.statCards.recipeTotal.label).toBe('每张菜谱总价');
     html = renderToStaticMarkup(React.createElement(CharacterSelect, { send: noop }));
     expect(html).toContain('选一个你喜欢的角色');
     expect(html).toContain('小禾');

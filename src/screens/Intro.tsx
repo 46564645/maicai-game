@@ -1,12 +1,12 @@
 /**
- * Intro.tsx —— 开场：标题 + 一句话 + 4 个开局数字卡 + 开始（可跳过）。
+ * Intro.tsx —— 开场：标题 + 开始（可跳过）。消息减负审计 A4/A5/A6：
+ * 宣传语、开局数字卡、「选一位小伙伴…」提示行全删——数字卡迁入
+ * 新手指南第 3 页（strings.intro.statCards 键保留复用），开场只剩
+ * 标题 + 开始钮 + 构建戳（A7 保留）。
  */
-import { useRef } from 'react';
-import { gameConfig } from '../config/gameConfig';
 import { strings } from '../data/strings';
 import type { Command } from '../game/types';
 import { Button } from '../components/Button';
-import { SpotlightLayer } from '../components/reactbits/SpotlightCard';
 import { GradientText } from '../components/reactbits/GradientText';
 
 /* E1（React Bits "Gradient Text"）：开场标题的活渐变。全停靠色
@@ -18,42 +18,12 @@ const TITLE_GRADIENT = [
   'var(--color-primary-lo)',
 ];
 
-/** B22（React Bits "Spotlight Card"，与 B8 共用移植件）：数字卡区域
- *  加按压柔光——卡本体/版式/文案不动，只贴一层光（pointerdown 点亮）。 */
-function StatCard({ value, suffix, label }: { value: number; suffix: string; label: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  return (
-    <div className="stat-card" role="listitem" ref={ref}>
-      <SpotlightLayer host={ref} size={130} intensity={0.5} />
-      <span className="stat-card-value">
-        {value}
-        <span className="stat-card-unit"> {suffix}</span>
-      </span>
-      <span className="stat-card-label">{label}</span>
-    </div>
-  );
-}
-
 export function Intro({ send }: { send: (c: Command) => unknown }) {
-  const stats = [
-    { value: gameConfig.startCoins, ...strings.intro.statCards.startCoins },
-    { value: gameConfig.recipeTotal, ...strings.intro.statCards.recipeTotal },
-    { value: gameConfig.busFeeByLap.reduce((a, b) => a + b, 0), ...strings.intro.statCards.busFee },
-    { value: gameConfig.freeCoins, ...strings.intro.statCards.freeCoins },
-  ];
-
   return (
     <main className="intro-shell" data-testid="screen-intro">
       <h1 className="intro-title">
         <GradientText colors={TITLE_GRADIENT}>{strings.title}</GradientText>
       </h1>
-      <p className="intro-tagline">{strings.tagline}</p>
-
-      <div className="intro-stats" role="list">
-        {stats.map((s) => (
-          <StatCard key={s.label} value={s.value} suffix={s.suffix} label={s.label} />
-        ))}
-      </div>
 
       <Button
         variant="primary"
@@ -65,10 +35,6 @@ export function Intro({ send }: { send: (c: Command) => unknown }) {
       >
         {strings.intro.startButton}
       </Button>
-
-      <p className="intro-hint" aria-live="polite">
-        {strings.intro.startHint}
-      </p>
 
       {/* 构建戳（ww 网页审核）：开始页角落小字标版本，低调、不占
           版面、不进游戏流程；commit 由构建注入，拿不到显示 dev */}

@@ -12,12 +12,10 @@ export const enStrings = {
   board: {
     resetView: 'Reset view',
   },
-  tagline: 'Shop with friends, then cook a meal together',
-
-  /* 开场 */
+  /* 开场（消息减负审计 A4/A6：tagline 与 startHint 已删——开场只剩
+     标题 + 开始钮，玩法说明统一进新手指南） */
   intro: {
     startButton: 'Start',
-    startHint: 'Tap to go!',
     todoHint: 'Full play comes later',
     statCards: {
       startCoins: { label: 'Coins you start with', suffix: 'coins' },
@@ -57,13 +55,9 @@ export const enStrings = {
     orderLabel: 'Order: ',
     wallet: 'My wallet',
     basket: 'My basket',
-    help: 'Hint',
-    helpAnytime: 'anytime',
     holdClip: 'Maybe later',
     busDebt: 'To pay later',
     empty: 'empty',
-    howTo: 'How to play',
-    settings: 'Settings',
     coin: 'coins',
     lapCompact: 'Lap {lap}/{laps}',
     botChip: '{name}, {n} coins — tap for details',
@@ -106,7 +100,6 @@ export const enStrings = {
   /* 屏幕 */
   screens: {
     chooseTitle: 'Pick a character you like',
-    chooseHint: 'The other three will be your friends',
     basketTitle: 'My basket',
     basketNext: 'Next lap',
     others: "Friends' baskets",
@@ -144,19 +137,14 @@ export const enStrings = {
     demoPersonality: 'Change bot style',
     setFlag: 'Toggle',
     close: 'Close',
-    helpTitle: 'Little hint',
-    helpMissing: 'Still missing: ',
-    helpCoins: 'My coins: {n}',
-    helpDebt: 'To pay later: {n}',
-    helpCanDo: 'You can: ',
     noRecipe: 'No recipe yet',
   },
 
-  /* 求助牌 */
+  /* 求助牌（HelpCard 已被新手指南取代并删除，审计 §4；title 仍供
+     describeCommand 的 TOGGLE_HELP 描述用，stationTips/gentleAdvice
+     仍供引擎 helpHints 用——三者保留；图例标题随卡删除） */
   help: {
     title: 'Little hint',
-    /* R6：求助牌里的类别记号图例标题 */
-    iconLegend: 'Card marks',
     gentleAdvice: 'Buy your recipe food first. Then look at fun stuff.',
     /* 各站一句话提示（helpHints 用） */
     stationTips: {
@@ -218,7 +206,7 @@ export const enStrings = {
     tagIngredient: 'Food',
     tagTemptation: 'Fun stuff',
     /* R6：第一次进市场时提示条播一遍类别记号的意思（仅一次） */
-    iconsIntro: 'Card marks: green check = On my list · carrot = Food · star = Fun stuff',
+    /* iconsIntro 已删（审计 B10：记号图例迁入指南第 4 页） */
     /* R6：锁记号的读屏名（暂时拿不到的卡） */
     lockedLabel: "Can't get this yet",
     keyHelp: '←→ pick a card · 1/2/3 pick an action',

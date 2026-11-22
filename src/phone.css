@@ -1444,6 +1444,40 @@
   z-index: 2;
 }
 
+/* 消息减负审计 §6：竖栏顶行 = 指南 ? 钮 + 语言钮（指南在语言钮左侧）；
+   整行接管原语言钮的 sticky 口径（弹窗在场时改随栏滚动，与语言钮
+   旧规则同因：避免压住滑到栏顶的内容）；? 钮 48px 圆钮 ≥ 点按下限 */
+.game-screen--phone-land .phone-rail .phone-rail-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.game-screen--phone-land:has(.popup) .phone-rail .phone-rail-top {
+  position: static;
+}
+.game-screen--phone-land .phone-rail .phone-rail-top .lang-toggle {
+  position: static;
+  align-self: center;
+}
+.phone-guide-btn {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
 /* R6 N2 续：弹窗在场时竖栏必滚动，sticky 开关会压住滑到栏顶的
    内容——实测市场景栏 scrollTop 70 时开关盖住回合卡里的行动日志
    「Tag bought Sticker」右段（∩ ≈ 90×19px）。弹窗期间开关改回
