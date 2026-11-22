@@ -192,6 +192,8 @@ the following restrictions:
   第一枚提示先等 350ms，任一出现后 2.5s 暖窗内兄弟即答，同刻只出一条；
   点按切换、悬停臂出；原组件 gsap 实现未采用，弹出由 `motion` 驱动。
   提示条样式沿用本仓原 ::after 版式（.meta-tip 元素态）。
+  【退役登记，消息减负审计 B20，2026-11-22】WarmTooltip.tsx 已删除、
+  MetaIcon 不再挂提示泡；本条保留作借用沿革，代码已不在仓内。
 - Animated List（滑动选中）→ `src/components/bits/GlideRing.tsx` +
   `src/screens/Game.tsx` `.order-strip`（C8）。借「指示环弹簧滑到
   选中项」机制：选中片语义仍是 .order-chip--next，环为叠加指示，
