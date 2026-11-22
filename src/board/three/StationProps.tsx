@@ -118,17 +118,27 @@ function DrawTaskProps() {
   );
 }
 
-/** ② 菜市场：彩色布棚 + Mini Shop 货架 + Food Kit 食材（体量最大） */
+/** 市场摊位（Kenney Fantasy Town 红棚摊 GLB）：整摊随风极轻微晃，
+ *  找回原条板棚顶的飘动感（幅度远小于布棚，木结构不该大晃） */
+function Stall({ x, phase }: { x: number; phase: number }) {
+  const g = useRef<THREE.Group>(null);
+  useAmbient(85, (t) => {
+    if (g.current) g.current.rotation.x = Math.sin(t * 1.35 + phase) * 0.01;
+  });
+  return (
+    <group ref={g} position={[x, 0, -0.15]}>
+      <Model path="stall-red.glb" scale={1.15} />
+    </group>
+  );
+}
+
+/** ② 菜市场：双红棚摊 + 前柜台食材（体量最大）。原四杆条板棚与三座
+ *  Mini Shop 陈列架已退役——陈列职能由摊位自带柜台接替，前柜台不变 */
 function MarketProps() {
   return (
     <group>
-      {([-1.06, 1.06] as const).map((x) =>
-        ([-0.6, 0.6] as const).map((z) => <Pole key={`${x}${z}`} p={[x, 0, z]} h={1.42} />),
-      )}
-      <Awning w={2.5} d={1.5} y={1.44} colors={[PALETTE.orange, SCENE.tileStation]} />
-      <Model path="display-fruit.glb" position={[-0.62, 0, 0.02]} scale={1.15} />
-      <Model path="display-bread.glb" position={[0.62, 0, 0.02]} scale={1.15} />
-      <Model path="display-small.glb" position={[0.95, 0, -0.4]} rotation-y={-0.35} />
+      <Stall x={-0.6} phase={0} />
+      <Stall x={0.6} phase={2.1} />
       {/* 前柜台：散装食材 + 收银机 + 购物篮 */}
       <B args={[1.05, 0.4, 0.42]} p={[0, 0.2, 0.62]} c={SCENE.wood} />
       <Model path="tomato.glb" position={[-0.3, 0.4, 0.62]} scale={1.4} />
@@ -327,7 +337,7 @@ const PROPS: Record<string, () => JSX.Element> = {
 };
 
 const DIST: Record<string, number> = { market: 1.08 };
-const BLOB: Record<string, number> = { market: 1.9 };
+const BLOB: Record<string, number> = { market: 2.3, cook: 1.8, store: 1.5 };
 
 export function StationProps({ station, shadows }: { station: BoardStation; shadows: boolean }) {
   const Inner = PROPS[station.id];
