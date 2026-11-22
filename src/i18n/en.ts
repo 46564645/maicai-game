@@ -47,9 +47,9 @@ export const enStrings = {
 
   /* 常驻元素 */
   hud: {
-    lapLabel: 'Lap {lap}',
+    /* lapLabel 已删（审计 B3：状态行删除后无引用） */
     lapOf: 'Lap {lap} of {laps}',
-    stationLabel: 'Stop {n} · {name}',
+    /* stationLabel 已删（审计 B3） */
     /* R2-6：市场站浮签站名定稿（与 stationName 的通用名分开，只用于浮签） */
     marketTitle: 'The Market',
     orderLabel: 'Order: ',
@@ -59,7 +59,7 @@ export const enStrings = {
     busDebt: 'To pay later',
     empty: 'empty',
     coin: 'coins',
-    lapCompact: 'Lap {lap}/{laps}',
+    /* lapCompact 已删（审计 B5） */
     botChip: '{name}, {n} coins — tap for details',
     walletWithCoins: 'My wallet, {n} coins',
     /* R10D: a11y names for the pictorial progress cluster + "next up" */
@@ -80,19 +80,18 @@ export const enStrings = {
 
   /* 棋盘与游戏主界面 */
   game: {
-    townAlt: 'Shopping town',
+    /* townAlt 已删（审计 B2）；botTurn 已删（审计 B3） */
     pawnAt: 'at "{name}"',
     yourTurn: 'Your turn',
-    botTurn: "{name}'s turn",
     thinking: 'Thinking…',
     enterStation: 'Go to this stop',
-    enterStationKbd: ' (Enter / Space)',
+    /* enterStationKbd 已删（审计 C6） */
     enterStationHint: 'Go to this stop (Enter / Space)',
     myCoins: 'My coins: {n}',
     botCoins: 'Coins: {n}',
     bought: 'Got',
     walletTitle: 'Wallet & recipe',
-    walletHint: 'Recipe needs {a} more coins · bus fare {b} · {c} free to use',
+    /* walletHint 已删（审计 E5） */
     freeCoins: '{n} coins free to use',
     debtLeft: 'Bus fare still owed: {n}',
   },
@@ -179,7 +178,7 @@ export const enStrings = {
 
   /* 公交站 */
   bus: {
-    announced: 'We said the fare at the start. It is not a punishment.',
+    /* announced 已删（审计 D4） */
     paidDebt: 'Paid the bus fare first',
   },
 
@@ -209,8 +208,7 @@ export const enStrings = {
     /* iconsIntro 已删（审计 B10：记号图例迁入指南第 4 页） */
     /* R6：锁记号的读屏名（暂时拿不到的卡） */
     lockedLabel: "Can't get this yet",
-    keyHelp: '←→ pick a card · 1/2/3 pick an action',
-    lookTitle: 'Look at your recipe card',
+    /* keyHelp 已删（审计 C5）；lookTitle 已删（审计 D7） */
     recipeMissing: 'Still need: {items}',
     recipeDone: 'Your recipe is all set!',
     busTicket: 'Bus ticket',
@@ -220,7 +218,7 @@ export const enStrings = {
     storeMissing: 'Recipe still needs',
     storeAll: 'All food',
     storeHoldLine: '"Maybe later" clip: {item} ({n} coins)',
-    cookPut: 'Put your food on the plate',
+    /* cookPut 已删（审计 D13） */
     /* R10E: pop moments — recipe card tap aria + dish pop hint */
     pocketRecipe: 'Pocket it',
     dishReady: 'Fresh out of the pot!',
@@ -246,7 +244,7 @@ export const enStrings = {
   bubble: {
     swapAsk: '"My {give} for your {want}?"',
     inviteAsk: '"{name} — want to join?"',
-    note: 'No lending or giving coins here.',
+    /* note 已删（审计 C3） */
     fromSuffix: ' · Friends Stop',
     /* 等真人回应提议时浮签卡的完整提议句（团队第 2 轮 ww 定稿）：
        写清谁想用哪件（give=对方的）换你的哪件（want=你的） */
@@ -276,7 +274,7 @@ export const enStrings = {
     swapHint: 'Tap my food, then tap the food you want',
     swapPicked: 'Trade my {give} for {name}\'s {want}',
     swapConfirm: 'Offer a trade',
-    noSwap: 'No lending or giving coins — only trade extra food',
+    /* noSwap 已删（审计 D3） */
   },
 
   /* 随机事件站（05） */
@@ -332,7 +330,7 @@ export const enStrings = {
   /* 结局：开饭 + 流水 + 反思 */
   feast: {
     title: 'Dinner time',
-    subtitle: '3 laps done. Everyone gets a plate on the table.',
+    /* subtitle 已删（审计 E8） */
     plateFull: 'Full plate',
     plateSimple: 'Simple plate',
     plateShadow: 'Next time',
@@ -391,7 +389,7 @@ export const enStrings = {
     waitingBots: 'Waiting for friends…',
     everyoneSaid: 'Everyone has shared',
     /* R10C: options she actually did sort first + get a small badge */
-    personalHint: 'Pick one thing you really did today',
+    /* personalHint 已删（审计 E12） */
     didIt: 'You did it',
     /* R10D: lap-3 forward-looking stem — only for a child who finished the recipe */
     forwardPrompt: 'Next time you shop, what will you do first?',

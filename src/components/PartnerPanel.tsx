@@ -336,7 +336,8 @@ export function PartnerPanel({
             {strings.partner.swapConfirm}
           </Button>
         </div>
-        <p className="panel-keyhelp">{strings.partner.noSwap}</p>
+        {/* 消息减负审计 D3：面板底「不能换金币」规则行删除——换菜
+            面里根本没有金币选项，规则靠界面本身表达 */}
       </div>
     </div>
   );

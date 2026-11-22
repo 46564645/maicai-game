@@ -49,9 +49,9 @@ export const zhStrings: StringsDict = {
   },
 
   hud: {
-    lapLabel: '第 {lap} 圈',
+    /* lapLabel 已删（审计 B3） */
     lapOf: '第 {lap} 圈 / 共 {laps} 圈',
-    stationLabel: '第 {n} 站 · {name}',
+    /* stationLabel 已删（审计 B3） */
     /* R2-6：市场站浮签站名定稿（stationName 通用名是「菜市场摊位」，浮签用「菜市场」） */
     marketTitle: '菜市场',
     orderLabel: '顺序：',
@@ -61,7 +61,7 @@ export const zhStrings: StringsDict = {
     busDebt: '待付夹',
     empty: '空',
     coin: '币',
-    lapCompact: '第{lap}/{laps}圈',
+    /* lapCompact 已删（审计 B5） */
     botChip: '{name}，{n} 币 — 点开看详情',
     walletWithCoins: '我的钱包，{n} 币',
     /* R10D：HUD 图形进度簇（圈点 + 站点格）与「下一位」的无障碍名 */
@@ -81,19 +81,18 @@ export const zhStrings: StringsDict = {
   },
 
   game: {
-    townAlt: '买菜小镇',
+    /* townAlt 已删（审计 B2）；botTurn 已删（审计 B3） */
     pawnAt: '在「{name}」',
     yourTurn: '轮到你了',
-    botTurn: '轮到{name}了',
     thinking: '正在想…',
     enterStation: '进入这一站',
-    enterStationKbd: '（Enter / 空格）',
+    /* enterStationKbd 已删（审计 C6） */
     enterStationHint: '进入这一站（Enter / 空格）',
     myCoins: '我的钱：{n} 币',
     botCoins: '钱：{n} 币',
     bought: '已买',
     walletTitle: '钱包和菜谱',
-    walletHint: '菜谱还差 {a} 币 · 车费 {b} 币 · 还能自由花 {c} 币',
+    /* walletHint 已删（审计 E5） */
     freeCoins: '还能自由花 {n} 币',
     debtLeft: '还欠车费：{n} 币',
   },
@@ -174,7 +173,7 @@ export const zhStrings: StringsDict = {
   },
 
   bus: {
-    announced: '车费一开始就说过啦，不是惩罚。',
+    /* announced 已删（审计 D4） */
     paidDebt: '先付了车费',
   },
 
@@ -203,8 +202,7 @@ export const zhStrings: StringsDict = {
     /* iconsIntro 已删（审计 B10） */
     /* R6：锁记号的读屏名（暂时拿不到的卡） */
     lockedLabel: '暂时拿不到',
-    keyHelp: '←→ 选卡 · 1/2/3 选操作',
-    lookTitle: '看一眼你的菜谱卡',
+    /* keyHelp 已删（审计 C5）；lookTitle 已删（审计 D7） */
     recipeMissing: '还缺：{items}',
     recipeDone: '菜谱买齐啦！',
     busTicket: '车票',
@@ -214,7 +212,7 @@ export const zhStrings: StringsDict = {
     storeMissing: '菜谱还缺的',
     storeAll: '全部食材',
     storeHoldLine: '先等等夹：{item}（{n} 币）',
-    cookPut: '把你的菜放进盘子',
+    /* cookPut 已删（审计 D13） */
     /* R10E：弹出时刻——菜谱卡点按提示 + 成品出锅提示 */
     pocketRecipe: '收进篮子',
     dishReady: '菜出锅啦！',
@@ -239,7 +237,7 @@ export const zhStrings: StringsDict = {
   bubble: {
     swapAsk: '「我的{give}换你的{want}，好吗？」',
     inviteAsk: '「{name}，一起来吗？」',
-    note: '这里不能借钱，也不能送钱。',
+    /* note 已删（审计 C3） */
     fromSuffix: ' · 伙伴站',
     /* 等真人回应提议时浮签卡的完整提议句（团队第 2 轮 ww 定稿）：
        写清谁想用哪件（give=对方的）换你的哪件（want=你的） */
@@ -266,7 +264,7 @@ export const zhStrings: StringsDict = {
     swapHint: '先点我多出来的菜，再点你想换的菜',
     swapPicked: '拿我的{give}换{name}的{want}',
     swapConfirm: '发出交换',
-    noSwap: '不能借钱、不能送钱 — 只能交换多出来的菜',
+    /* noSwap 已删（审计 D3） */
   },
 
   event: {
@@ -314,7 +312,7 @@ export const zhStrings: StringsDict = {
 
   feast: {
     title: '一起开饭',
-    subtitle: '3 圈结束，没有人被淘汰，每个人都有一盘菜上桌',
+    /* subtitle 已删（审计 E8） */
     plateFull: '完整的菜',
     plateSimple: '简单的菜',
     plateShadow: '下次补上',
@@ -369,7 +367,7 @@ export const zhStrings: StringsDict = {
     waitingBots: '等小伙伴说完…',
     everyoneSaid: '大家都说完啦',
     /* R10C：选项按她今天真做到的事排前 + 小标，提示句引导挑真的那件 */
-    personalHint: '挑一件你今天真做过的事说',
+    /* personalHint 已删（审计 E12） */
     didIt: '做到了',
     /* R10D：第 3 圈菜谱已买齐的孩子——问句换成向前看的一句 */
     forwardPrompt: '下次去买菜，你会先做哪一步？',

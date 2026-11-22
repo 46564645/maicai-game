@@ -90,7 +90,7 @@ export function Reflection({
     options.filter((o) => o.id !== FREE_OPTION_ID),
     done,
   );
-  const anyDone = preset.some((o) => done[o.id]);
+  /* anyDone 随 personalHint 行退役（审计 E12，它唯一的消费者） */
   const free = options.find((o) => o.id === FREE_OPTION_ID);
   useEffect(() => {
     if (!pickedId) return;
@@ -227,9 +227,8 @@ export function Reflection({
       ) : (
         humanPending && (
           <div className="reflection-options" ref={optionsRef}>
-            {anyDone && (
-              <p className="reflection-personal">{strings.reflection.personalHint}</p>
-            )}
+            {/* 消息减负审计 E12：个人提示行删除——反思题面 + 选项
+                卡已经把这一步说清 */}
             <Hand
               className="reflection-hand"
               items={optionItems}

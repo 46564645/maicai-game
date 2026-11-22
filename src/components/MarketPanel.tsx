@@ -21,7 +21,7 @@ import type { CardId, Command, GameState } from '../game/types';
 import { Button } from './Button';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
-import { KeyHelp } from './KeyHelp';
+/* KeyHelp 已删（审计 C5） */
 import { KeyHint } from './KeyHint';
 import { CoinBar, CoinMath } from './cards/CoinBar';
 import { cardArtFor } from './cards/cardArt';
@@ -514,7 +514,8 @@ export function MarketPanel({
         {/* 桌面：主操作原地接在状态行之后（与旧版顺序一致）；
             手机横屏：已随卡扇 portal 到浮层，这里不再重复渲染 */}
         {!handFloatEl && actionBlock}
-        <KeyHelp text={strings.panel.keyHelp} />
+        {/* 消息减负审计 C5：面板底键盘帮助行删除——键盘操作统一
+            在新手指南第 2 页讲一次 */}
       </div>
     </div>
   );

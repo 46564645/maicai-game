@@ -137,7 +137,8 @@ export function BusPanel({
       {me.busDebt > 0 && (
         <p className="panel-text">{fmt(strings.game.debtLeft, { n: me.busDebt })}</p>
       )}
-      <p className="panel-keyhelp">{strings.bus.announced}</p>
+      {/* 消息减负审计 D4：面板底广播复读行删除——票面状态 + 欠费行
+          已经把结果说清 */}
     </div>
   );
 }

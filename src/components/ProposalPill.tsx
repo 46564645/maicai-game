@@ -105,12 +105,13 @@ export function ProposalPill({
             {avatar}
           </AnimatedContent>
           <p className="board-await-text">{text}</p>
-          {/* 交互审 U6：气泡被压掉后，它独有的一行不能丢——邀请的
-              分摊说明（inviteSplitNote）与换菜的「不借不送」提醒
-              （bubble.note）随浮签一起出，本卡自此是唯一回应面 */}
-          <p className="board-await-note">
-            {invite ? inviteSplitNote(invite) : strings.bubble.note}
-          </p>
+          {/* 交互审 U6：邀请的分摊说明（inviteSplitNote）随浮签出，
+              本卡是唯一回应面。消息减负审计 C3：换菜侧的「不借不
+              送」提醒行删除——换菜面里根本没有金币选项（与 D3 同
+              理）；邀请侧分摊说明保留（C2） */}
+          {invite && (
+            <p className="board-await-note">{inviteSplitNote(invite)}</p>
+          )}
           <div className="board-await-thumbs" aria-hidden="true">
             {invite ? (
               <ItemThumb id={invite.id} />
