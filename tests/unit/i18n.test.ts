@@ -132,8 +132,9 @@ describe('R6 中英文切换', () => {
     expect(html).toContain('Buy');
     setLang('zh');
     html = renderToStaticMarkup(React.createElement(MarketPanel, { state: s, send: noop }));
-    /* R2-6（ww 定稿）：市场说明句改为卡扇下唯一一句，原长句断言随之更新 */
-    expect(html).toContain('点一张卡，先买菜谱上的菜。');
+    /* 消息减负审计 C7：市场导引句（stallIntro）已删——原 R2-6 的
+       在场断言改为缺席断言；按钮中文样本断言不变 */
+    expect(html).not.toContain('点一张卡，先买菜谱上的菜。');
     expect(html).toContain('先等等');
     expect(html).toContain('买下');
     expect(html).not.toContain('Maybe later');
