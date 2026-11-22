@@ -234,15 +234,7 @@ export const zhStrings: StringsDict = {
     math: '{a} − {b} → {c}',
   },
 
-  /* bot 心里话（R10C：贴着 bot 卡冒出的短理由气泡） */
-  think: {
-    steady: '先买菜谱里的菜',
-    impulsiveHold: '好想要…先放先等等吧',
-    impulsiveBuy: '好想要！就买它',
-    follower: '我也要！',
-    busDebt: '车费先记着，待会还',
-    eventSpend: '惊喜要花币…想想再定',
-  },
+  /* bot 心里话字符串已删（消息减负审计 B11） */
 
   bubble: {
     swapAsk: '「我的{give}换你的{want}，好吗？」',

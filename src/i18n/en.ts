@@ -240,15 +240,7 @@ export const enStrings = {
     math: '{a} − {b} → {c}',
   },
 
-  /* bot 心里话（R10C：贴着 bot 卡冒出的短理由气泡） */
-  think: {
-    steady: 'Recipe food first',
-    impulsiveHold: 'Want it… into "maybe later"',
-    impulsiveBuy: 'I want it! Buying it',
-    follower: 'Me too!',
-    busDebt: 'Fare noted, pay later',
-    eventSpend: 'A surprise costs coins… think',
-  },
+  /* bot 心里话字符串已删（消息减负审计 B11：气泡与 botThink 一并退役） */
 
   /* bot 提议气泡（G4） */
   bubble: {

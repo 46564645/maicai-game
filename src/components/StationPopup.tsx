@@ -176,7 +176,6 @@ export function StationPopup({
   tag,
   aside,
   badge,
-  goal,
   recipe,
   onClose,
   testid,
@@ -187,9 +186,9 @@ export function StationPopup({
   aside?: string;
   /** R2-6：浮签右边的内容角标（如市场「金币 ×N」），渲染在头部右侧 */
   badge?: ReactNode;
-  /** R10D：站点学习目标小片（「练 · …」） */
-  goal?: string;
-  /** R10D：迷你菜谱进度条（食材图标 + 买到 ✓ / 还缺口） */
+  /** R10D：迷你菜谱进度条（食材图标 + 买到 ✓ / 还缺口）。
+   *  消息减负审计 B17：原「练 · …」学习目标小片（goal）已删——
+   *  目标文案是给老师看的元信息，孩子在站里要做的事由面板正文说 */
   recipe?: RecipeStripItem[];
   onClose?: () => void;
   testid?: string;
@@ -218,9 +217,8 @@ export function StationPopup({
             {/* WS3 C15：弹窗标题逐字错峰入场（Split Text 改写，motion；
                 key=text 在 SplitText 内部——换站重播） */}
             <SplitText as="h2" className="popup-title" text={title} />
-            {(goal || (recipe && recipe.length > 0)) && (
+            {recipe && recipe.length > 0 && (
               <div className="popup-sub">
-                {goal && <span className="popup-goal">{goal}</span>}
                 {recipe && recipe.length > 0 && (
                   <span
                     className="popup-recipe"
