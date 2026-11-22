@@ -14,7 +14,7 @@ import { BoardMount } from '../board/BoardMount';
 import { GradualBlur } from '../components/StationPopup';
 import { toBoardView } from '../board/boardModel';
 import { LangToggle } from '../i18n/LangToggle';
-import { cardName, playerDisplayName, stationName } from '../i18n/cardText';
+import { cardName, logTemplateKey, playerDisplayName, stationName } from '../i18n/cardText';
 import { awaitingHumanKind } from '../ui/awaitingHuman';
 import { coinDeltaText, useCoinDelta } from '../ui/useCoinDelta';
 import { AnimatedContent as AnimatedSpan } from '../components/bits/AnimatedContent';
@@ -74,6 +74,19 @@ function avatarIcon(p: Player): string {
 
 /** 站点编号圈字（G2：「② 菜市场摊位」） */
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+
+/* 消息减负审计 §5：Toast 白名单——只有「面板关掉后才揭晓、且是
+   共享结果」的日志模板才进 Toast 队列：拼单成败/退款、换菜结果。
+   真人自己的动作（面板刚显示过）、bot 例行播报（买了/夹了/付车费/
+   抽卡…）、家长站与事件卡日志一律不进；state.log 本身与钱包抽屉
+   的全量日志回看不动，过滤只发生在表现层入口 */
+const TOAST_WHITELIST: ReadonlySet<string> = new Set([
+  'inviteDone',
+  'inviteFail',
+  'inviteRefund',
+  'swapDone',
+  'swapNo',
+]);
 
 export function Game({
   state,
@@ -244,6 +257,15 @@ export function Game({
   // board-log 常驻行已删，shownLog 随之退役，防剧透只剩 Toast 一路
   const eventVeiled =
     humanPending && pd.kind === 'eventOption' && !eventRevealed;
+  /* Toast 实际入队集合：先按防剧透口径去掉未揭晓的事件日志，
+     再按 §5 白名单按模板键过滤（logTemplateKey 复用日志本地化
+     的同一套匹配器，中英模板都认） */
+  const toastEntries = (eventVeiled ? state.log.slice(0, -1) : state.log).filter(
+    (e) => {
+      const key = logTemplateKey(e.text);
+      return key !== null && TOAST_WHITELIST.has(key);
+    },
+  );
   const sub = state.turn?.sub;
 
   /* R10E（§2 天气布景）：新一次天气时刻开始先清布景——
@@ -894,10 +916,7 @@ export function Game({
         )}
       </div>
 
-      <Toast
-        entries={eventVeiled ? state.log.slice(0, -1) : state.log}
-        humanId={state.humanId}
-      />
+      <Toast entries={toastEntries} humanId={state.humanId} />
 
       {phoneLand ? (
         <>
