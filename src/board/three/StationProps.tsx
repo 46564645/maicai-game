@@ -1,8 +1,9 @@
 /**
  * StationProps.tsx —— 8 站道具（ART_3D §1）：摆在站点「街外侧」草地上、面向街道，
- * 菜市场体量最大最显眼。Mini Shop / Food Kit GLB + 同风格程序化几何体混拼，
- * 缺口（公交站牌/小面包车/大手机/小房子/棚子）一律程序化，不混第三套画风。
- * 场景内不放文字。
+ * 菜市场体量最大最显眼。全部 Kenney CC0 GLB（Mini Shop / Food Kit / Car Kit /
+ * City Kit Suburban / Nature Kit / Fantasy Town / Furniture Kit，同一画风家族）
+ * + 少量同风格程序化几何体；仅专属道具（公交站牌、AI 家长大手机）保留程序化，
+ * 不混第三套画风。场景内不放文字。
  */
 import { useRef } from 'react';
 import * as THREE from 'three';
@@ -243,17 +244,17 @@ function ParentProps() {
   );
 }
 
-/** ⑦ 小卖部：小店面（开放柜台 + 货架 + 收银台 + 小棚） */
+/** ⑦ 小卖部：小店屋（Kenney City Kit Suburban type-a GLB）+ 开放柜台。
+ *  原三面盒子墙+木板屋顶+条板小棚已退役：Fantasy Town 的 stall.glb
+ *  试渲染后只是一张摊桌（无墙无顶，读不出「店」），故用郊区小屋 a 型
+ *  （d 型留给做饭站）；小屋自带屋顶，蓝条板棚随之取消（任何高度都会
+ *  与收银机或屋面相切）。货架箱原在墙内，改放屋旁作送货箱堆 */
 function StoreProps() {
   return (
     <group>
-      <B args={[1.2, 0.95, 0.1]} p={[0, 0.48, -0.42]} c={SCENE.islandRim} />
-      <B args={[0.1, 0.95, 0.6]} p={[-0.58, 0.48, -0.12]} c={SCENE.islandRim} />
-      <B args={[0.1, 0.95, 0.6]} p={[0.58, 0.48, -0.12]} c={SCENE.islandRim} />
-      <B args={[1.32, 0.08, 0.85]} p={[0, 1.0, -0.14]} c={SCENE.wood} />
-      <Awning w={1.28} d={0.55} y={0.98} colors={[PALETTE.blue, SCENE.tileStation]} />
+      <Model path="building-type-a.glb" position={[0, 0, -0.38]} scale={1.05} />
       <B args={[1.05, 0.36, 0.34]} p={[0, 0.18, 0.35]} c={SCENE.wood} />
-      <Model path="shelf-boxes.glb" position={[0, 0, -0.18]} scale={0.85} />
+      <Model path="shelf-boxes.glb" position={[0.95, 0, 0.15]} rotation-y={0.35} scale={0.85} />
       <Model path="cash-register-self.glb" position={[0.28, 0.36, 0.33]} scale={0.62} rotation-y={0.1} />
       <Model path="bag.glb" position={[-0.32, 0.36, 0.33]} scale={0.85} />
     </group>
