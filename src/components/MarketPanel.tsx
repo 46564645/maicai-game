@@ -144,16 +144,12 @@ export function MarketPanel({
   state,
   send,
   handFloatEl,
-  onFirstMarketOpen,
 }: {
   state: GameState;
   send: (c: Command) => unknown;
   /** R2-1：手机横屏时卡扇的浮层挂载点（Game 在棋盘区上方提供）；
    *  给了就用 portal 把卡扇送过去浮在压暗棋盘上，桌面不传、原地渲染 */
   handFloatEl?: HTMLElement | null;
-  /** R6（ww 建议）：玩家第一次进市场时回调一次（Game 借此让提示条
-   *  播一遍三枚类别记号的意思）；一次性标记在本组件内落 localStorage */
-  onFirstMarketOpen?: () => void;
 }) {
   const me = state.players.find((p) => p.isHuman)!;
   const sub = state.turn?.sub;
@@ -175,21 +171,9 @@ export function MarketPanel({
     if (selected !== null && !stall.includes(selected)) setSelected(null);
   }, [stall, selected]);
 
-  // R6（ww 建议，马教授准）：第一次进市场 → 让提示条播一遍三枚
-  // 类别记号的意思，仅此一次。标记与语言选择同法存 localStorage
-  // （键 maicai-icons-seen）；存不上（隐私模式等）就每次进市场
-  // 都播——降级为多播，不报错
-  useEffect(() => {
-    if (!onFirstMarketOpen) return;
-    let seen = false;
-    try {
-      seen = window.localStorage.getItem('maicai-icons-seen') === '1';
-      if (!seen) window.localStorage.setItem('maicai-icons-seen', '1');
-    } catch { /* 存储不可用：按未看过处理 */ }
-    if (!seen) onFirstMarketOpen();
-    // 只在面板挂载时判一次
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  /* 消息减负审计 B10：第一次进市场的记号说明 Toast 已删（图例迁入
+     新手指南第 4 页，开局弹一次）——首访回调与 maicai-icons-seen
+     localStorage 标记一并退役 */
 
   // 买下一张后清空选中：摊位可能还摆着同名的一张，留着选中会让人再点一次「买下」
   // 就多买一份（马教授 M3.7 反馈「买了 鱼」出现两次）。再买必须重新点一张卡。

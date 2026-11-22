@@ -18,11 +18,9 @@ export const zhStrings: StringsDict = {
     resetView: '回默认视角',
   },
 
-  tagline: '和伙伴一起去买菜，最后一起做一桌饭',
-
+  /* 开场（消息减负审计 A4/A6：tagline 与 startHint 已删） */
   intro: {
     startButton: '开始',
-    startHint: '点一下就出发！',
     todoHint: '完整玩法马上就来',
     statCards: {
       startCoins: { label: '每人起始', suffix: '币' },
@@ -59,13 +57,9 @@ export const zhStrings: StringsDict = {
     orderLabel: '顺序：',
     wallet: '我的钱包',
     basket: '我的篮子',
-    help: '求助牌',
-    helpAnytime: '随时可举',
     holdClip: '先等等',
     busDebt: '待付夹',
     empty: '空',
-    howTo: '玩法',
-    settings: '设置',
     coin: '币',
     lapCompact: '第{lap}/{laps}圈',
     botChip: '{name}，{n} 币 — 点开看详情',
@@ -106,7 +100,7 @@ export const zhStrings: StringsDict = {
 
   screens: {
     chooseTitle: '选一个你喜欢的角色',
-    chooseHint: '其他三个角色会变成你的小伙伴',
+    /* chooseHint 已删（审计 A9） */
     basketTitle: '我的篮子',
     basketNext: '下一圈',
     others: '小伙伴的篮子',
@@ -143,18 +137,11 @@ export const zhStrings: StringsDict = {
     demoPersonality: '换电脑性格',
     setFlag: '开关',
     close: '关闭',
-    helpTitle: '小提示',
-    helpMissing: '还缺：',
-    helpCoins: '我的钱：{n} 币',
-    helpDebt: '待付夹：{n} 币',
-    helpCanDo: '你可以：',
     noRecipe: '还没有菜谱',
   },
 
   help: {
     title: '小提示',
-    /* R6：求助牌里的类别记号图例标题 */
-    iconLegend: '卡上的记号',
     gentleAdvice: '先买菜谱上的菜，再看小玩意。',
     stationTips: {
       drawTask: '记住菜谱上要买的菜。',
@@ -213,7 +200,7 @@ export const zhStrings: StringsDict = {
     tagIngredient: '食材',
     tagTemptation: '诱惑',
     /* R6：第一次进市场时提示条播一遍类别记号的意思（仅一次） */
-    iconsIntro: '卡上的记号：绿勾 = 菜谱里有 · 胡萝卜 = 食材 · 星星 = 诱惑',
+    /* iconsIntro 已删（审计 B10） */
     /* R6：锁记号的读屏名（暂时拿不到的卡） */
     lockedLabel: '暂时拿不到',
     keyHelp: '←→ 选卡 · 1/2/3 选操作',
