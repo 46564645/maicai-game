@@ -619,6 +619,136 @@
   box-shadow: var(--shadow-lg), var(--inset-light);
 }
 
+/* 新手指南（消息减负审计 §4）：每页 = 标题 + 一句 + 一个大视觉带；
+   正文与旧求助牌同舞台（白卡面），视觉件全部非交互 */
+.popup .guide-page {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 2px solid var(--color-line-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg), var(--inset-light);
+}
+.guide-page-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+.guide-line {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-md);
+  color: var(--color-ink);
+}
+.guide-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.guide-visual--col {
+  flex-direction: column;
+  align-items: stretch;
+}
+.guide-card {
+  width: 92px;
+  flex: none;
+}
+.guide-card .card-view {
+  width: 100%;
+}
+.guide-arrow {
+  font-size: var(--font-size-xl);
+  color: var(--color-muted);
+}
+.guide-sample-btn {
+  pointer-events: none;
+}
+.guide-kbd-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+.guide-kbd-group {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.guide-kbd-group kbd {
+  min-width: 34px;
+  padding: var(--space-1) var(--space-2);
+  text-align: center;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 2px solid var(--color-line);
+  border-bottom-width: 4px;
+  border-radius: 10px;
+}
+.guide-stats {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.guide-stat {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  border: 2px solid var(--color-line-soft);
+  border-radius: var(--radius-card);
+}
+.guide-stat b {
+  font-size: var(--font-size-lg);
+  color: var(--color-ink);
+}
+.guide-stat i {
+  font-style: normal;
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+.guide-clips {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.guide-clip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min-size);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid var(--color-line);
+  border-radius: 999px;
+}
+.guide-clip--debt {
+  background: color-mix(in srgb, var(--color-accent-yellow) 22%, var(--color-surface));
+}
+.guide-legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.guide-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
 /* 菜市场：6 卡横排（竖屏 3×2） */
 .stall-grid {
   display: grid;

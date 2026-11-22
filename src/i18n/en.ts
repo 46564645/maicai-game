@@ -171,6 +171,24 @@ export const enStrings = {
     },
   },
 
+  /* 新手指南（消息减负审计 §4：开局弹一次 + 右上角重开，共 4 页；
+     每页一个大视觉 + 最多一句短句；步点不带文字标签） */
+  guide: {
+    open: 'Guide',
+    title: 'Guide',
+    back: 'Back',
+    next: 'Next',
+    done: "Let's go",
+    jobTitle: 'Your job',
+    jobLine: 'Follow your recipe and buy all its food.',
+    buyTitle: 'Tap and buy',
+    buyLine: 'Tap a card, then tap Buy.',
+    coinsTitle: 'Watch coins',
+    coinsLine: 'The bar does the math; clips can help.',
+    marksTitle: 'Card marks',
+    marksLine: 'Marks tell you what each card is.',
+  },
+
   /* 公交站 */
   bus: {
     announced: 'We said the fare at the start. It is not a punishment.',
