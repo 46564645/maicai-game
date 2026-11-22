@@ -168,6 +168,24 @@ export const zhStrings: StringsDict = {
     },
   },
 
+  /* 新手指南（消息减负审计 §4：开局弹一次 + 右上角重开，共 4 页；
+     每页一个大视觉 + 最多一句短句；步点不带文字标签） */
+  guide: {
+    open: '指南',
+    title: '指南',
+    back: '上一步',
+    next: '下一步',
+    done: '出发啦',
+    jobTitle: '你的任务',
+    jobLine: '照着菜谱，把要买的菜买齐。',
+    buyTitle: '点卡买菜',
+    buyLine: '先点一张卡，再点买下。',
+    coinsTitle: '看好金币',
+    coinsLine: '金币条会算账，两个夹子能帮忙。',
+    marksTitle: '卡上记号',
+    marksLine: '记号会告诉你这是什么卡。',
+  },
+
   bus: {
     announced: '车费一开始就说过啦，不是惩罚。',
     paidDebt: '先付了车费',
