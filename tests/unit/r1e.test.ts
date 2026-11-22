@@ -400,9 +400,12 @@ describe('round-2 HUD batch (source assertions)', () => {
     expect(enDict).toContain("marketTitle: 'The Market'");
     expect(zhDict).toContain("marketTitle: '菜市场'");
   });
-  it('R2-12 单一信息源：overlay 不再有轮次文字，board-log 与 Toast 同口径本地化', () => {
+  it('R2-12 单一信息源：overlay 不再有轮次文字（消息减负 B6：board-log 常驻行已删）', () => {
     expect(gameTsx).not.toContain('board-status');
-    expect(gameTsx).toContain('localizeLogText(shownLog.text)');
+    /* 审计 B6：board-log 删除——事件只走 Toast/钱包日志抽屉，
+       原「board-log 与 Toast 同口径本地化」断言随面退役（断言渲染
+       元件本身消失；源码注释里仍会提到该类名作沿革说明） */
+    expect(gameTsx).not.toContain('className="board-log"');
     expect(gameTsx).toContain('data-testid="action-primary"');
   });
   it('提议浮签（R2 定稿）：文案写清提议内容 + Yes/No 按钮走既有回应命令', () => {

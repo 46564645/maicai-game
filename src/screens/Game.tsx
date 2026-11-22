@@ -14,15 +14,16 @@ import { BoardMount } from '../board/BoardMount';
 import { GradualBlur } from '../components/StationPopup';
 import { toBoardView } from '../board/boardModel';
 import { LangToggle } from '../i18n/LangToggle';
-import { cardName, localizeLogText, playerDisplayName, stationGoal, stationName } from '../i18n/cardText';
+import { cardName, playerDisplayName, stationName } from '../i18n/cardText';
 import { awaitingHumanKind } from '../ui/awaitingHuman';
 import { coinDeltaText, useCoinDelta } from '../ui/useCoinDelta';
 import { AnimatedContent as AnimatedSpan } from '../components/bits/AnimatedContent';
 import { GlideRing } from '../components/bits/GlideRing';
-import { SplitText } from '../components/text/SplitText';
+/* SplitText 顶栏标题已删（消息减负审计 B1：标题在开场页说过） */
 import { lapGainOf } from '../ui/lapGain';
-import { botThinkLine } from '../ui/botThink';
-import { botTrait } from '../ui/botTrait';
+/* botThink 心里话气泡已删（消息减负审计 B11：bot 动作改由卡上
+   actedStamp + 钱包/日志抽屉承载） */
+/* botTrait 随心里话气泡描边退役（B11）；性格全词仍在 ProfileCard */
 import { nextActorId } from '../ui/nextActor';
 import { spotlightInfo } from '../ui/spotlight';
 import { fastForwardBotTurn } from '../ui/botTiming';
@@ -239,12 +240,10 @@ export function Game({
   const humanPending = state.turn?.turnPhase === 'act' && pendingPid === state.humanId;
   const lastLog = state.log[state.log.length - 1];
   // R10C：人类玩家的事件卡还盖着时，最后一条日志就是剧透——
-  // toast 与 board-log 一律跳过它（引擎 log 本身不动）
+  // toast 一律跳过它（引擎 log 本身不动）。消息减负审计 B6：
+  // board-log 常驻行已删，shownLog 随之退役，防剧透只剩 Toast 一路
   const eventVeiled =
     humanPending && pd.kind === 'eventOption' && !eventRevealed;
-  const shownLog = eventVeiled
-    ? (state.log[state.log.length - 2] ?? null)
-    : lastLog;
   const sub = state.turn?.sub;
 
   /* R10E（§2 天气布景）：新一次天气时刻开始先清布景——
@@ -452,11 +451,9 @@ export function Game({
     !introPhase && !!(awaitKind && awaitFrom && awaitProposal);
 
   const renderBotSlot = (b: (typeof bots)[number]) => {
-    // R10C（education #3）：bot 心里话气泡——最新一条日志归它时，
-    // 用 spend.kind + 性格映成一句短理由（复用日志时序，不加事件）
-    // R10D（education #5）：第 2 圈起气泡只留「先等等」（botThink 内判）
-    const think = botThinkLine(b, lastLog, state.lap);
-    const trait = botTrait(b);
+    /* 消息减负审计 B11：bot 心里话气泡删除——它复读日志原文，bot
+       刚做了什么改由 BotCard 的 actedStamp（卡图+币数）与 Toast
+       白名单承载；trait 变量随气泡描边一并退役 */
     return (
       <div className="bot-slot" key={b.id}>
         <BotCard
@@ -470,19 +467,6 @@ export function Game({
           }
           onOpen={openBotSpot}
         />
-        {think && (
-          /* F32（WS5）：心里话气泡弹入收编为 AnimatedContent 'pop'
-             ——原 think-pop keyframe 删除；key 挂日志 id 照播重播 */
-          <AnimatedContent
-            variant="pop"
-            className={
-              'think-bubble' + (trait ? ` think-bubble--${trait.key}` : '')
-            }
-            key={lastLog.id}
-          >
-            {think}
-          </AnimatedContent>
-        )}
         {proposal && proposalFrom?.id === b.id && !pillMounted && (
           <SpeechBubble
             from={proposalFrom}
@@ -562,16 +546,14 @@ export function Game({
     ? ['（', '）']
     : ['(', ')'];
 
-  // 「进入这一站 + 最近一条日志」——桌面/平板放进棋盘 overlay；
-  // 手机横屏放进右竖栏顶部。
+  // 「进入这一站」——桌面/平板放进棋盘 overlay；手机横屏放进右竖栏顶部。
   // R2-12（团队第 2 轮）：同一句话一个画面只说一次——轮到谁只标在
   // 该玩家的角落卡（高光/thinking 态），这里不再有 Your turn /
-  // Zip's turn 轮次文字；事件只走浮签/提示条，日志行保留一行且与
-  // Toast 同口径本地化（R2 一致性）。「Go to this stop」保留为底部
-  // 居中橙色浮动药丸（.board-enter，见 board.css）。
+  // Zip's turn 轮次文字。「Go to this stop」保留为底部居中橙色浮动
+  // 药丸（.board-enter，见 board.css）。消息减负审计 B2：两处分支头
+  // 的 .board-town 小镇说明行已删（3D 小镇自明）。
   const boardOverlay = introPhase ? (
     <>
-      <p className="board-town">{strings.game.townAlt}</p>
       {pendingPid === state.humanId && (
         /* WS1 A8：全场唯一 Specular 光丸——边缘镜面流光跟着指针走；
            WebGL2 不可用退回普通橙丸，reduced-motion 只出静态帧。
@@ -606,7 +588,6 @@ export function Game({
     </>
   ) : (
     <>
-      <p className="board-town">{strings.game.townAlt}</p>
       {awaitKind && awaitFrom && awaitProposal && (
         /* 等真人回应提议的浮签卡（团队第 2 轮 ww 定稿）：写清提议
            内容 + 两件菜图 + Yes/No 药丸按钮，挂在棋盘中央（手机横屏
@@ -623,12 +604,8 @@ export function Game({
           }
         />
       )}
-      {shownLog && (
-        <p className="board-log" aria-live="polite">
-          {/* 与 Toast 同口径：引擎烘焙的英文槽位名按当前语言重渲染 */}
-          {localizeLogText(shownLog.text)}
-        </p>
-      )}
+      {/* 消息减负审计 B6：board-log 常驻日志行删除——事件只走
+          Toast（白名单）与钱包抽屉全量日志，棋盘上方不再常驻一行字 */}
     </>
   );
 
@@ -646,7 +623,8 @@ export function Game({
     />
   );
 
-  // R10D（education #6）：弹窗头部副行——学习目标小片 + 迷你菜谱进度条
+  // R10D（education #6）：弹窗头部副行——迷你菜谱进度条（B17 后
+  // 只剩进度条：图标 + ✓ 的行动信息，保留）
   const recipeStrip: RecipeStripItem[] | undefined = human.recipeId
     ? getRecipe(human.recipeId)?.ingredientIds.map((id) => ({
         id,
@@ -657,9 +635,9 @@ export function Game({
 
   /* R2-6（团队第 2 轮）：市场站浮签定稿——站名用定稿短名
      （② The Market / ② 菜市场），右边挂金币角标 ×N（N = 还能买的
-     张数，取 market 子状态既有 buysLeft，不新造计数）；「Practice:
-     notice temptations」练习标签从顶部撤掉，挪进「How to play」
-     （HelpCard 已加当前站练习行）。其他站浮签维持原口径不动。 */
+     张数，取 market 子状态既有 buysLeft，不新造计数）。消息减负
+     审计 B17：其余站头部的「练 · …」目标小片一并删除（见
+     StationPopup），浮签只剩站名 + 市场角标。 */
   const isMarket = station.id === 'market';
   const marketBuysLeft = sub?.kind === 'market' ? sub.buysLeft : null;
 
@@ -670,7 +648,6 @@ export function Game({
       <StationPopup
         title={`${CIRCLED[state.stationIndex] ?? state.stationIndex + 1} ${isMarket ? strings.hud.marketTitle : stationName(station.id)}`}
         testid={`panel-${station.id}`}
-        goal={isMarket ? undefined : stationGoal(station.id)}
         recipe={recipeStrip}
         badge={
           isMarket && marketBuysLeft !== null ? (
@@ -766,8 +743,8 @@ export function Game({
     >
       {!phoneLand && (
         <header className="game-topbar">
-          {/* WS3 C15：标题逐字错峰入场（Split Text 改写，motion） */}
-          <SplitText as="h1" className="game-title" text={strings.title} />
+          {/* 消息减负审计 B1：顶栏游戏标题删除——标题只在开场页出现
+              一次，顶栏只剩右上角动作区（指南入口 + 语言钮） */}
           <div className="game-topbar-actions">
             {/* 消息减负审计 A13/A14/§6：指南入口全游戏唯一、只在右上角。
                 禁用「设置」占位项删（点了没反应的钮比没有更糟）；旧
@@ -932,39 +909,15 @@ export function Game({
           <div className="phone-weather-float" ref={setWeatherFloatEl} />
           {/* 左上：一圈小头像排（第几圈 + 3 个电脑人，点头像展开详情） */}
           <div className="phone-bots">
-            <span className="phone-lap">
-              {fmt(strings.hud.lapCompact, { lap: state.lap, laps: gameConfig.laps })}
-            </span>
+            {/* 消息减负审计 B5：phone-lap「第X/Y圈」文字删除——与桌面
+                同口径，圈数只看旁边的进度簇（圈点 + 站点格） */}
             {/* R10D（UI #8）：圈点 + 站点格进度簇，贴在小头像排前 */}
             {progressCluster}
             {bots.map((b) => {
-              const trait = botTrait(b);
               const isNext = nextId === b.id;
               return (
                 <span className="phone-bot-wrap" key={b.id}>
-                  {/* R10C：心里话气泡也贴到手机小头像上；R10D 起按圈数撤
-                      （botThink 内部判 lap），气泡描边按人配色（性格
-                      小徽已撤——全词性格只在点头像的高光卡里） */}
-                  {(() => {
-                    const t = botThinkLine(b, lastLog, state.lap);
-                    /* F32（WS5）：手机气泡收编 AnimatedContent——'pop-x'
-                       自带 translateX(-50%) 居中；最右一片右缘锚定走
-                       'pop'（无横移，对应旧 think-pop-phone-end） */
-                    return t ? (
-                      <AnimatedContent
-                        variant={
-                          b === bots[bots.length - 1] ? 'pop' : 'pop-x'
-                        }
-                        className={
-                          'think-bubble think-bubble--phone' +
-                          (trait ? ` think-bubble--${trait.key}` : '')
-                        }
-                        key={lastLog.id}
-                      >
-                        {t}
-                      </AnimatedContent>
-                    ) : null;
-                  })()}
+                  {/* 消息减负审计 B11：手机小头像上的心里话气泡一并删除 */}
                   <button
                     type="button"
                     className={
