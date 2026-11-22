@@ -106,7 +106,8 @@ export function CookPanel({
         data-testid="cook-stage"
         onClick={skipDishWait}
       >
-        {/* 大锅/盘：食材卡飞进来，成品菜从这里长出来 */}
+        {/* 无描绘舞台：食材卡飞进来，成品菜从这里长出来——只展示
+            菜品图本身（业主令 2026-11-22：去掉画的盘子） */}
         <div className="cook-pan" ref={panRef} aria-hidden="true">
           {/* F16（WS5）：成品菜入场收编为 AnimatedContent 'scale'，
               延迟照吃 dishDelay（食材全落锅后弹出来） */}
