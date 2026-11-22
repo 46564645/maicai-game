@@ -1587,8 +1587,11 @@ button.card-view:focus-visible {
 /* ==========================================================================
    做饭/开饭/反思：组装飞入 + 盘卡弹入 + foil 闪光 + 反思选择卡扇
    ========================================================================== */
-/* R10C（play #2）：大锅 + 食材飞锅 + 成品长出 + 蒸汽两朵 */
+/* R10C（play #2）：食材飞锅 + 成品长出 + 蒸汽两朵 */
 /* R1-E2：成品卡出现前的等待段可点击跳过（点舞台立即出卡） */
+/* 业主令（2026-11-22）：舞台不再画锅/盘——原 .cook-pan 椭圆描边 +
+   内环被读成一只画出来的盘子，效果不好；现只留无描绘的定位舞台
+   （尺寸/中心不变，飞锅落点与蒸汽锚点照旧），只展示菜品图本身 */
 .cook-stage--waiting {
   cursor: pointer;
 }
@@ -1607,12 +1610,6 @@ button.card-view:focus-visible {
   justify-content: center;
   width: 168px;
   height: 110px;
-  border-radius: 50% / 58% 58% 42% 42%;
-  background: var(--color-surface-dim);
-  border: 3px solid var(--color-ink);
-  box-shadow:
-    var(--shadow-sm),
-    inset 0 0 0 6px var(--color-surface);
 }
 .cook-line {
   display: flex;
@@ -1653,18 +1650,18 @@ button.card-view:focus-visible {
 }
 /* 成品菜：全部食材落锅后从锅心弹出来（--dish-delay 由组件算好）。
    F16（WS5）：入场收编为 CookPanel 里的 AnimatedContent 'scale'
-   包装（delay 吃 dishDelay）——原 cook-dish-in keyframe 删除 */
+   包装（delay 吃 dishDelay）——原 cook-dish-in keyframe 删除。
+   业主令（2026-11-22）：去掉画的盘子——原 88px 圆盘（50% 圆角 +
+   墨线描边 + 白底 + cover 圆裁）整幅废止；现只把菜品图本身
+   contain 直落舞台（与开饭盘卡 .plate-art 同口径）。集齐时的
+   card-foil 扫光是全卡通用的高光时刻，不在此列 */
 .cook-dish {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid var(--color-ink);
-  background: var(--color-surface);
+  width: 132px;
+  height: 100px;
 }
 .cook-dish.card-foil::after {
   /* foil 闪光跟着成品走：成品落位后再扫（原 380ms 叠加 dishDelay） */
@@ -1673,7 +1670,8 @@ button.card-view:focus-visible {
 .cook-dish-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  display: block;
 }
 .cook-dish-icon {
   font-size: 44px;
