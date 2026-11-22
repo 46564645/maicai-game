@@ -137,8 +137,16 @@ function Tree({
   );
 }
 
-/** 小云朵：棉花糖状，慢慢漂（ART_3D §8.6）。
- *  R10E：drift=风天加速（tint=雨天染灰）由天气布景驱动 */
+/** 小云朵：棉花糖状，匀速横漂、绕回重入（ART_3D §8.6）。
+ *  R10E：drift=风天加速（tint=雨天染灰）由天气布景驱动。
+ *  业主令（2026-11-22）：云要一直动——原地正弦摆动（±1.3 内往返）
+ *  改为持续单向漂移：以 CLOUD_SPEED×drift 匀速向 +x 漂，越过
+ *  +CLOUD_WRAP 从 −CLOUD_WRAP 绕回重入，永不停；高度仍是小幅
+ *  正弦浮沉，大小/相对位置不变。漂移量按 tick 积分（dt 钳 0.5s
+ *  防卡顿跳步），天气切换只改漂速、不跳位。 */
+const CLOUD_WRAP = 20; // 天空横界：x ∈ [−20, 20)，跨度 40
+const CLOUD_SPEED = 0.3; // 基础漂速（世界单位/秒，约 133 秒横穿）
+
 function Cloud({
   p,
   s,
@@ -151,11 +159,17 @@ function Cloud({
   tint?: string;
 }) {
   const g = useRef<THREE.Group>(null);
+  const off = useRef(0);
+  const lastT = useRef(-1);
   useAmbient(110, (t) => {
-    if (g.current) {
-      g.current.position.x = p[0] + Math.sin(t * 0.1 * drift + p[2]) * 1.3 * drift;
-      g.current.position.y = p[1] + Math.sin(t * 0.16 * drift + p[0]) * 0.3;
-    }
+    if (!g.current) return;
+    const dt = lastT.current < 0 ? 0 : Math.min(t - lastT.current, 0.5);
+    lastT.current = t;
+    off.current += dt * CLOUD_SPEED * drift;
+    const span = CLOUD_WRAP * 2;
+    const raw = p[0] + off.current + CLOUD_WRAP;
+    g.current.position.x = (((raw % span) + span) % span) - CLOUD_WRAP;
+    g.current.position.y = p[1] + Math.sin(t * 0.16 * drift + p[0]) * 0.3;
   });
   return (
     <group ref={g} position={[p[0], p[1], p[2]]} scale={[s, s * 0.62, s]}>
@@ -406,7 +420,7 @@ export function Scene({
       {/* 地面花草灌木栅栏（ART §9.7：沿路撒满、不留大片空白） */}
       <Flora density={flags.flora} shadows={shadows} />
 
-      {/* 两朵小云：压扁的圆球拼的棉花糖云，慢慢漂给天空一点活气。
+      {/* 两朵小云：压扁的圆球拼的棉花糖云，匀速横漂绕回给天空一点活气。
           R10E：风天漂快三倍 + 追加一朵低掠云；雨天云染灰 */}
       <Cloud
         p={[-10.5, 5.2, -8]}
