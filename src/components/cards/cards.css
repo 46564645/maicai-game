@@ -551,7 +551,9 @@ button.card-view:focus-visible {
   min-height: 0;
 }
 
-/* 聚焦/选中：立直 + 上浮 + 放大 6%；相邻两卡让位。
+/* 聚焦/选中：立直 + 上浮 + 放大 6%。相邻卡不让位、不位移——
+   2026-11-22 业主指令：选中一张牌，旁边的牌不要散开，原位不动
+   （原「相邻两卡让位」±--fan-push 兄弟位移规则已删）。
    hover 效果只在真·指针设备上开（R10C motion #5：触屏 sticky hover
    会让卡悬在半放大态甩不掉，平板首触用户看不懂） */
 .hand-item:focus-within,
@@ -564,24 +566,6 @@ button.card-view:focus-visible {
     transform: rotate(0deg) translateY(calc(var(--hand-lift) * -1)) scale(1.06);
     z-index: 10;
   }
-  .hand-item:hover + .hand-item {
-    transform: rotate(var(--fan-rot)) translateY(var(--fan-drop))
-      translateX(var(--fan-push));
-  }
-  .hand-item:has(+ .hand-item:hover) {
-    transform: rotate(var(--fan-rot)) translateY(var(--fan-drop))
-      translateX(calc(var(--fan-push) * -1));
-  }
-}
-.hand-item:focus-within + .hand-item,
-.hand-item--sel + .hand-item {
-  transform: rotate(var(--fan-rot)) translateY(var(--fan-drop))
-    translateX(var(--fan-push));
-}
-.hand-item:has(+ .hand-item:focus-within),
-.hand-item:has(+ .hand-item--sel) {
-  transform: rotate(var(--fan-rot)) translateY(var(--fan-drop))
-    translateX(calc(var(--fan-push) * -1));
 }
 
 /* 拖拽中的卡抬到所有兄弟之上（hand-item 才有层叠上下文话语权） */
@@ -2265,27 +2249,9 @@ button.card-view:focus-visible {
     transform: rotate(0deg) translateY(-10px) scale(1.03);
     z-index: 10;
   }
-  .stall-hand .hand-item:hover + .hand-item {
-    transform: rotate(calc(var(--fan-rot) * 0.35))
-      translateY(calc(var(--fan-drop) * 0.5)) translateX(var(--fan-push));
-  }
-  .stall-hand .hand-item:has(+ .hand-item:hover) {
-    transform: rotate(calc(var(--fan-rot) * 0.35))
-      translateY(calc(var(--fan-drop) * 0.5))
-      translateX(calc(var(--fan-push) * -1));
-  }
 }
-.stall-hand .hand-item:focus-within + .hand-item,
-.stall-hand .hand-item--sel + .hand-item {
-  transform: rotate(calc(var(--fan-rot) * 0.35))
-    translateY(calc(var(--fan-drop) * 0.5)) translateX(var(--fan-push));
-}
-.stall-hand .hand-item:has(+ .hand-item:focus-within),
-.stall-hand .hand-item:has(+ .hand-item--sel) {
-  transform: rotate(calc(var(--fan-rot) * 0.35))
-    translateY(calc(var(--fan-drop) * 0.5))
-    translateX(calc(var(--fan-push) * -1));
-}
+/* 摊位扇同样不让位：选中/悬停时相邻卡保持基础扇形位（2026-11-22
+   业主指令，同上方通用手牌）——原 ±--fan-push 兄弟位移规则已删 */
 
 /* 选中卡整张抬起之外还要变亮（R2-16）：轻提亮强化选中感。
    R6 起不可打卡已不再变灰（Part 1.4），原「选中恢复全亮」的三条
