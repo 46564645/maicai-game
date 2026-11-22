@@ -183,7 +183,7 @@ function PartnerProps() {
   );
 }
 
-/** ④ 公交站：站牌 + 橙色小面包车（Car Kit 未下载，方块拼一辆） */
+/** ④ 公交站：站牌 + 小面包车（Kenney Car Kit GLB，原方块拼车身已退役） */
 function BusProps() {
   return (
     <group>
@@ -193,26 +193,14 @@ function BusProps() {
         <circleGeometry args={[0.13, 20]} />
         <meshPhysicalMaterial color={SCENE.tileStation} {...PLASTIC} />
       </mesh>
-      {/* 面包车：圆角车身 + 浅色窗带（比车身宽一档才看得出）+ 四轮 */}
-      <group position={[0.35, 0, 0.15]} rotation-y={0.15}>
-        <B args={[1.0, 0.44, 0.46]} p={[0, 0.36, 0]} c={PALETTE.orange} r={0.12} />
-        <B args={[0.7, 0.18, 0.54]} p={[-0.08, 0.44, 0]} c={SCENE.windowBlue} r={0.06} />
-        <B args={[0.12, 0.2, 0.4]} p={[0.52, 0.4, 0]} c={SCENE.windowBlue} r={0.03} />
-        <B args={[0.34, 0.32, 0.46]} p={[0.56, 0.26, 0]} c={SCENE.busCab} r={0.1} />
-        {(
-          [
-            [-0.32, 0.24],
-            [0.38, 0.24],
-            [-0.32, -0.24],
-            [0.38, -0.24],
-          ] as [number, number][]
-        ).map(([x, z], i) => (
-          <mesh key={i} position={[x, 0.11, z]} rotation-x={Math.PI / 2} castShadow>
-            <cylinderGeometry args={[0.11, 0.11, 0.07, 14]} />
-            <meshPhysicalMaterial color={PALETTE.ink} roughness={0.9} metalness={0} />
-          </mesh>
-        ))}
-      </group>
+      {/* 面包车：模型长轴沿 z、车头朝 +z；转 π/2 后车头朝 +x（与原方块车
+          同位同向），scale 0.45 → 长 1.24 / 高 0.61（原拼车约 1.23 / 0.58） */}
+      <Model
+        path="van.glb"
+        position={[0.35, 0, 0.15]}
+        rotation-y={Math.PI / 2 + 0.15}
+        scale={0.45}
+      />
     </group>
   );
 }
