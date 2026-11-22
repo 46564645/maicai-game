@@ -58,6 +58,7 @@ SOFTWARE.
 
 素材清单见 `/workspace/maicai-3d-assets/ASSETS.md`（各包 License.txt 已核对为 CC0）。
 **M4.5.2 已拷入 GLB 到 `public/models/`**（共 30 个文件，约 2.4MB；M4.5.3 已把各包 `Textures/colormap.png` 内嵌进对应 GLB）。
+**2026-11-22「方块拼道具替换」再补入 10 个 GLB**（共 40 个文件）：Car Kit / City Kit Suburban / Nature Kit / Fantasy Town Kit / Furniture Kit，替换公交站面包车、做饭站房子与圆桌、小卖部店屋、菜市场棚子、岛缘树与栅栏；新增文件同样按 M4.5.3 做法把 colormap 内嵌进 GLB（Nature/Furniture 两包本无贴图）。
 **M4.5.5 再补入各包源贴图 `colormap.png` 到 `public/models/textures/{mini-characters,mini-shop,food-kit}/colormap.png`**（Kenney CC0，与 GLB 内嵌为同一张分色图集；build 后随 dist 一并发出，可在 `./models/textures/<包>/colormap.png` 加载）：
 
 | 包 | 来源 | 许可 | 已拷文件与用途 |
@@ -65,9 +66,12 @@ SOFTWARE.
 | Kenney Mini Characters 2.0 | https://kenney.nl/assets/mini-characters | CC0 | `character-female-a/-c`、`character-male-a/-b`：4 个棋子（身体换玩家色，脸保留） |
 | Kenney Mini Shop 2.1 | https://kenney.nl/assets/mini-shop | CC0 | `display-fruit/-bread/-small`、`shopping-basket`、`cash-register(-self)`、`gacha-machine`、`shelf-boxes`：菜市场货架与收银、扭蛋机、小卖部货架 |
 | Kenney Food Kit 2.0 | https://kenney.nl/assets/food-kit | CC0 | `tomato/egg/leek/cabbage/broccoli/carrot/mushroom/meat-raw/fish/cheese/popsicle/ice-cream/bag`：摊位食材与诱惑品；`pot/pan/bowl/plate-dinner/cup`：回家做饭的饭桌 |
-| Kenney City Kit (Suburban) | https://kenney.nl/assets/city-kit-suburban | CC0 | 「家」站点小房子（未拷入，本步用程序化几何体） |
-| Kenney Car Kit | https://kenney.nl/assets/car-kit | CC0 | 公交站小车（未拷入，用方块拼的同风格面包车） |
-| Kenney Mini Forest | https://kenney.nl/assets/mini-forest | CC0 | 树/石头点缀（未拷入，用程序化棒棒糖树/圆锥树） |
+| Kenney City Kit (Suburban) 2.0 | https://kenney.nl/assets/city-kit-suburban | CC0 | `building-type-d`：做饭站小房子（自带烟囱）；`building-type-a`：小卖部店屋（2026-11-22 拷入，原程序化盒子房退役） |
+| Kenney Car Kit 3.1 | https://kenney.nl/assets/car-kit | CC0 | `van`：公交站面包车（2026-11-22 拷入，colormap 已内嵌进 GLB；原方块拼面包车退役） |
+| Kenney Nature Kit 2.1 | https://kenney.nl/assets/nature-kit | CC0 | `tree-oak`、`tree-pine`、`tree-default`、`tree-detailed`：岛缘四角树与伙伴站小树；`fence-simple`：伙伴站/家门口栅栏段（2026-11-22 拷入；该包 GLB 无贴图、纯材质色） |
+| Kenney Fantasy Town Kit 2.0 | https://kenney.nl/assets/fantasy-town-kit | CC0 | `stall-red`：菜市场红棚摊位 ×2（2026-11-22 拷入，colormap 已内嵌进 GLB） |
+| Kenney Furniture Kit 2.0 | https://kenney.nl/assets/furniture-kit | CC0 | `table-round`：做饭站门口圆桌（2026-11-22 拷入；无贴图、纯材质色） |
+| Kenney Mini Forest | https://kenney.nl/assets/mini-forest | CC0 | 树/石头点缀（未拷入；树的角色已由 Nature Kit 顶替，石头保留程序化） |
 | KayKit Board Game Bits | https://kaylousberg.itch.io/board-game-bits | CC0 1.0 | 硬币等（如拷入） |
 
 感谢 Kenney（www.kenney.nl）与 Kay Lousberg 的无偿 CC0 素材。
