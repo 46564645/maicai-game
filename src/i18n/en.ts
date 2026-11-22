@@ -185,7 +185,7 @@ export const enStrings = {
   /* 站点面板（M3.2 正式面板） */
   panel: {
     /* R2-6（ww 定稿）：卡扇下方唯一一句说明（原长句+教练句已撤） */
-    stallIntro: 'Tap a card. Get your recipe food first.',
+    /* stallIntro 已删（审计 C7） */
     /* R10D: lap-2 short form; the line is gone entirely on lap 3 */
     stallIntroShort: 'Tap a card, then pick',
     selected: 'Picked: {item} {n} coins',

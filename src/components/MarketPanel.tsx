@@ -19,12 +19,12 @@ import { cardName } from '../i18n/cardText';
 import { adjacentDupCounts } from '../ui/dupBadges';
 import type { CardId, Command, GameState } from '../game/types';
 import { Button } from './Button';
-import { CardIcon } from './CardIcon';
+/* CardIcon 随 MissingIcon 退役（审计 C8） */
 import { CardView } from './CardView';
 /* KeyHelp 已删（审计 C5） */
 import { KeyHint } from './KeyHint';
 import { CoinBar, CoinMath } from './cards/CoinBar';
-import { cardArtFor } from './cards/cardArt';
+/* cardArtFor 随 MissingIcon 退役（审计 C8） */
 import { Hand } from './cards/Hand';
 import { MetaIcon, metaIconLabel, type MetaIconKind } from './cards/MetaIcon';
 import { PendingChip } from './cards/PendingChip';
@@ -45,21 +45,7 @@ function cardInfo(id: CardId) {
   };
 }
 
-/** 缺菜小图标（R2-6）：卡扇下方说明句左边的缩略——有插画用插画，
- *  没有回退图标圆衬（与 CardView 美术区同一口径），不再文字列缺菜名 */
-function MissingIcon({ id }: { id: CardId }) {
-  const info = cardInfo(id);
-  const art = cardArtFor(id);
-  return (
-    <span className="stall-guide-icon" title={info.name}>
-      {art ? (
-        <img src={art} alt="" draggable={false} />
-      ) : (
-        <CardIcon icon={info.icon} />
-      )}
-    </span>
-  );
-}
+/* MissingIcon 缺菜小图标已随审计 C8 删除（只服务于已删的图标排） */
 
 /** 一张摊卡：drag 层 + PlayableGlow + TiltCard(检视倾斜/glare) + CardView */
 function StallCard({
@@ -285,7 +271,7 @@ export function MarketPanel({
   const w = walletSummary(state, me.id);
 
   const stallHand = (
-    <Hand className="stall-hand" items={handItems} ariaLabel={strings.panel.stallIntro} />
+    <Hand className="stall-hand" items={handItems} ariaLabel={strings.hud.marketTitle} />
   );
 
   // R2-6（ww 定稿）：面板顶部文字层全撤（原说明长句/短句、教练句、
@@ -305,28 +291,21 @@ export function MarketPanel({
   const selName = sel?.name ?? '';
   const stallGuide = (
     <div className="stall-guide">
-      {/* R6 N3：≤700 浮层里栏内弹窗头签让位隐藏，站名由导引句带
+      {/* R6 N3：≤700 浮层里栏内弹窗头签让位隐藏，站名由导引行带
           （.stall-guide-station 只在 ≤700 浮层中显示，CSS 控制；
           站名与 Game 头签同源 strings.hud.marketTitle + 圈号 ②） */}
       <span className="stall-guide-station" aria-hidden="true">
         {'\u2461'} {strings.hud.marketTitle} ·{' '}
       </span>
-      {missing.length > 0 && (
-        <span className="stall-guide-icons" aria-hidden="true">
-          {missing.map((id) => (
-            <MissingIcon key={id} id={id} />
-          ))}
+      {/* 消息减负审计 C7/C8（§7 风险项，独立提交）：未选卡时的
+          stallIntro 导引句删除（开局指南第 2 页已讲「先点一张卡」，
+          面板里再说一遍是复读）；缺菜图标排删除（与弹窗头菜谱
+          进度条同一信息）。选中读数（C9）保留：记号 + 卡名 + 类别 */}
+      {selCatIcon && (
+        <span className="stall-guide-text">
+          <MetaIcon kind={selCatIcon} /> {selName} — {metaIconLabel(selCatIcon)}
         </span>
       )}
-      <span className="stall-guide-text">
-        {selCatIcon ? (
-          <>
-            <MetaIcon kind={selCatIcon} /> {selName} — {metaIconLabel(selCatIcon)}
-          </>
-        ) : (
-          strings.panel.stallIntro
-        )}
-      </span>
     </div>
   );
 

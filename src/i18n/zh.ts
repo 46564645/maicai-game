@@ -179,7 +179,7 @@ export const zhStrings: StringsDict = {
 
   panel: {
     /* R2-6（ww 定稿）：卡扇下方唯一一句说明（原长句+教练句已撤） */
-    stallIntro: '点一张卡，先买菜谱上的菜。',
+    /* stallIntro 已删（审计 C7） */
     /* R10D：第 2 圈起说明收成短句；第 3 圈整句撤掉 */
     stallIntroShort: '点卡，再选怎么做',
     selected: '选中：{item} {n} 币',
