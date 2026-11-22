@@ -81,22 +81,13 @@ function Awning({ w, d, y, colors }: { w: number; d: number; y: number; colors: 
   );
 }
 
-/** 棒棒糖树（Mini Forest 未下载，同风格程序化） */
+/** 伙伴站小树（Kenney Nature Kit 橡树 GLB，原棒棒糖树已退役）：
+ *  标定 1.15 → 高 ≈1.41（原拼树总高 ≈1.53·s，此处 s=0.9 调用 → ≈1.27） */
 function LollyTree({ p, s = 1 }: { p: V3; s?: number }) {
+  const eff = 1.15 * s;
   return (
-    <group position={p} scale={s}>
-      <mesh position-y={0.42} castShadow>
-        <cylinderGeometry args={[0.08, 0.11, 0.85, 10]} />
-        <meshPhysicalMaterial color={SCENE.trunk} {...PLASTIC} />
-      </mesh>
-      <mesh position-y={1.05} castShadow>
-        <sphereGeometry args={[0.48, 16, 12]} />
-        <meshPhysicalMaterial color={SCENE.leaf} {...PLASTIC} />
-      </mesh>
-      <mesh position={[0.3, 0.78, 0.12]} castShadow>
-        <sphereGeometry args={[0.26, 14, 10]} />
-        <meshPhysicalMaterial color={SCENE.leaf} {...PLASTIC} />
-      </mesh>
+    <group position={p}>
+      <Model path="tree-oak.glb" position={[0, 0.05 * eff, 0]} rotation-y={0.7} scale={eff} />
     </group>
   );
 }
