@@ -304,9 +304,7 @@ export const zhStrings: StringsDict = {
     /* R10C：对话优先——家长形象名 + 示范对话 + 句首启口片 */
     parentName: 'AI 家长',
     echoLine: '{item} ✓ 说清楚了',
-    demoTag: '示范',
-    demoTip: '像这样说，就可以',
-    demoSkip: '跳过示范',
+    /* demoTag/demoTip/demoSkip 已删（审计 E2） */
     starters: ['我想买…', '我还差…', '下次我先…'],
   },
 

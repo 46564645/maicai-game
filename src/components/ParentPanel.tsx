@@ -165,9 +165,9 @@ export function ParentPanel({
   } | null>(null);
   const flyTimer = useRef<number | null>(null);
   /* R10C（play #3 / education #2）：离线脚本里「已说清」那条要回声孩子
-     自己的答句（发令时记下展示句）；示范对话可跳过（demoOff） */
+     自己的答句（发令时记下展示句）。示范对话（demoOff）已随审计
+     E2 整体删除 */
   const [echoes, setEchoes] = useState<Record<number, string>>({});
-  const [demoOff, setDemoOff] = useState(false);
   // 最新版 liveAnswer 的引用：飞行结束时回调仍用点击后的新闭包
   const liveAnswerRef = useRef<
     ((answer: ParentAnswer, displayText: string) => void) | null
@@ -560,13 +560,7 @@ export function ParentPanel({
     <div className="panel-body">
       <ParentHero />
       <div ref={offlineChatRef}>
-        <ChatHistory
-          d={d}
-          aiText={lastAi}
-          echoes={echoes}
-          demo={d.step === 0 && !d.offerSettle && !demoOff}
-          onDemoSkip={() => setDemoOff(true)}
-        />
+        <ChatHistory d={d} aiText={lastAi} echoes={echoes} />
       </div>
       <p className="panel-subtitle">
         {fmt(strings.parent.questionOf, { a: step + 1, b: questions.length })}
@@ -644,20 +638,16 @@ function StarterChips({ onUse }: { onUse: (s: string) => void }) {
 
 /** 聊天气泡：AI 家长提问在左，已答清的问题右侧回孩子的答句 + ✓；
  *  系统提示不进聊天区（消息减负审计 E1：原居中小字灰行已删）；
- *  R10C：Q1 前插一段可跳过的「示范」对话（家长问 → 孩子这样答） */
+ *  R10C 的 Q1 示范对话已随审计 E2 删除 */
 function ChatHistory({
   d,
   aiText,
   echoes = {},
-  demo = false,
-  onDemoSkip,
 }: {
   d: ParentDialog;
   aiText?: string;
   /** 每步孩子自己的答句（面板侧记，引擎不改） */
   echoes?: Record<number, string>;
-  demo?: boolean;
-  onDemoSkip?: () => void;
 }) {
   const questions = cards.parentStation.questions;
   const upto = Math.min(d.step, questions.length - 1);
@@ -679,25 +669,11 @@ function ChatHistory({
           <p className="chat-bubble chat-bubble--ai">
             <TextType text={parentQuestionText(qq)} />
           </p>
-          {/* 示范：第一问还没答时，先演一遍「像这样说，就可以」 */}
-          {demo && i === 0 && (
-            <span className="chat-demo">
-              <span className="chat-demo-tag">{strings.parent.demoTag}</span>
-              <p className="chat-bubble chat-bubble--me chat-bubble--demo">
-                {parentOptionLabel(qq.options[0])}
-              </p>
-              <span className="chat-demo-tip">{strings.parent.demoTip}</span>
-              {onDemoSkip && (
-                <button
-                  type="button"
-                  className="chat-demo-skip"
-                  onClick={onDemoSkip}
-                >
-                  {strings.parent.demoSkip}
-                </button>
-              )}
-            </span>
-          )}
+          {/* 消息减负审计 E2（§7 风险项，独立提交）：第一问前的
+              「示范」对话块（示范标签 + 示范答句 + 提示 + 跳过钮，
+              共 4 个消息件）整体删除——第一题的题面 + 选项卡 +
+              pickHint 已经把「点一张卡回答」说清，示范是在孩子
+              回答前先替他答一遍，属可删的教学冗余 */}
           {(i < upto || (i === upto && d.offerSettle)) && (
             <p className="chat-bubble chat-bubble--me">
               {echoes[i] !== undefined
