@@ -94,18 +94,9 @@ export function WalletDrawer({
                   </p>
                 ),
               },
-              {
-                key: 'wallet-hint',
-                node: (
-                  <p className="wallet-line wallet-line--hint">
-                    {fmt(strings.game.walletHint, {
-                      a: w.missingCost,
-                      b: w.busDebt,
-                      c: Math.max(0, w.freeEstimate),
-                    })}
-                  </p>
-                ),
-              },
+              /* 消息减负审计 E5：钱包底的算式复述行（wallet-hint）
+                 删除——同一屏已有金币条三段 + 逐行日志，第三次复述
+                 同一笔账删；日志/夹/欠费行保留（E6） */
             ]}
           />
         </section>

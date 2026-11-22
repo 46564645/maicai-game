@@ -27,7 +27,7 @@ import type { WeatherMomentPhase } from '../ui/weatherMoment';
 import type { CardId, Command, GameState } from '../game/types';
 import { CardIcon } from './CardIcon';
 import { CardView } from './CardView';
-import { KeyHelp } from './KeyHelp';
+/* KeyHelp 已删（审计 C5） */
 import { WeatherSpinner } from './WeatherSpinner';
 import { AnimatedContent } from './motion/AnimatedContent';
 import { FadeContent } from './motion/FadeContent';
@@ -448,7 +448,7 @@ export function EventPanel({
               items={[spendCard, freeCard]}
               ariaLabel={strings.event.choose}
             />
-            <KeyHelp text={strings.panel.keyHelp} />
+            {/* 消息减负审计 C5：键盘帮助行删除（统一进指南第 2 页） */}
           </div>
         </>
       )}

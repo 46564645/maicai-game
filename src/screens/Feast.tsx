@@ -162,7 +162,8 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
     <main className="intro-shell" data-testid="screen-feast">
       {/* WS3 C15：屏幕级标题——错峰 + Blur Text 焦点回落 */}
       <BlurText as="h1" className="intro-title intro-title--sm" text={strings.feast.title} />
-      <p className="screen-note">{strings.feast.subtitle}</p>
+      {/* 消息减负审计 E8：标题下副标题行删除——四只盘子 + 账本
+          本身就是这一屏的内容 */}
       <div className="feast-table">
         {(state.plates ?? []).map((plate, i) => {
           const p = state.players.find((x) => x.id === plate.playerId)!;

@@ -8,7 +8,7 @@ import { cards } from '../data/cards';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
 import { cardName } from '../i18n/cardText';
-import { ShinyTextOnce } from './bits/ShinyTextOnce';
+/* ShinyTextOnce 随结果文字行退役（审计 D10） */
 import type { CardId } from '../game/types';
 
 export function WeatherSpinner({ weatherId }: { weatherId: CardId | null }) {
@@ -51,13 +51,9 @@ export function WeatherSpinner({ weatherId }: { weatherId: CardId | null }) {
           ))}
         </div>
       </div>
-      {/* WS3 C17：结果词 sheen 扫光（Shiny Text vendored，motion 驱动；
-          单次扫过、reduced-motion 无扫光） */}
-      <p className="weather-result">
-        <ShinyTextOnce speed={2.2} delay={0.7}>
-          {fmt(strings.event.spunTo, { name: landed ? cardName(landed.id) : '' })}
-        </ShinyTextOnce>
-      </p>
+      {/* 消息减负审计 D10：转盘下的结果文字行删除——落点天气由
+          转盘高亮 + 随后的天气布景说清；读屏口径保留在根节点
+          aria-label（上方 spunTo） */}
     </div>
   );
 }

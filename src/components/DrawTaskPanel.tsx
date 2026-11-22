@@ -151,7 +151,8 @@ export function DrawTaskPanel({
     <>
       {ghost}
       <div className="panel-body">
-        <p className="panel-text">{strings.panel.lookTitle}</p>
+        {/* 消息减负审计 D7：确认分支的「看一眼你的任务卡」标题行删除
+            ——任务卡本体 + 主按钮已经说清这一步 */}
         {/* F23（WS5）：任务卡翻面亮出收编为 FlipCard reveal
             （motion + SPRING_FLIP，原 card-flip keyframe 删除） */}
         <FlipCard

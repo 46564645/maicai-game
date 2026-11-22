@@ -417,12 +417,11 @@ export function ParentPanel({
           <p className="chat-bubble chat-bubble--ai">
             <TextType text={parentQuestionText(questions[0])} />
           </p>
+          {/* 消息减负审计 E1：系统行（chat-system）不再渲染——那是
+              日志口吻的复述，与 Toast/日志同源；聊天区只留家长与
+              孩子两个说话人。sys 气泡在此直接跳过 */}
           {live.bubbles.map((b, i) =>
-            b.who === 'sys' ? (
-              <p key={i} className="chat-system">
-                {b.text}
-              </p>
-            ) : (
+            b.who === 'sys' ? null : (
               <p key={i} className={`chat-bubble chat-bubble--${b.who}`}>
                 {b.who === 'ai' ? <TextType text={b.text} /> : b.text}
               </p>
@@ -438,8 +437,10 @@ export function ParentPanel({
           {fmt(strings.parent.questionOf, {
             a: Math.min(live.turns + 1, questions.length),
             b: questions.length,
-          })}{' '}
-          · {strings.parent.pickHint}
+          })}
+          {/* 消息减负审计 E3：「点一张卡回答」只在第一题出现，
+              之后每题复读删除；进度（第几问）保留 */}
+          {live.turns === 0 && <> · {strings.parent.pickHint}</>}
         </p>
         <div ref={fanRef}>
           <OptionFan
@@ -506,7 +507,8 @@ export function ParentPanel({
   // 绝不放进 AI 气泡，单独用居中小字灰行展示（ADAPTATION 第 8 条）
   const mine = state.log.filter((e) => e.playerId === me.id);
   const lastAi = [...mine].reverse().find((e) => e.asAi)?.text;
-  const lastSystem = [...mine].reverse().find((e) => !e.asAi)?.text;
+  /* 消息减负审计 E1：系统行（lastSystem）不再取——ChatHistory 的
+     chat-system 渲染已删，日志复述不进聊天区 */
 
   const submitText = (e: FormEvent) => {
     e.preventDefault();
@@ -522,7 +524,7 @@ export function ParentPanel({
     return (
       <div className="panel-body">
         <ParentHero />
-        <ChatHistory d={d} aiText={lastAi} systemText={lastSystem} echoes={echoes} />
+        <ChatHistory d={d} aiText={lastAi} echoes={echoes} />
         {/* 交互审 U7：卡面结算钮原文「That's all (get 1 coin)」把命令
             和报酬塞进一只按钮——钮面只留命令（parent.settleBtn），
             +1 币的事实平铺成钮上方一行普通文字；朗读仍用卡面全句 */}
@@ -561,15 +563,15 @@ export function ParentPanel({
         <ChatHistory
           d={d}
           aiText={lastAi}
-          systemText={lastSystem}
           echoes={echoes}
           demo={d.step === 0 && !d.offerSettle && !demoOff}
           onDemoSkip={() => setDemoOff(true)}
         />
       </div>
       <p className="panel-subtitle">
-        {fmt(strings.parent.questionOf, { a: step + 1, b: questions.length })} ·{' '}
-        {strings.parent.pickHint}
+        {fmt(strings.parent.questionOf, { a: step + 1, b: questions.length })}
+        {/* 消息减负审计 E3：pickHint 只在第一题出现 */}
+        {d.step === 0 && <> · {strings.parent.pickHint}</>}
       </p>
       <div ref={fanRef}>
         <OptionFan
@@ -641,19 +643,17 @@ function StarterChips({ onUse }: { onUse: (s: string) => void }) {
 }
 
 /** 聊天气泡：AI 家长提问在左，已答清的问题右侧回孩子的答句 + ✓；
- *  系统提示（如「小禾 去找 AI 家长聊了聊」）走居中小字灰行，不进气泡；
+ *  系统提示不进聊天区（消息减负审计 E1：原居中小字灰行已删）；
  *  R10C：Q1 前插一段可跳过的「示范」对话（家长问 → 孩子这样答） */
 function ChatHistory({
   d,
   aiText,
-  systemText,
   echoes = {},
   demo = false,
   onDemoSkip,
 }: {
   d: ParentDialog;
   aiText?: string;
-  systemText?: string;
   /** 每步孩子自己的答句（面板侧记，引擎不改） */
   echoes?: Record<number, string>;
   demo?: boolean;
@@ -669,11 +669,7 @@ function ChatHistory({
   }, [d.step, d.offerSettle, aiText]);
   return (
     <div className="chat" data-testid="parent-chat" ref={ref}>
-      {systemText && (
-        <p className="chat-system" data-testid="chat-system" aria-live="polite">
-          {systemText}
-        </p>
-      )}
+      {/* 消息减负审计 E1：原 chat-system 系统行渲染已删 */}
       <p className="chat-bubble chat-bubble--ai">
         <TextType text={parentIntro()} />
       </p>

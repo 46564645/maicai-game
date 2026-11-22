@@ -19,7 +19,7 @@ import { panelHintFor } from '../ui/supportLevel';
 import type { CardId, Command, GameState } from '../game/types';
 import { Button } from './Button';
 import { CardView } from './CardView';
-import { KeyHelp } from './KeyHelp';
+/* KeyHelp 已删（审计 C5） */
 import { CoinBar } from './cards/CoinBar';
 import { Hand } from './cards/Hand';
 import { PlayableGlow } from './cards/PlayableGlow';
@@ -299,7 +299,7 @@ export function StorePanel({
         >
           {strings.panel.endTurn}
         </Button>
-        <KeyHelp text={strings.panel.keyHelp} />
+        {/* 消息减负审计 C5：键盘帮助行删除（统一进指南第 2 页） */}
       </div>
     </div>
   );

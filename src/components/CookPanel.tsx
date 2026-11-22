@@ -97,7 +97,8 @@ export function CookPanel({
 
   return (
     <div className="panel-body">
-      <p className="panel-text">{strings.panel.cookPut}</p>
+      {/* 消息减负审计 D13：「把菜放进盘子」说明行删除——盘子与菜卡
+          本身就是说明 */}
 
       <div
         className={

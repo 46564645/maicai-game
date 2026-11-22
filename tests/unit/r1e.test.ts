@@ -268,9 +268,11 @@ describe('phone primary buttons (E7)', () => {
   it('.phone-turn 内 kbd 提示不渲染盒', () => {
     expect(phoneCss).toContain('.phone-turn .btn-kbd-hint {\n  display: none;\n}');
   });
-  it('Game：board-enter 主文案与 kbd 提示已拆成同级盒', () => {
+  it('Game：board-enter 主文案独立成盒（消息减负 C6：kbd 后缀已删）', () => {
     expect(gameTsx).toContain('board-enter-label');
-    expect(gameTsx).toContain('strings.game.enterStationKbd');
+    /* 审计 C6：进站钮的 (Enter / Space) 后缀删除，键盘说明统一进
+       新手指南第 2 页——原 enterStationKbd 在场断言随面退役 */
+    expect(gameTsx).not.toContain('enterStationKbd');
   });
 });
 

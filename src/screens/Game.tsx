@@ -2,7 +2,7 @@
  * Game.tsx —— G1 主界面：顶条 + 8 站环路棋盘 + bot 左2右1 + 圈序卡 +
  * 底部真人区（菜谱/钱包/先等等/待付/求助牌）+ 站点弹窗宿主。
  * 弹窗按 pendingDecision 分派正式面板（DrawTask/Market/Bus/Cook/Store），
- * 未做面板的站回退 AutoPanel；bot→真人提议用 SpeechBubble 锚在对应小卡下。
+ * 未做面板的站回退 AutoPanel；bot→真人提议只走 ProposalPill 浮签。
  */
 import { useEffect, useRef, useState } from 'react';
 import { cards, getIngredient, getRecipe } from '../data/cards';
@@ -42,9 +42,9 @@ import { ParentPanel } from '../components/ParentPanel';
 import { PartnerPanel } from '../components/PartnerPanel';
 import { ProposalPill } from '../components/ProposalPill';
 import { RecipeCard } from '../components/RecipeCard';
-import { SpeechBubble } from '../components/SpeechBubble';
+/* SpeechBubble 已删（消息减负审计 C4：提议只由 ProposalPill 承载） */
 import { FadeContent } from '../components/motion/FadeContent';
-import { RotatingText } from '../components/RotatingText';
+/* RotatingText 随进站钮键位后缀退役（C6）；vendored 件保留在库中 */
 import { PopupOutlet, StationPopup } from '../components/StationPopup';
 import type { RecipeStripItem } from '../components/StationPopup';
 import { StorePanel } from '../components/StorePanel';
@@ -200,11 +200,9 @@ export function Game({
     const rail = railRef.current;
     if (!rail) return;
     // 有提议浮签时滚到浮签（ww 定稿的第一回应面：文案+两件菜图+
-    // Yes/No）；没有浮签时滚到气泡；否则钉到栏底露出主按钮
+    // Yes/No）；否则钉到栏底露出主按钮（C4 后气泡分支已无对象）
     if (!scrollRailToPill(rail)) {
-      const bubble = rail.querySelector('.speech-bubble');
-      if (bubble) bubble.scrollIntoView({ block: 'end' });
-      else rail.scrollTop = rail.scrollHeight;
+      rail.scrollTop = rail.scrollHeight;
     }
     lastScrollHeight.current = rail.scrollHeight;
   }, [railKey]);
@@ -464,13 +462,10 @@ export function Game({
     ? state.players.find((p) => p.id === awaitProposal.from)
     : proposalFrom;
 
-  /* 交互审 U6：浮签卡（ProposalPill）挂载时，它就是唯一的回应面——
-     角落气泡（SpeechBubble）整颗压掉。旧版手机横屏时浮签（随
-     boardOverlay 进右竖栏）与气泡（proposalEl 紧随其后）同栏并存，
-     同一个问题两种问法、两对 Yes/No。气泡只在本卡未挂载时作副入口。
-     与下方 boardOverlay 里浮签的渲染条件逐字同口径（非 intro 段）。 */
-  const pillMounted =
-    !introPhase && !!(awaitKind && awaitFrom && awaitProposal);
+  /* 交互审 U6 → 消息减负审计 C4：浮签卡（ProposalPill）是唯一的
+     回应面——角落气泡（SpeechBubble）已整体删除，不再有「浮签未
+     挂载时气泡作副入口」的第二路径；原 pillMounted 闩锁随气泡的
+     最后一个消费者一并退役，浮签渲染直接用 await 三件套判据 */
 
   const renderBotSlot = (b: (typeof bots)[number]) => {
     /* 消息减负审计 B11：bot 心里话气泡删除——它复读日志原文，bot
@@ -489,19 +484,8 @@ export function Game({
           }
           onOpen={openBotSpot}
         />
-        {proposal && proposalFrom?.id === b.id && !pillMounted && (
-          <SpeechBubble
-            from={proposalFrom}
-            proposal={proposal}
-            onRespond={(accept) =>
-              send(
-                proposal.kind === 'swap'
-                  ? { type: 'RESPOND_SWAP', proposalId: proposal.id, accept }
-                  : { type: 'RESPOND_INVITE', proposalId: proposal.id, accept },
-              )
-            }
-          />
-        )}
+        {/* 消息减负审计 C4：角落提议气泡删除——提议只有 ProposalPill
+            一个回应面（桌面挂棋盘中央、手机随 boardOverlay 进竖栏） */}
       </div>
     );
   };
@@ -557,16 +541,8 @@ export function Game({
   // 提议气泡自带两个按钮，不再开站点弹窗
   const showPopup = humanPending && pd.kind !== 'swapResponse';
 
-  /* WS4 D4：按键小提示（` (Enter / Space)`）走 RotatingText——括号里
-     的键名逐个轮换（≥3s 一条），串本身（含括号）照旧从 i18n 读。
-     声明在 boardOverlay 之前：下方 JSX 创建时即求值，不能放后面 */
-  const kbdHintKeys = strings.game.enterStationKbd
-    .replace(/[()（）\s]/g, '')
-    .split('/')
-    .filter(Boolean);
-  const kbdParens = strings.game.enterStationKbd.includes('（')
-    ? ['（', '）']
-    : ['(', ')'];
+  /* 消息减负审计 C6：进站钮上的 (Enter / Space) 键位后缀删除——
+     键盘操作统一在新手指南第 2 页讲一次，钮面只剩行动词 */
 
   // 「进入这一站」——桌面/平板放进棋盘 overlay；手机横屏放进右竖栏顶部。
   // R2-12（团队第 2 轮）：同一句话一个画面只说一次——轮到谁只标在
@@ -587,23 +563,12 @@ export function Game({
           data-key={1}
           onClick={() => send({ type: 'ACK' })}
         >
-          {/* R1-E7：主文案与 kbd 提示拆成两个同级盒——旧结构把提示
-              内联在文案 span 里，手机栏隐藏提示后文案的折行盒仍按
-              「文案+提示」一起算，曾量到文字 76 > 按钮 72 的溢出；
-              拆开后手机栏内只剩主文案一个盒（提示在 .phone-turn 里
-              直接 display:none，见 phone.css），折行只由主文案决定 */}
+          {/* R1-E7 的拆盒结构保留（主文案独立成盒，折行只由主文案
+              决定）；C6 后钮内只剩主文案一个盒 */}
           <span className="board-enter-label">
             <ShinyText color="#1E1E2A" shineColor="#ffffff">
               {strings.game.enterStation}
             </ShinyText>
-          </span>
-          {/* WS4 D4：括号里的键名轮换（≥3s 一条）；无键盘环境整颗
-              仍由 .btn-kbd-hint 的既有规则藏掉 */}
-          <span className="btn-kbd-hint" aria-hidden="true">
-            {' '}
-            {kbdParens[0]}
-            <RotatingText texts={kbdHintKeys} rotationInterval={3000} />
-            {kbdParens[1]}
           </span>
         </SpecularPill>
       )}
@@ -631,19 +596,8 @@ export function Game({
     </>
   );
 
-  const proposalEl = proposal && proposalFrom && !pillMounted && (
-    <SpeechBubble
-      from={proposalFrom}
-      proposal={proposal}
-      onRespond={(accept) =>
-        send(
-          proposal.kind === 'swap'
-            ? { type: 'RESPOND_SWAP', proposalId: proposal.id, accept }
-            : { type: 'RESPOND_INVITE', proposalId: proposal.id, accept },
-        )
-      }
-    />
-  );
+  /* 消息减负审计 C4：手机竖栏里的第二份提议气泡（proposalEl）随
+     SpeechBubble 一并删除——手机端提议走 boardOverlay 内的浮签 */
 
   // R10D（education #6）：弹窗头部副行——迷你菜谱进度条（B17 后
   // 只剩进度条：图标 + ✓ 的行动信息，保留）
@@ -1027,7 +981,6 @@ export function Game({
               <LangToggle />
             </div>
             <div className="phone-turn">{boardOverlay}</div>
-            {proposalEl}
             {popupEl}
           </aside>
 
