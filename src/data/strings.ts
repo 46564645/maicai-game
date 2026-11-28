@@ -16,8 +16,59 @@ import { getLang } from '../i18n/store';
 
 export type { StringsDict } from '../i18n/types';
 
-function activeDict(): typeof enStrings {
-  return getLang() === 'zh' ? (zhStrings as unknown as typeof enStrings) : enStrings;
+/* RB2 batch1（车票两步流）新增文案 —— src/i18n 两本字典不可改，
+   补丁字典只放本文件：en/zh 两棵子树叶子路径一一对应，按当前语言
+   深合并进 activeDict()，经同一代理供所有引用方读取。 */
+const overlay = {
+  en: {
+    bus: {
+      board: 'Get on the bus',
+      undo: 'Undo',
+      undoHint: 'Paid — tap the ticket to take it back',
+      fareMath: '{a} − {b} = {c}',
+      fareLeft: '{n} left',
+      fareOwe: '{n} coins goes into "to pay later"',
+    },
+    log: {
+      busRefund: '{name} got {n} coins of bus fare back',
+    },
+  },
+  zh: {
+    bus: {
+      board: '上车',
+      undo: '撤回',
+      undoHint: '付了币，点车票可以拿回来',
+      fareMath: '{a} − {b} = {c}',
+      fareLeft: '还剩 {n} 币',
+      fareOwe: '还差 {n} 币记进待付夹',
+    },
+    log: {
+      busRefund: '{name}拿回了 {n} 币车费',
+    },
+  },
+};
+export type StringsOverlay = typeof overlay.en;
+
+function mergeOverlay<T extends object, E extends object>(base: T, extra: E): T & E {
+  const out: Record<string, unknown> = { ...base };
+  for (const [k, v] of Object.entries(extra)) {
+    const b = out[k];
+    out[k] =
+      b !== null && typeof b === 'object' && v !== null && typeof v === 'object'
+        ? mergeOverlay(b as Record<string, unknown>, v as Record<string, unknown>)
+        : v;
+  }
+  return out as T & E;
+}
+
+const dictEn = mergeOverlay(enStrings, overlay.en);
+const dictZh = mergeOverlay(
+  zhStrings as unknown as typeof enStrings,
+  overlay.zh as unknown as StringsOverlay,
+);
+
+function activeDict(): typeof enStrings & StringsOverlay {
+  return getLang() === 'zh' ? dictZh : dictEn;
 }
 
 function resolvePath(path: readonly string[]): unknown {
@@ -89,7 +140,7 @@ function makeProxy(path: readonly string[]): unknown {
   return proxy;
 }
 
-export const strings = makeProxy([]) as typeof enStrings;
+export const strings = makeProxy([]) as typeof enStrings & StringsOverlay;
 
 export function coinWord(n: number): string {
   if (getLang() === 'zh') return '币';

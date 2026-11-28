@@ -105,7 +105,7 @@ export function initialSub(id: StationId): StationSub {
         declinedSwaps: [],
       };
     case 'bus':
-      return { kind: 'bus' };
+      return { kind: 'bus', paid: null };
     case 'event':
       return { kind: 'event', weatherId: null, eventCardId: null };
     case 'parent':
@@ -243,7 +243,10 @@ export function computePending(state: GameState): PendingDecision {
         ? { kind: 'proposeSwap', playerId: actor }
         : { kind: 'inviteResponse', proposalId: inviteProposalId(state, actor), playerId: actor };
     case 'bus':
-      return { kind: 'payBus', playerId: actor };
+      // 已付未上车 → 等 BOARD_BUS / UNDO_BUS_PAY；未付 → 等 PAY_BUS
+      return sub.paid
+        ? { kind: 'boardBus', playerId: actor }
+        : { kind: 'payBus', playerId: actor };
     case 'event':
       return { kind: 'eventOption', playerId: actor };
     case 'parent': {

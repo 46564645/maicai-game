@@ -505,6 +505,7 @@ export function Game({
       );
       break;
     case 'payBus':
+    case 'boardBus':
       panel = <BusPanel state={state} send={send} />;
       break;
     case 'storeTurn':

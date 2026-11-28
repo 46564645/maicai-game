@@ -162,6 +162,8 @@ export function availableCommands(state: GameState): Command[] {
   if (state.turn?.turnPhase === 'intro' || pd.kind === 'ack') return [{ type: 'ACK' }];
   if (pd.kind === 'drawRecipe') return [{ type: 'DRAW_RECIPE' }];
   if (pd.kind === 'payBus') return [{ type: 'PAY_BUS' }];
+  // BOARD_BUS 须在首位：bots/simulate 取 cmds[0] 直接上车，UNDO 只给真人手动用
+  if (pd.kind === 'boardBus') return [{ type: 'BOARD_BUS' }, { type: 'UNDO_BUS_PAY' }];
   if (pd.kind === 'swapResponse') {
     return [
       { type: 'RESPOND_SWAP', proposalId: pd.proposalId, accept: true },
@@ -308,6 +310,8 @@ const CMD_LABELS: Record<Command['type'], string> = {
   RESPOND_SWAP: 'Answer a trade',
   RESPOND_INVITE: 'Answer a buy-together',
   PAY_BUS: 'Pay the bus fare',
+  BOARD_BUS: 'Get on the bus',
+  UNDO_BUS_PAY: 'Take the bus fare back',
   CHOOSE_EVENT_OPTION: 'Pick what to do',
   PARENT_BEGIN: 'Talk to your parent',
   PARENT_SKIP: 'Not this time',

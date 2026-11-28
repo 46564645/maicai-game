@@ -84,8 +84,8 @@ describe('整局流程', () => {
 
   it('RESTART：回到开场，币与状态重置', () => {
     let s = jumpTo(boot(), 1, 3);
-    s = run(s, { type: 'PAY_BUS' });
-    s = run(s, { type: 'RESTART' });
+    s = run(s, { type: 'PAY_BUS' }); // RB2 两步流：付款后停在 boardBus 待决
+    s = run(s, { type: 'RESTART' }); // RESTART 是全局命令，两步流中途也可重来
     expect(s.phase).toBe('intro');
     expect(s.log).toHaveLength(0);
     for (const p of s.players) {
