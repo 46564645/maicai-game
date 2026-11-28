@@ -284,6 +284,16 @@ export function useDragPlay<T>(opts: UseDragPlayOptions<T>): UseDragPlay {
         setDragging(true);
         const el = elRef.current;
         if (el) el.style.transition = 'none';
+        /* RB2 修复（车票 tap 失灵）：捕获推迟到真起拖才上——pointerdown 即
+           setPointerCapture 会把随后的 click 重定向到拖拽壳（最近公共祖先），
+           吞掉按钮 onClick，票/卡的「点一下」路径全哑；点按不捕获 → click
+           正常落回按钮；起拖后再捕获，拖越出元素时 move/up 事件照样连续。
+           拖后的 click 仍由 onClickCapture 吞掉（语义不变） */
+        try {
+          elRef.current?.setPointerCapture?.(e.pointerId);
+        } catch {
+          /* jsdom / 旧浏览器无实现也无妨 */
+        }
       }
       const zones = measureZones(optsRef.current.zones());
       const point = { x: e.clientX, y: e.clientY };
@@ -333,6 +343,12 @@ export function useDragPlay<T>(opts: UseDragPlayOptions<T>): UseDragPlay {
         clearZoneMarks();
         resetTransform(false);
         setDragging(false);
+        // tap-rescue 仍是点按：起拖时已补捕获，这里放捕让 click 落回按钮
+        try {
+          elRef.current?.releasePointerCapture?.(e.pointerId);
+        } catch {
+          /* 已隐式释放/不支持时无妨 */
+        }
         return;
       }
       const zones = measureZones(optsRef.current.zones());
@@ -367,11 +383,9 @@ export function useDragPlay<T>(opts: UseDragPlayOptions<T>): UseDragPlay {
       st.startX = e.clientX;
       st.startY = e.clientY;
       st.startT = e.timeStamp;
-      try {
-        elRef.current?.setPointerCapture?.(e.pointerId);
-      } catch {
-        /* jsdom / 旧浏览器无实现也无妨——window 级监听兜底 */
-      }
+      /* 不在 pointerdown 捕获：见 onMove 起拖分支的注释（捕获会把 tap 的
+         click 重定向到拖拽壳、吞掉按钮 onClick）。window 级监听兜底，
+         不捕获也能收到 move/up */
       window.addEventListener('pointermove', onMove, true);
       window.addEventListener('pointerup', onUp, true);
       window.addEventListener('pointercancel', onCancel, true);
