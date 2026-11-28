@@ -49,23 +49,23 @@ const overlay = {
 };
 export type StringsOverlay = typeof overlay.en;
 
-function mergeOverlay<T extends object, E extends object>(base: T, extra: E): T & E {
-  const out: Record<string, unknown> = { ...base };
+function mergeOverlay(base: object, extra: object): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
   for (const [k, v] of Object.entries(extra)) {
     const b = out[k];
     out[k] =
       b !== null && typeof b === 'object' && v !== null && typeof v === 'object'
-        ? mergeOverlay(b as Record<string, unknown>, v as Record<string, unknown>)
+        ? mergeOverlay(b, v)
         : v;
   }
-  return out as T & E;
+  return out;
 }
 
-const dictEn = mergeOverlay(enStrings, overlay.en);
+const dictEn = mergeOverlay(enStrings, overlay.en) as typeof enStrings & StringsOverlay;
 const dictZh = mergeOverlay(
   zhStrings as unknown as typeof enStrings,
   overlay.zh as unknown as StringsOverlay,
-);
+) as typeof enStrings & StringsOverlay;
 
 function activeDict(): typeof enStrings & StringsOverlay {
   return getLang() === 'zh' ? dictZh : dictEn;
