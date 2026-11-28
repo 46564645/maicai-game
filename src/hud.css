@@ -583,6 +583,8 @@
    半透明奶油浮丸（浮在压暗岛面上仍可读；卡片/按钮不套丸） */
 .popup .panel-body > .panel-text,
 .popup .panel-body > .panel-subtitle,
+.popup .panel-body > .bus-math,
+.popup .panel-body > .bus-owe,
 .popup .panel-foot > .panel-subtitle,
 .popup .panel-selected,
 .popup .panel-keyhelp,
@@ -1729,6 +1731,28 @@
   font-weight: var(--font-weight-heavy);
   font-style: normal;
   color: var(--color-ink);
+}
+/* RB2：金币飞行点（coinFlight.ts，车票↔钱包瞬时演出）——
+   视觉同 .coin-dot；位移吃 card-fly keyframe 的 --fly-dx/--fly-dy
+   目标变量（Magnet 飞行系统同族），落定缩淡并入钱包。 */
+.coin-fly {
+  position: fixed;
+  z-index: 90;
+  width: var(--coin-dot-size);
+  height: var(--coin-dot-size);
+  margin-left: calc(var(--coin-dot-size) / -2);
+  margin-top: calc(var(--coin-dot-size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in srgb, var(--color-accent-yellow) 55%, var(--color-surface)) 0%,
+    var(--color-accent-yellow) 58%,
+    color-mix(in srgb, var(--color-accent-yellow) 80%, var(--color-primary-lo))
+      100%
+  );
+  border: 1.5px solid var(--color-line-strong);
+  pointer-events: none;
+  animation: card-fly 460ms var(--ease-spring) forwards;
 }
 /* 手感审计 #2 + F25：新金币点的弹入已收编为 CoinDots.tsx 里的
    motion 弹簧（共享 SPRING_POP，scale 0.6→1；reduce 直渲）——

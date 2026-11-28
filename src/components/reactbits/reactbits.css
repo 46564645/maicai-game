@@ -252,8 +252,9 @@ button.rb-step-ind:focus-visible {
 }
 
 /* —— TearTicket（B12，React Bits "Tear Ticket" 自包含改写）—— */
-/* 票根撕离：全程 CSS transition（无 @keyframes）；打孔线用
-   repeating-linear-gradient 点列 + 径向半圆缺口。 */
+/* RB2：票根撕离位移改由 motion 弹簧直写 inline transform（SPRING_SNAP），
+   CSS 只留票形样式——原 transition/撕离位移规则已删（与 motion 同写会双动）；
+   打孔线用 repeating-linear-gradient 点列 + 径向半圆缺口。 */
 .rb-tt {
   position: relative;
   display: flex;
@@ -305,19 +306,8 @@ button.rb-step-ind:focus-visible {
   gap: 2px;
   padding: 6px;
   transform-origin: left center;
-  transition:
-    transform 0.46s cubic-bezier(0.5, -0.1, 0.7, 0.4),
-    opacity 0.46s ease;
 }
-/* 撕离态：票根向下向外飞走渐隐；票身留一抖（左移 2px） */
-.rb-tt--torn .rb-tt-stub {
-  transform: translate(34px, 46px) rotate(16deg);
-  opacity: 0;
-}
-.rb-tt--torn .rb-tt-body {
-  transform: translateX(-2px);
-  transition: transform 0.2s ease;
-}
+/* 撕离态标记类仍在（外层按钮可感知），位移/渐隐由 motion 内联驱动 */
 /* 上下半圆缺口（撕线两端的检票口） */
 .rb-tt-notch {
   position: absolute;
@@ -376,6 +366,42 @@ button.rb-step-ind:focus-visible {
 .bus-ticket-drag {
   width: auto;
   height: auto;
+}
+
+/* RB2（车票两步流）：已付待上车阶段 —— 上车钮 + 独立 Undo 钮竖排在车门列。
+   Undo 是独立按钮（≥48px，.btn 本体 56px），不是票面上的隐式点区。 */
+.bus-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+/* PlayableGlow 是 block 壳：收回内容宽，落地脉冲贴着上车钮走 */
+.bus-actions > .pglow {
+  align-self: center;
+  border-radius: var(--radius-button);
+}
+/* 车费算式行：真文字「12 − 2 = 10」，≥18px、≥4.5:1（浮丸衬底见 hud.css） */
+.bus-math {
+  margin: 0;
+  font-size: var(--font-size-price); /* 18px 价目地板 */
+  font-weight: var(--font-weight-heavy);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  text-align: center;
+}
+.bus-math-left {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-sm); /* 16px 小注「10 left」 */
+  color: var(--color-muted);
+}
+/* 欠费注行：部分付款时补一句「还差 n 币记进待付夹」（≥14px 档走 16px） */
+.bus-owe {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  text-align: center;
 }
 
 /* —— Stack（B5，React Bits "Stack" 裁剪移植：拖/甩穿牌堆）—— */
