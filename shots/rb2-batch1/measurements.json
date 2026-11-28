@@ -1,0 +1,811 @@
+{
+  "sizes": {
+    "667x375": {
+      "s1": {
+        "ticketBtn": {
+          "sel": ".rb-tt-btn",
+          "text": "🚌2 币车票🚌",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "20px",
+          "fontWeight": "400",
+          "opacity": 1,
+          "rect": {
+            "x": 425,
+            "y": 173.5,
+            "w": 236,
+            "h": 112
+          }
+        },
+        "doorBtn": {
+          "sel": ".popup [data-testid=\"action-primary\"]",
+          "text": "🚌投 2 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 506.078125,
+            "y": 297.5,
+            "w": 117.84375,
+            "h": 48
+          }
+        }
+      },
+      "s2": {
+        "boardBtn": {
+          "sel": ".bus-actions [data-testid=\"action-primary\"]",
+          "text": "🚌上车",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 517,
+            "y": 199.5,
+            "w": 96,
+            "h": 48
+          }
+        },
+        "undoBtn": {
+          "sel": ".bus-undo",
+          "text": "↩撤回",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgb(247, 237, 224)",
+          "fontSize": "24px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 491,
+            "y": 255.5,
+            "w": 148,
+            "h": 56
+          }
+        },
+        "math": {
+          "sel": ".bus-math",
+          "text": "12 − 2 = 10还剩 10 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 1 1 1 / 0.84)",
+          "fontSize": "18px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 443.75,
+            "y": 331.5,
+            "w": 198.484375,
+            "h": 31
+          }
+        },
+        "mathLeft": {
+          "sel": ".bus-math-left",
+          "text": "还剩 10 币",
+          "color": "rgb(85, 80, 94)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "16px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 555.40625,
+            "y": 336.5,
+            "w": 74.828125,
+            "h": 22
+          }
+        },
+        "subHint": {
+          "sel": ".rb-tt-sub",
+          "text": "付了币，点车票可以拿回来",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 437.59454345703125,
+            "y": 135.5,
+            "w": 150,
+            "h": 42
+          }
+        },
+        "mathContrast_worst": {
+          "ring": "rgb(255,247,238)",
+          "effBg": "rgb(255,254,252)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 16.32
+        },
+        "mathContrast_p95": {
+          "ring": "rgb(255,247,238)",
+          "effBg": "rgb(255,254,252)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 16.32
+        }
+      },
+      "flight": {
+        "seen": 33,
+        "maxRight": 555,
+        "maxBottom": 242.5,
+        "minX": 531,
+        "minY": 222.5,
+        "shotTaken": true,
+        "firstSeenMs": 620,
+        "lastSeenMs": 1189
+      },
+      "s3": {
+        "sub": {
+          "sel": ".rb-tt-sub",
+          "text": "🪙 币不够了",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 475.671875,
+            "y": 257.75,
+            "w": 76.640625,
+            "h": 21
+          }
+        },
+        "bodyBg": "rgb(255, 246, 233)",
+        "effFg": "rgb(123,105,87)",
+        "effBg": "rgb(255,246,233)",
+        "contrast": 4.89
+      }
+    },
+    "874x402": {
+      "s1": {
+        "ticketBtn": {
+          "sel": ".rb-tt-btn",
+          "text": "🚌2 币车票🚌",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "20px",
+          "fontWeight": "400",
+          "opacity": 1,
+          "rect": {
+            "x": 625.90625,
+            "y": 187,
+            "w": 236,
+            "h": 112
+          }
+        },
+        "doorBtn": {
+          "sel": ".popup [data-testid=\"action-primary\"]",
+          "text": "🚌投 2 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 706.984375,
+            "y": 311,
+            "w": 117.84375,
+            "h": 48
+          }
+        }
+      },
+      "s2": {
+        "boardBtn": {
+          "sel": ".bus-actions [data-testid=\"action-primary\"]",
+          "text": "🚌上车",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 717.90625,
+            "y": 226.5,
+            "w": 96,
+            "h": 48
+          }
+        },
+        "undoBtn": {
+          "sel": ".bus-undo",
+          "text": "↩撤回",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgb(247, 237, 224)",
+          "fontSize": "24px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 691.90625,
+            "y": 282.5,
+            "w": 148,
+            "h": 56
+          }
+        },
+        "math": {
+          "sel": ".bus-math",
+          "text": "12 − 2 = 10还剩 10 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 1 1 1 / 0.84)",
+          "fontSize": "18px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 644.65625,
+            "y": 358.5,
+            "w": 198.484375,
+            "h": 31
+          }
+        },
+        "mathLeft": {
+          "sel": ".bus-math-left",
+          "text": "还剩 10 币",
+          "color": "rgb(85, 80, 94)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "16px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 756.3125,
+            "y": 363.5,
+            "w": 74.828125,
+            "h": 22
+          }
+        },
+        "subHint": {
+          "sel": ".rb-tt-sub",
+          "text": "付了币，点车票可以拿回来",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 637.90625,
+            "y": 162.5,
+            "w": 150,
+            "h": 42
+          }
+        },
+        "mathContrast_worst": {
+          "ring": "rgb(255,247,238)",
+          "effBg": "rgb(255,254,252)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 16.32
+        },
+        "mathContrast_p95": {
+          "ring": "rgb(255,247,238)",
+          "effBg": "rgb(255,254,252)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 16.32
+        }
+      },
+      "s3": {
+        "sub": {
+          "sel": ".rb-tt-sub",
+          "text": "🪙 币不够了",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 676.578125,
+            "y": 271.25,
+            "w": 76.640625,
+            "h": 21
+          }
+        },
+        "bodyBg": "rgb(255, 246, 233)",
+        "effFg": "rgb(123,105,87)",
+        "effBg": "rgb(255,246,233)",
+        "contrast": 4.89
+      }
+    },
+    "1024x768": {
+      "s1": {
+        "ticketBtn": {
+          "sel": ".rb-tt-btn",
+          "text": "🚌2 币车票🚌",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "20px",
+          "fontWeight": "400",
+          "opacity": 1,
+          "rect": {
+            "x": 279.078125,
+            "y": 370,
+            "w": 236,
+            "h": 112
+          }
+        },
+        "doorBtn": {
+          "sel": ".popup [data-testid=\"action-primary\"]",
+          "text": "🚌投 2 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 571.078125,
+            "y": 398,
+            "w": 117.84375,
+            "h": 56
+          }
+        }
+      },
+      "s2": {
+        "boardBtn": {
+          "sel": ".bus-actions [data-testid=\"action-primary\"]",
+          "text": "🚌上车",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 582,
+            "y": 344.5,
+            "w": 96,
+            "h": 56
+          }
+        },
+        "undoBtn": {
+          "sel": ".bus-undo",
+          "text": "↩撤回",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgb(247, 237, 224)",
+          "fontSize": "24px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 556,
+            "y": 408.5,
+            "w": 148,
+            "h": 56
+          }
+        },
+        "math": {
+          "sel": ".bus-math",
+          "text": "12 − 2 = 10还剩 10 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 1 1 1 / 0.84)",
+          "fontSize": "18px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 412.75,
+            "y": 498.25,
+            "w": 198.484375,
+            "h": 31
+          }
+        },
+        "mathLeft": {
+          "sel": ".bus-math-left",
+          "text": "还剩 10 币",
+          "color": "rgb(85, 80, 94)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "16px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 524.40625,
+            "y": 503.25,
+            "w": 74.828125,
+            "h": 22
+          }
+        },
+        "subHint": {
+          "sel": ".rb-tt-sub",
+          "text": "付了币，点车票可以拿回来",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 277.9996643066406,
+            "y": 421.25,
+            "w": 150,
+            "h": 42
+          }
+        },
+        "mathContrast_worst": {
+          "ring": "rgb(150,141,124)",
+          "effBg": "rgb(238,237,234)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 14.06
+        },
+        "mathContrast_p95": {
+          "ring": "rgb(144,128,101)",
+          "effBg": "rgb(237,235,230)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 13.81
+        }
+      },
+      "s3": {
+        "sub": {
+          "sel": ".rb-tt-sub",
+          "text": "🪙 币不够了",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 320.671875,
+            "y": 454.25,
+            "w": 76.640625,
+            "h": 21
+          }
+        },
+        "bodyBg": "rgb(255, 246, 233)",
+        "effFg": "rgb(123,105,87)",
+        "effBg": "rgb(255,246,233)",
+        "contrast": 4.89
+      }
+    },
+    "1280x800": {
+      "s1": {
+        "ticketBtn": {
+          "sel": ".rb-tt-btn",
+          "text": "🚌2 币车票🚌",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "20px",
+          "fontWeight": "400",
+          "opacity": 1,
+          "rect": {
+            "x": 407.078125,
+            "y": 386,
+            "w": 236,
+            "h": 112
+          }
+        },
+        "doorBtn": {
+          "sel": ".popup [data-testid=\"action-primary\"]",
+          "text": "🚌投 2 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 699.078125,
+            "y": 414,
+            "w": 117.84375,
+            "h": 56
+          }
+        }
+      },
+      "s2": {
+        "boardBtn": {
+          "sel": ".bus-actions [data-testid=\"action-primary\"]",
+          "text": "🚌上车",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 710,
+            "y": 360.5,
+            "w": 96,
+            "h": 56
+          }
+        },
+        "undoBtn": {
+          "sel": ".bus-undo",
+          "text": "↩撤回",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgb(247, 237, 224)",
+          "fontSize": "24px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 684,
+            "y": 424.5,
+            "w": 148,
+            "h": 56
+          }
+        },
+        "math": {
+          "sel": ".bus-math",
+          "text": "12 − 2 = 10还剩 10 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 1 1 1 / 0.84)",
+          "fontSize": "18px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 540.75,
+            "y": 514.25,
+            "w": 198.484375,
+            "h": 31
+          }
+        },
+        "mathLeft": {
+          "sel": ".bus-math-left",
+          "text": "还剩 10 币",
+          "color": "rgb(85, 80, 94)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "16px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 652.40625,
+            "y": 519.25,
+            "w": 74.828125,
+            "h": 22
+          }
+        },
+        "subHint": {
+          "sel": ".rb-tt-sub",
+          "text": "付了币，点车票可以拿回来",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 405.998779296875,
+            "y": 437.25,
+            "w": 150,
+            "h": 42
+          }
+        },
+        "mathContrast_worst": {
+          "ring": "rgb(150,141,124)",
+          "effBg": "rgb(238,237,234)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 14.06
+        },
+        "mathContrast_p95": {
+          "ring": "rgb(146,132,107)",
+          "effBg": "rgb(238,235,231)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 13.89
+        }
+      },
+      "s3": {
+        "sub": {
+          "sel": ".rb-tt-sub",
+          "text": "🪙 币不够了",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 448.671875,
+            "y": 470.25,
+            "w": 76.640625,
+            "h": 21
+          }
+        },
+        "bodyBg": "rgb(255, 246, 233)",
+        "effFg": "rgb(123,105,87)",
+        "effBg": "rgb(255,246,233)",
+        "contrast": 4.89
+      }
+    },
+    "1440x900": {
+      "s1": {
+        "ticketBtn": {
+          "sel": ".rb-tt-btn",
+          "text": "🚌2 币车票🚌",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "20px",
+          "fontWeight": "400",
+          "opacity": 1,
+          "rect": {
+            "x": 487.078125,
+            "y": 436,
+            "w": 236,
+            "h": 112
+          }
+        },
+        "doorBtn": {
+          "sel": ".popup [data-testid=\"action-primary\"]",
+          "text": "🚌投 2 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 779.078125,
+            "y": 464,
+            "w": 117.84375,
+            "h": 56
+          }
+        }
+      },
+      "s2": {
+        "boardBtn": {
+          "sel": ".bus-actions [data-testid=\"action-primary\"]",
+          "text": "🚌上车",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 0.919059 0.976157 0.953569)",
+          "fontSize": "20px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 790,
+            "y": 410.5,
+            "w": 96,
+            "h": 56
+          }
+        },
+        "undoBtn": {
+          "sel": ".bus-undo",
+          "text": "↩撤回",
+          "color": "rgb(30, 30, 42)",
+          "bg": "rgb(247, 237, 224)",
+          "fontSize": "24px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 764,
+            "y": 474.5,
+            "w": 148,
+            "h": 56
+          }
+        },
+        "math": {
+          "sel": ".bus-math",
+          "text": "12 − 2 = 10还剩 10 币",
+          "color": "rgb(30, 30, 42)",
+          "bg": "color(srgb 1 1 1 / 0.84)",
+          "fontSize": "18px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 620.75,
+            "y": 564.25,
+            "w": 198.484375,
+            "h": 31
+          }
+        },
+        "mathLeft": {
+          "sel": ".bus-math-left",
+          "text": "还剩 10 币",
+          "color": "rgb(85, 80, 94)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "16px",
+          "fontWeight": "800",
+          "opacity": 1,
+          "rect": {
+            "x": 732.40625,
+            "y": 569.25,
+            "w": 74.828125,
+            "h": 22
+          }
+        },
+        "subHint": {
+          "sel": ".rb-tt-sub",
+          "text": "付了币，点车票可以拿回来",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 485.9957275390625,
+            "y": 487.25,
+            "w": 150,
+            "h": 42
+          }
+        },
+        "mathContrast_worst": {
+          "ring": "rgb(151,141,123)",
+          "effBg": "rgb(238,237,234)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 14.06
+        },
+        "mathContrast_p95": {
+          "ring": "rgb(144,135,118)",
+          "effBg": "rgb(237,236,233)",
+          "fg": "rgb(30,30,42)",
+          "contrast": 13.94
+        }
+      },
+      "s3": {
+        "sub": {
+          "sel": ".rb-tt-sub",
+          "text": "🪙 币不够了",
+          "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "opacity": 1,
+          "rect": {
+            "x": 528.671875,
+            "y": 520.25,
+            "w": 76.640625,
+            "h": 21
+          }
+        },
+        "bodyBg": "rgb(255, 246, 233)",
+        "effFg": "rgb(123,105,87)",
+        "effBg": "rgb(255,246,233)",
+        "contrast": 4.89
+      }
+    }
+  },
+  "flight667": {
+    "seen": 33,
+    "maxRight": 555,
+    "maxBottom": 242.5,
+    "minX": 531,
+    "minY": 222.5,
+    "shotTaken": true,
+    "firstSeenMs": 620,
+    "lastSeenMs": 1189
+  },
+  "reducedMotion": [
+    {
+      "size": "667x375",
+      "flySeen": 0,
+      "mathAtMs": 2124,
+      "mathText": "12 − 2 = 10还剩 10 币",
+      "balance": "我的钱包，10 币"
+    },
+    {
+      "size": "1280x800",
+      "flySeen": 0,
+      "mathAtMs": 6811,
+      "mathText": "12 − 2 = 10还剩 10 币",
+      "balance": "我的钱包，10 币"
+    }
+  ],
+  "s3Before": {
+    "doorBtn": {
+      "sel": ".popup [data-testid=\"action-primary\"]",
+      "text": "🚌投 2 币",
+      "color": "rgb(30, 30, 42)",
+      "bg": "color(srgb 0.919059 0.976157 0.953569)",
+      "fontSize": "20px",
+      "fontWeight": "700",
+      "opacity": 1,
+      "rect": {
+        "x": 699.078125,
+        "y": 414,
+        "w": 117.84375,
+        "h": 56
+      }
+    },
+    "sub": {
+      "sel": ".rb-tt-sub",
+      "text": "币不够了",
+      "color": "color(srgb 0.352941 0.27451 0.196078 / 0.8)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fontSize": "14px",
+      "fontWeight": "700",
+      "opacity": 1,
+      "rect": {
+        "x": 459,
+        "y": 470.25,
+        "w": 56,
+        "h": 21
+      }
+    },
+    "effFg": "rgb(123,105,87)",
+    "effBg": "rgb(255,246,233)",
+    "contrast": 4.89
+  },
+  "fps": [
+    {
+      "size": "1280x800",
+      "throttle": 1,
+      "frames": 1,
+      "ms": 3580.9000000003725,
+      "fps": 0.3
+    },
+    {
+      "size": "1280x800",
+      "throttle": 4,
+      "frames": 2,
+      "ms": 7402.199999999255,
+      "fps": 0.3
+    }
+  ]
+}
