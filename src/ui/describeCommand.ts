@@ -77,6 +77,10 @@ export function describeCommand(state: GameState, c: Command): string {
       if (fee <= 0) return A.busFreeDone;
       return me.coins >= fee ? fmt(A.payBus, { n: fee }) : A.busDebt;
     }
+    case 'BOARD_BUS':
+      return strings.bus.board;
+    case 'UNDO_BUS_PAY':
+      return strings.bus.undo;
     case 'CHOOSE_EVENT_OPTION':
       return currentEventLabel(state, c.option);
     case 'PARENT_BEGIN':

@@ -29,7 +29,7 @@ import {
   respondSwap,
   settleInvite,
 } from './stations/partner';
-import { payBus } from './stations/bus';
+import { boardBus, payBus, undoBusPay } from './stations/bus';
 import { chooseEventOption, spinEvent } from './stations/event';
 import { parentAnswer, parentBegin, parentContinue, parentSettle, parentSkip } from './stations/parent';
 import { resolveHold, storeBuy } from './stations/store';
@@ -170,6 +170,9 @@ function prepareTurn(state: GameState): GameState {
         ...s,
         turn: { ...turn, sub: { kind: 'store', holdResolved: false, boughtIds: [] } },
       };
+    case 'bus':
+      // paid 是单行动者的：上一位上车后要清掉，否则下一位直接进 boardBus
+      return { ...s, turn: { ...turn, sub: { kind: 'bus', paid: null } } };
     case 'parent': {
       const p = S.getPlayer(s, actor);
       if (p.parentUsed) {
@@ -361,7 +364,18 @@ function routeStation(state: GameState, command: Command): Outcome {
       }
 
     case 'bus':
-      return command.type === 'PAY_BUS' && pend.kind === 'payBus' ? payBus(state) : bad('ERR_PHASE');
+      switch (command.type) {
+        case 'PAY_BUS':
+          return pend.kind === 'payBus' ? payBus(state) : bad('ERR_PHASE');
+        case 'BOARD_BUS':
+          return pend.kind === 'boardBus'
+            ? boardBus(state)
+            : bad('ERR_PHASE');
+        case 'UNDO_BUS_PAY':
+          return pend.kind === 'boardBus' ? undoBusPay(state) : bad('ERR_PHASE');
+        default:
+          return bad('ERR_PHASE');
+      }
 
     case 'event':
       return command.type === 'CHOOSE_EVENT_OPTION' && pend.kind === 'eventOption'

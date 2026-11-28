@@ -75,7 +75,11 @@ export type StationSub =
       humanOffered: boolean; // 本站已有 bot 向真人发过交换提议（每站至多 1 次）
       declinedSwaps: string[]; // 已被拒绝的交换签名，防止 bot 重复提同一个
     }
-  | { kind: 'bus' }
+  | {
+      kind: 'bus';
+      /** 已付未上车的本笔付款（RB2 车票两步流）：UNDO_BUS_PAY 精确退款用 */
+      paid: { coins: number; debt: number } | null;
+    }
   | { kind: 'event'; weatherId: CardId | null; eventCardId: CardId | null }
   | { kind: 'parent' }
   | { kind: 'store'; holdResolved: boolean; boughtIds: CardId[] } // boughtIds：本站已补买过的材料
@@ -148,6 +152,7 @@ export type PendingDecision =
   | { kind: 'inviteResponse'; proposalId: string; playerId: PlayerId }
   | { kind: 'proposeSwap'; playerId: PlayerId } // 真人主动发起交换
   | { kind: 'payBus'; playerId: PlayerId } // 投币/确认待付
+  | { kind: 'boardBus'; playerId: PlayerId } // 已付待上车：BOARD_BUS 或 UNDO_BUS_PAY
   | { kind: 'eventOption'; playerId: PlayerId } // 花钱方案 / 不花钱方案二选一
   | { kind: 'parentUse'; playerId: PlayerId } // 现在用 / 这次先不用
   | { kind: 'parentAnswer'; playerId: PlayerId; step: number }
@@ -196,8 +201,10 @@ export type Command =
   | { type: 'PROPOSE_SWAP'; to: PlayerId; giveCardId: CardId; wantCardId: CardId }
   | { type: 'RESPOND_SWAP'; proposalId: string; accept: boolean }
   | { type: 'RESPOND_INVITE'; proposalId: string; accept: boolean }
-  // 公交站（投币/确认待付）
+  // 公交站（投币/确认待付 → 上车 / 撤回付款）
   | { type: 'PAY_BUS' }
+  | { type: 'BOARD_BUS' }
+  | { type: 'UNDO_BUS_PAY' }
   // 事件站
   | { type: 'CHOOSE_EVENT_OPTION'; option: 'spend' | 'free' }
   // AI 家长站

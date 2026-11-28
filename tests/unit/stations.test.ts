@@ -15,16 +15,23 @@ function setStall(s: GameState, ids: (string | null)[]): GameState {
 }
 
 describe('公交站', () => {
+  /* RB2：PAY_BUS 之后不再直接过，先停在 boardBus 待决，
+     BOARD_BUS 才轮到下一位 —— 全部用例已改成两步流 */
   it('第 1 圈收 2 币；后两圈免费通过', () => {
     let s = jumpTo(boot(), 1, 3);
     const a = actorOf(s);
     s = run(s, { type: 'PAY_BUS' });
     expect(player(s, a).coins).toBe(gameConfig.startCoins - 2);
+    expect(s.pendingDecision.kind).toBe('boardBus');
+    s = run(s, { type: 'BOARD_BUS' });
+    expect(actorOf(s)).not.toBe(a);
     s = jumpTo(s, 2, 3);
     const b = actorOf(s);
     const before = player(s, b).coins;
     s = run(s, { type: 'PAY_BUS' });
     expect(player(s, b).coins).toBe(before);
+    s = run(s, { type: 'BOARD_BUS' });
+    expect(actorOf(s)).not.toBe(b);
   });
 
   it('钱不够→待付夹记欠费；之后得币先补车费', () => {
@@ -34,6 +41,7 @@ describe('公交站', () => {
     s = run(s, { type: 'PAY_BUS' });
     expect(player(s, a).coins).toBe(0);
     expect(player(s, a).busDebt).toBe(1);
+    s = run(s, { type: 'BOARD_BUS' });
     // 到家长站拿 2 币：先补 1 币车费，钱包只多 1
     s = jumpTo(s, 1, 5, a);
     s = run(s, { type: 'PARENT_BEGIN' });
@@ -42,6 +50,77 @@ describe('公交站', () => {
     }
     expect(player(s, a).busDebt).toBe(0);
     expect(player(s, a).coins).toBe(1);
+  });
+});
+
+describe('公交站 · 撤回付款（RB2 两步流）', () => {
+  it('付→撤回→再付：每一步币数与待付夹都对', () => {
+    let s = jumpTo(boot(), 1, 3);
+    const a = actorOf(s);
+    s = run(s, { type: 'PAY_BUS' });
+    expect(player(s, a).coins).toBe(gameConfig.startCoins - 2);
+    expect(s.pendingDecision.kind).toBe('boardBus');
+    s = run(s, { type: 'UNDO_BUS_PAY' });
+    expect(player(s, a).coins).toBe(gameConfig.startCoins);
+    expect(player(s, a).busDebt).toBe(0);
+    expect(s.pendingDecision.kind).toBe('payBus'); // 退回待付，可再付
+    s = run(s, { type: 'PAY_BUS' });
+    expect(player(s, a).coins).toBe(gameConfig.startCoins - 2);
+    expect(player(s, a).busDebt).toBe(0);
+    s = run(s, { type: 'BOARD_BUS' });
+    expect(actorOf(s)).not.toBe(a);
+  });
+
+  it('钱不够（部分付 + 记债）→撤回：币与待付夹精确还原', () => {
+    let s = jumpTo(boot(), 1, 3);
+    const a = actorOf(s);
+    s = patchPlayer(s, a, { coins: 1, busDebt: 1 }); // 本来就还欠着上次车费
+    s = run(s, { type: 'PAY_BUS' });
+    expect(player(s, a).coins).toBe(0);
+    expect(player(s, a).busDebt).toBe(2);
+    s = run(s, { type: 'UNDO_BUS_PAY' });
+    expect(player(s, a).coins).toBe(1); // 只还原本笔，不碰旧账
+    expect(player(s, a).busDebt).toBe(1);
+    expect(s.pendingDecision.kind).toBe('payBus');
+  });
+
+  it('boardBus 期间重复 PAY_BUS 不再扣；上车后 UNDO 被拒、状态不变', () => {
+    let s = jumpTo(boot(), 1, 3);
+    const a = actorOf(s);
+    s = run(s, { type: 'PAY_BUS' });
+    const after = player(s, a).coins;
+    const r1 = applyCommand(s, { type: 'PAY_BUS' }); // 待决已是 boardBus
+    expect(r1.error).toBe('ERR_PHASE');
+    expect(player(r1.state, a).coins).toBe(after);
+    s = run(s, { type: 'BOARD_BUS' });
+    const r2 = applyCommand(s, { type: 'UNDO_BUS_PAY' }); // 已上车，撤回无效
+    expect(r2.error).toBe('ERR_PHASE');
+    expect(r2.state).toBe(s);
+    const r3 = applyCommand(s, { type: 'BOARD_BUS' }); // 二次上车同样无效
+    expect(r3.error).toBe('ERR_PHASE');
+  });
+
+  it('第 2 圈车费 0：两步流照样走完（付→上车）', () => {
+    let s = jumpTo(boot(), 2, 3);
+    const a = actorOf(s);
+    const before = player(s, a).coins;
+    s = run(s, { type: 'PAY_BUS' });
+    expect(s.pendingDecision.kind).toBe('boardBus');
+    s = run(s, { type: 'BOARD_BUS' });
+    expect(player(s, a).coins).toBe(before);
+    expect(player(s, a).busDebt).toBe(0);
+  });
+
+  it('上车后下一位的待决是 payBus（paid 不串人）', () => {
+    let s = jumpTo(boot(), 1, 3);
+    const a = actorOf(s);
+    s = run(s, { type: 'PAY_BUS' });
+    s = run(s, { type: 'BOARD_BUS' });
+    const b = actorOf(s);
+    expect(b).not.toBe(a);
+    expect(s.pendingDecision).toEqual({ kind: 'payBus', playerId: b });
+    const sub = s.turn!.sub;
+    expect(sub.kind === 'bus' && sub.paid).toBe(null);
   });
 });
 
