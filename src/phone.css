@@ -1451,7 +1451,7 @@
    旧规则同因：避免压住滑到栏顶的内容）；? 钮 48px 圆钮 ≥ 点按下限 */
 .game-screen--phone-land .phone-rail .phone-rail-top {
   position: sticky;
-  top: 0;
+  top: var(--safe-t);
   z-index: 2;
   display: flex;
   align-items: center;

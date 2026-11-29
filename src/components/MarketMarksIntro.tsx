@@ -26,7 +26,6 @@ export function MarketMarksIntro({ onClose }: { onClose: () => void }) {
           variant="primary"
           data-testid="market-marks-ok"
           data-primary="true"
-          data-key={1}
           onClick={onClose}
         >
           {ms.ok}

@@ -124,11 +124,11 @@
 
 .specular-pill__light {
   position: absolute;
-  inset: -24px;
+  inset: 0;
   z-index: 1;
   display: block;
-  width: calc(100% + 48px);
-  height: calc(100% + 48px);
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -139,6 +139,12 @@
   align-items: center;
   justify-content: center;
   gap: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.specular-pill__label > * {
+  min-width: 0;
 }
 
 /* —— Shiny Text 移植：高光扫过文字（base 渐变始终兜底） —— */

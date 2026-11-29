@@ -15,7 +15,7 @@ import { forwardRef, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { PressButtonProps } from './PressButton';
 
-const PAD = 24;
+const PAD = 0;
 
 const VERTEX = `#version 300 es
 in vec2 aPosition;
