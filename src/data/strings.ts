@@ -91,6 +91,37 @@ function makeProxy(path: readonly string[]): unknown {
 
 export const strings = makeProxy([]) as typeof enStrings;
 
+/** ww mustfix R1：每局第一次进菜市场的一次性记号说明。字典红区
+    （src/i18n）不可改，这里沿用本文件的语言感知入口，按当前语言取值。 */
+export const firstMarketMarksStrings = {
+  get title() {
+    return getLang() === 'zh' ? '卡上记号' : 'Card marks';
+  },
+  get line() {
+    return getLang() === 'zh'
+      ? '看卡片角落的小记号。'
+      : 'Look at the little mark on each card.';
+  },
+  get list() {
+    return getLang() === 'zh'
+      ? '绿勾：在清单上——这道菜需要它。'
+      : 'Green check: On my list — you need this food.';
+  },
+  get food() {
+    return getLang() === 'zh'
+      ? '胡萝卜：食物——可以拿去做饭。'
+      : 'Orange carrot: Food — you can cook with it.';
+  },
+  get fun() {
+    return getLang() === 'zh'
+      ? '紫星星：好玩的东西——喜欢，但不在清单上。'
+      : 'Purple star: Fun stuff — nice, but not on your list.';
+  },
+  get ok() {
+    return getLang() === 'zh' ? '知道了' : 'Got it';
+  },
+};
+
 export function coinWord(n: number): string {
   if (getLang() === 'zh') return '币';
   return n === 1 ? 'coin' : 'coins';

@@ -4,7 +4,7 @@
  */
 import { useCallback, useState } from 'react';
 
-export type LayerId = 'help' | 'wallet' | 'demo';
+export type LayerId = 'help' | 'wallet' | 'demo' | 'market-marks';
 
 export function useLayerStack() {
   const [stack, setStack] = useState<LayerId[]>([]);

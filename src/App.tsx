@@ -19,6 +19,7 @@ import {
   subscribeBoot,
 } from './boot';
 import { GuidePopup } from './components/GuidePopup';
+import { MarketMarksIntro } from './components/MarketMarksIntro';
 import { PopupOutlet } from './components/StationPopup';
 import { RotatePhone } from './components/RotatePhone';
 import { WalletDrawer } from './components/WalletDrawer';
@@ -140,6 +141,22 @@ export default function App() {
     }
   }, [state.phase, layers]);
 
+  /* ww mustfix R1：每局第一次到菜市场，先弹一次三记号说明。
+     RESTART 回到 intro 时重置，页内 Play again 后的新局会再弹；
+     同一局跨 basket/station 相位不重弹。 */
+  const marketMarksShownRef = useRef(false);
+  useEffect(() => {
+    if (state.phase === 'intro') marketMarksShownRef.current = false;
+    if (
+      state.phase === 'station' &&
+      state.stationIndex === 1 &&
+      !marketMarksShownRef.current
+    ) {
+      marketMarksShownRef.current = true;
+      layers.openLayer('market-marks');
+    }
+  }, [state.phase, state.stationIndex, layers]);
+
   useHotkeys({
     closeTopLayer: layers.closeTop,
     toggleWallet: () => layers.toggleLayer('wallet'),
@@ -188,6 +205,10 @@ export default function App() {
 
       <PopupOutlet show={layers.isOpen('help')}>
         <GuidePopup onClose={() => layers.closeLayer('help')} />
+      </PopupOutlet>
+
+      <PopupOutlet show={layers.isOpen('market-marks')}>
+        <MarketMarksIntro onClose={() => layers.closeLayer('market-marks')} />
       </PopupOutlet>
 
       {/* 手机竖屏：全屏「把手机横过来」循环动画，转横后自动进入游戏 */}
