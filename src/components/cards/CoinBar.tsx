@@ -16,9 +16,9 @@ interface Cell {
   lit: 'idle' | 'spend' | 'warn';
 }
 
-/** WS3 C2：算式「12 − 3 → 9」的结果位换成 CoinCounter 滚动数字——
-    教学格式与前两位静态不变，三处 .cb-math 共用同一段；父级已
-    aria-hidden（读屏口径不变），label 仍供 CoinCounter 的 live 文案 */
+/** WS3 C2：算式结果位换成 CoinCounter 滚动数字——三处 .cb-math
+    共用同一段；ww mustfix：金币算式用等号「12 − 3 = 9」，不用箭头。
+    字典正文在 i18n 红区内不改，这里只在呈现层把 → 归一成 = */
 export function CoinMath({
   coins,
   spend,
@@ -29,13 +29,14 @@ export function CoinMath({
   className?: string;
 }) {
   const after = Math.max(0, coins - spend);
-  const [pre, post] = strings.coinbar.math.split('{c}');
+  const mathPattern = strings.coinbar.math.replace(/→/g, '=');
+  const [pre, post] = mathPattern.split('{c}');
   return (
     <span className={`cb-math ${className}`.trim()} aria-hidden="true">
       {fmt(pre, { a: coins, b: spend })}
       <CoinCounter
         value={after}
-        label={fmt(strings.coinbar.math, { a: coins, b: spend, c: after })}
+        label={fmt(mathPattern, { a: coins, b: spend, c: after })}
       />
       {post}
     </span>
@@ -121,7 +122,7 @@ export function CoinBar({
       <div
         className="cb-segs"
         role="img"
-        aria-label={`${coins} − ${spend} → ${coins - spend}`}
+        aria-label={`${coins} − ${spend} = ${coins - spend}`}
       >
         {seg('recipe', strings.coinbar.recipe)}
         {seg('bus', strings.coinbar.bus)}
