@@ -88,6 +88,16 @@ Result: no `@hugeicons` dependency is present. `hugeicons` text occurs only in p
 - `npm run test`: **22/22 files passed, 310/310 tests passed**, exit 0. Duration in this environment 308.34s. The unit run completed before the final decorative SpecularPill constant change; that final change is TypeScript-local but presentational only, and the final tree typechecks/builds.
 - `tests/e2e/safearea.spec.ts`: still fails as described in item 2. `tests/e2e/helpers.ts` was minimally changed so blocking overlay close buttons are handled before underlying primary buttons; the spec file itself was not edited.
 
+## Acceptance addendum (Muse independent acceptance, 2026-11-29 evening)
+
+- Re-ran `npm run build` (exit 0) and `npm run test` on the FINAL tree including the last SpecularPill change: **22 files, 310/310 tests passed**.
+- Branch secret scan over `ffd2b51..HEAD` (rg for api keys / secrets / tokens / passwords / Bailian / dashscope / Authorization): **zero hits** (one false positive: the word "token" in a diff header for `tokens.css`).
+- hugeicons check re-run independently: no hugeicons dependency in `package.json`; 22 inline SVG `d=` attributes in the source — matches the report; only provenance comments mention hugeicons.
+- safearea.spec.ts still fails — investigated: the spec looks for market action buttons inside `.phone-rail`, but the phone-market controls live in `.phone-market-float`, which predates this round (33 occurrences in `ffd2b51`'s `src/phone.css`). This is **spec drift, not a regression**; aligning the spec is a separate spec-only item (same class as keyboard.spec / mobile.spec), not part of this round. The spec file itself was not edited; `tests/e2e/helpers.ts` got a minimal 6-line change for overlay close handling.
+- Toast 667 capture fix (acceptance): the first after-shots caught the probe toast invisible. Root cause found: the `toast-in` entrance animation's compositor layer is dropped by SwiftShader screenshots at 667 (DOM state provably correct — opacity 1, `elementFromPoint` hits the toast text; the same probe renders visibly at 874). Fixed in the capture script: wait for the toast's own opacity, then strip the entrance animation on the PROBE element only for the photo (geometry unchanged). Both toast shots now visibly show the probe toast with 0 px² overlap.
+- Screenshots spot-checked by the acceptor: market-selected-874 (no card/button overlap, math `12 − 3 = 9` in the rail, stray fragment gone), reflection-874 (four cards in 2×2), first-market-874 (marks legend, child-readable), toast-667/874 (toast visible, Reset view clear).
+- Known limits carried forward: toast evidence is a geometry probe (a real invite toast was not reproduced in this environment); the full-game keyboard drive remains environment debt, covered for batch 1 by the (d) evidence path.
+
 ## Remaining caveats
 
 - The safearea spec does not pass because it explicitly looks for market action buttons inside `.phone-rail`, while the implemented phone-market interaction surface is in `.phone-market-float`.

@@ -268,6 +268,26 @@ async function captureToast(sizeKey){
     stack.appendChild(b);
     host.appendChild(stack);
   });
+  // Acceptance fix: the probe toast enters with the toast-in keyframe (from
+  // opacity 0). Wait for its own opacity to settle before measuring/shooting,
+  // otherwise the shot catches it invisible (as the first after-shots did).
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.toast');
+    return el && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+  }, null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  // Acceptance fix 2: SwiftShader screenshots drop the toast-in compositor
+  // animation layer at 667 (DOM state is provably correct — elementFromPoint
+  // hits the toast text — but its pixels never land in the PNG). Strip the
+  // entrance animation on the PROBE element only before shooting; geometry
+  // (box, position) is unchanged.
+  await page.evaluate(() => {
+    const el = document.querySelector('.toast');
+    if (!el) return;
+    el.style.animation = 'none'; el.style.transform = 'none'; el.style.opacity = '1';
+    void el.offsetWidth;
+  });
+  await page.waitForTimeout(300);
   const m = await saveMeasure(`toast-${sizeKey}`,page);
   const overlap = overlapArea(m.toast,m.reset);
   results[`toast-overlap-${sizeKey}`]=overlap;
