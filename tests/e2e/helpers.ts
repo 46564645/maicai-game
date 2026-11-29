@@ -75,6 +75,12 @@ async function lastKeyed(page: Page) {
 export type StepKind = 'primary' | 'keyed' | 'wait';
 
 export async function stepOnce(page: Page, tap = false): Promise<StepKind> {
+  const overlayClose = page.locator('.popup-close:visible').first();
+  if ((await overlayClose.count()) > 0) {
+    if (tap) await overlayClose.tap();
+    else await overlayClose.click();
+    return 'keyed';
+  }
   const primary = page.locator(PRIMARY).first();
   if ((await primary.count()) > 0) {
     if (tap) await primary.tap();

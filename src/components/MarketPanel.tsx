@@ -295,7 +295,8 @@ export function MarketPanel({
           （.stall-guide-station 只在 ≤700 浮层中显示，CSS 控制；
           站名与 Game 头签同源 strings.hud.marketTitle + 圈号 ②） */}
       <span className="stall-guide-station" aria-hidden="true">
-        {'\u2461'} {strings.hud.marketTitle} ·{' '}
+        {'\u2461'} {strings.hud.marketTitle}
+        {selCatIcon ? ' ·' : ''}{' '}
       </span>
       {/* 消息减负审计 C7/C8（§7 风险项，独立提交）：未选卡时的
           stallIntro 导引句删除（开局指南第 2 页已讲「先点一张卡」，
