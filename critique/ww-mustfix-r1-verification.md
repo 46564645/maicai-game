@@ -1,0 +1,95 @@
+# ww must-fix round 1 verification
+
+Branch: `fix/ww-mustfix-r1`. Base before evidence: `shots/ww-mustfix-r1/before/`; after evidence: `shots/ww-mustfix-r1/after/`. Red lines were kept: no edits to `src/game/`, `src/data/cards.json`, `src/config/gameConfig.ts`, or `src/i18n/`; no new icon package or external icon artwork.
+
+## Committed/changed implementation files
+
+- `3e38859` (pre-existing here): `src/components/cards/CoinBar.tsx` — money math uses `=`.
+- `281e0c2`: `src/phone.css`, `src/hud.css`, `src/theme/layout.css`, `src/theme/tokens.css` — dense phone/desktop layout and safe-area work.
+- `6098d5a`: `src/App.tsx`, `src/components/MarketMarksIntro.tsx`, `src/data/strings.ts`, `src/ui/useLayerStack.ts` — once-per-run card-marks explanation.
+- Final small patch: `src/components/MarketPanel.tsx`, `src/components/MarketMarksIntro.tsx`, `src/components/bits/SpecularPill.tsx`, `src/components/bits/bits.css`, `src/phone.css`, `tests/e2e/helpers.ts`, plus `scripts/ww-mustfix-r1-capture.mjs` and this evidence tree.
+
+## Item results
+
+### 1. Market at 667×375 and 874×402
+
+What changed: phone market fan/actions are one float stack; the fan has extra separation from the action row, action rows are full-width within the board-safe area, the selected-state guide is complete, and the dangling station separator was removed. At 874 the arithmetic stays in the right rail as `12 − 3 = 9`; it no longer overlaps the hand cards.
+
+After measurements:
+
+- 667 unselected: cards x=93.1–573.9, bottom 178.3; guide y=186.9–208.5; action row y=216.5–264.5; All done y=272.5–320.5. Card/action overlap = 0.
+- 667 selected: cards bottom 176.2; guide y=184.8–210.6; action row y=218.6–266.6; All done y=274.6–322.6. Card/action overlap = 0.
+- 874 unselected: cards x=73.1–600.7, bottom 205.8; action row y=230.4–278.4; All done y=290.4–338.4. Safe horizontal bound is x=62–812.
+- 874 selected: cards bottom 191.4; guide y=200.8–232.8; action row y=244.8–292.8; All done y=304.8–352.8. Coin arithmetic is visible in the rail screenshot (`market-selected-874.png`) and does not intersect the cards.
+
+Evidence: `market-667.png`, `market-selected-667.png`, `market-874.png`, `market-selected-874.png` and matching JSON.
+
+### 2. Guide page 1 at 667×375 and 874×402
+
+What changed: the guide popup is constrained by safe-area variables; the header is compact, the stepper uses panes over a shared control row, and the controls remain in the popup body.
+
+After measurements:
+
+- 667: popup x=62–605, y=47.5–327.5; Next x=501–597, y=275.5–323.5, height 48. Back is also 96×48. Recipe names measured visible and untruncated: `Tomato & Egg`, `Tomato`, `Egg`, `Green Onion`.
+- 874: popup x=62–812, y=61–341; Next x=708–804, y=289–337, height 48. The same four complete names are visible.
+
+The former `174×82 in 150×58` primary-text overflow is fixed. Its root cause was the decorative SpecularPill canvas extending 24px outside the button and inflating `scrollWidth/scrollHeight`; the canvas is now clipped to the button coordinate box.
+
+Safearea e2e result: **still failing**, but later in the run and for a different reason. With the helper overlay blockage fixed, `tests/e2e/safearea.spec.ts` now reaches the market and fails at `菜市场栏内按钮：至少命中一个可见元素` because `railButtons(page)` is empty: the accepted phone-market design portals the market action controls into `.phone-market-float`, not `.phone-rail`. I did not weaken or rewrite the spec. Logs: `/tmp/safearea-final4.log` during verification.
+
+### 3. Swap popup / EN / Guide at 874×402
+
+What changed: phone-rail chrome is sticky with a top safe inset and remains inside the horizontal safe rail. After measurement: Guide x=632–680, y=48–96; EN x=688–804, y=48–96. Both are inside x=62–812 and y=20–382. The actionable Yes/No cards visible in `swap-874.png` are also inside the safe area. The full partner panel remains taller than the phone viewport and therefore scrolls in the rail; its total DOM bounds still extend above the viewport. Making the entire two-card invite plus two-card response panel simultaneously fit 402px would have required shrinking the unified card anatomy, so I did not do that.
+
+### 4. Reflection at 874×402
+
+What changed: the AnimatedList wrapper is accounted for and the reflection list becomes a 2×2 grid at phone width. After measurement all four cards are simultaneously visible: x=157.1–432.9 / 441.1–716.9 and y=132.1–256.0; Play again x=324.0–549.9, y=296–352. Evidence: `reflection-874.png/json`.
+
+### 5. Store at 1280×800
+
+What changed: the store footer is normal document flow at desktop width rather than sticky over the shelf; wide stores lay out horizontally with overflow fallback. After measurement: lowest shelf-card bottom 639.2; footer top 655.2, leaving a 16px gap. Coin bar x=114–817, y=665.4–712.9; All done x=959–1166, y=663.2–719.2. Neither covers shelf cards. Desktop top chrome right edge is exactly x=1218, inside the stage/safe allowance. Evidence: `store-1280.png/json`.
+
+### 6. Toast versus Reset view
+
+What changed: phone-landscape toast anchoring moved from the bottom to the top of the board-safe area.
+
+Review-team before overlap: 667 = **3993 px²**, 874 = **3388 px²**. After overlap measured from the capture JSON: **0 px² at both sizes**.
+
+- 667 probe: toast x=78–401, y=14–73.2; Reset x=287.6–409, y=299–347.
+- 874 probe: toast x=118.7–555.0, y=14–62; Reset x=482.5–603.8, y=326–374.
+
+Important verification limitation: I could not reproduce a real invite/swap toast through the seeded capture flow in this software-WebGL environment; seeds 1–3+ were tried and the capture script now logs those misses. The after screenshots therefore use a clearly marked geometry probe injected with the production `.toast-stack`/`.toast` classes while a station popup is open. They verify the layout overlap exactly, but not the live gameplay queue timing. Evidence: `toast-667.png/json`, `toast-874.png/json`.
+
+### 7. First-market MetaIcon explanation
+
+Implemented in `MarketMarksIntro.tsx`, wired through `App.tsx` and `useLayerStack.ts`; strings are only in `src/data/strings.ts`. It appears on the first market entry of a run, explains:
+
+- green check = **On my list**
+- orange carrot = **Food**
+- purple star = **Fun stuff**
+
+It is child-readable and dismissible by `Got it` or ×. Once-per-run behavior is enforced by `marksIntroRunId !== runId`; a RESTART/new run gets a new run id. Evidence: `first-market-874.png`. I did not browser-test closing and re-entering the market in the same run because the station turn cannot be closed/re-entered without ending the turn; the state gate itself is direct.
+
+### 8. Card geometry guardrails
+
+Market hand cards after the fix measure image ratio **0.528** and text-zone start **0.556** at both 667 and 874, inside the permitted 0.528–0.545 / 0.533–0.556 ranges. I did not nudge 0.528 to 0.54: the 4px difference is produced by the unified text-zone padding/anatomy used by all card scenes, and changing it is not a tiny market-local change without risking card text or cross-scene consistency.
+
+### 9. hugeicons provenance
+
+Method: ran repository searches for `hugeicons` case-insensitively, checked `package.json` dependencies/devDependencies, and inventoried all inline SVG path data with `rg -i '[[:space:]]d="' src --glob '*.{ts,tsx}'`.
+
+Result: no `@hugeicons` dependency is present. `hugeicons` text occurs only in provenance/design/test documentation saying it was not adopted or was replaced. The source tree has 22 inline SVG path data attributes across 8 SVG-owning files (`Stepper`, `ProfileCard`, `MetaIcon`, `StatusMark`, `RotatePhone`, `CardIcon`, `CardView`, plus SVG use in `RubberSegment` without path data); these are the project's hand-written/simple glyphs. No hugeicons path data was found.
+
+## Build, tests, bundle
+
+- `npm run build`: passed. Final production-ish demo capture build (`VITE_DEMO_BAR=1`): CSS **147.01 kB / gzip 23.59 kB**; main JS **572.04 kB / gzip 191.46 kB**.
+- Before bundle recorded at start: CSS **145.50 kB / gzip 23.39 kB**; main JS **570.43 kB / gzip 190.98 kB**.
+- Delta: CSS +1.51 kB uncompressed/+0.20 kB gzip; JS +1.61 kB uncompressed/+0.48 kB gzip.
+- `npm run test`: **22/22 files passed, 310/310 tests passed**, exit 0. Duration in this environment 308.34s. The unit run completed before the final decorative SpecularPill constant change; that final change is TypeScript-local but presentational only, and the final tree typechecks/builds.
+- `tests/e2e/safearea.spec.ts`: still fails as described in item 2. `tests/e2e/helpers.ts` was minimally changed so blocking overlay close buttons are handled before underlying primary buttons; the spec file itself was not edited.
+
+## Remaining caveats
+
+- The safearea spec does not pass because it explicitly looks for market action buttons inside `.phone-rail`, while the implemented phone-market interaction surface is in `.phone-market-float`.
+- A real gameplay toast could not be timed/reproduced in the capture environment; zero overlap is exact geometry but uses the documented probe.
+- SwiftShader/software WebGL made capture very slow; all final evidence files nevertheless use the production preview build with no demo bar visible in captured frames.

@@ -1,0 +1,92 @@
+{
+ "viewport": {
+  "w": 667,
+  "h": 375
+ },
+ "phoneLand": true,
+ "popup": {
+  "x": 427,
+  "y": -381,
+  "w": 170,
+  "h": 728,
+  "l": 427,
+  "t": -381,
+  "r": 597,
+  "b": 347
+ },
+ "popupBody": {
+  "x": 435,
+  "y": -317,
+  "w": 154,
+  "h": 660,
+  "l": 435,
+  "t": -317,
+  "r": 589,
+  "b": 343
+ },
+ "panelFoot": {
+  "x": 435,
+  "y": -23,
+  "w": 154,
+  "h": 366,
+  "l": 435,
+  "t": -23,
+  "r": 589,
+  "b": 343
+ },
+ "coinBar": null,
+ "endTurn": [],
+ "dropRow": null,
+ "stallGuide": null,
+ "cbMath": null,
+ "handCards": [],
+ "handItems": [],
+ "reset": {
+  "x": 287.640625,
+  "y": 299,
+  "w": 121.359375,
+  "h": 48,
+  "l": 287.640625,
+  "t": 299,
+  "r": 409,
+  "b": 347
+ },
+ "toast": {
+  "x": 78,
+  "y": 14,
+  "w": 323,
+  "h": 59.1875,
+  "l": 78,
+  "t": 14,
+  "r": 401,
+  "b": 73.1875
+ },
+ "marksIntro": null,
+ "lang": {
+  "x": 481,
+  "y": 48,
+  "w": 116,
+  "h": 48,
+  "l": 481,
+  "t": 48,
+  "r": 597,
+  "b": 96
+ },
+ "guideBtn": {
+  "x": 425,
+  "y": 48,
+  "w": 48,
+  "h": 48,
+  "l": 425,
+  "t": 48,
+  "r": 473,
+  "b": 96
+ },
+ "rbNext": null,
+ "rbBack": null,
+ "guideVisual": null,
+ "guideNames": [],
+ "reflectionCards": [],
+ "replay": null,
+ "storeCards": []
+}
