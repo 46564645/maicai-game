@@ -306,6 +306,8 @@
   /* 徽章列买到卡缩略图（迷你卡砖） */
   --thumb-w: 22px;
   --thumb-h: 30px;
+  --chrome-inline-safe: 62px;
+  --chrome-block-safe: 20px;
 }
 
 /* —— R8 大屏弹性：舞台宽是参照、不是硬顶 ——

@@ -703,6 +703,7 @@
   /* T-1：统一卡 108×144 在浮层可用宽内整扇等比缩放（见上方
      .stall-hand 处注释）——只缩扇块（卡扇 + 导引句），投放区不缩 */
   zoom: 0.79;
+  gap: var(--space-3);
 }
 
 /* 浮层里卡扇单行网格：名签区（浮层档名签 20px 字 + 8 偏移 + 选中
@@ -715,7 +716,7 @@
    点击面按布局像素实测。名签留位与卡高无关（签在卡上方），64 不变 */
 .game-screen--phone-land .phone-market-float .stall-hand {
   flex-wrap: nowrap;
-  padding-top: 64px;
+  padding-top: 36px;
 }
 
 /* 浮层内投放区回到横排一行（盖过紧凑档的全宽竖排）：篮/夹平分，
@@ -803,7 +804,7 @@
      R6 N3 续：名签已随 ④ 修复隐藏，顶留位只剩选中上抬 + 倾斜
      余量——56→44 再省 12，给栈内选中/算式行腾位（见下 N3 段） */
   .game-screen--phone-land .phone-market-float .stall-hand {
-    padding-top: 44px;
+    padding-top: 28px;
   }
 
   .phone-float-stack {
@@ -1057,8 +1058,8 @@
    新口径最宽吐司左缘 = --safe-l + --space-6/2，与底边 --safe-b 同口径 */
 .app-shell--phone-land .toast-stack {
   left: calc((100vw - var(--rail-w) + var(--safe-l)) / 2);
-  top: auto;
-  bottom: calc(var(--button-height) + var(--space-5));
+  top: calc(var(--safe-t) + var(--space-2));
+  bottom: auto;
   max-width: calc(100vw - var(--rail-w) - var(--safe-l) - var(--space-6));
 }
 
@@ -1135,10 +1136,6 @@
     var(--space-5);
 }
 
-/* Toast 在圆钮上方，再抬一个底部安全区 */
-.app-shell--phone-land .toast-stack {
-  bottom: calc(var(--button-height) + var(--space-5) + var(--safe-b));
-}
 
 /* 第 4 条：触屏没有键盘 ——「（Enter / 空格）」「←→ 选卡」提示和
    选项上的数字键徽标一律不显示（选角色页同样没有键盘）；
@@ -1337,13 +1334,18 @@
    （头像 + 名字 + 一句话最多两行），下面一行小字「Everyone has shared」，
    再往下「Play again」——874×402 一屏全显示。旧的 max-height:72px 把
    伙伴感想锁在小框里、小字还超出屏底，去掉。 */
-.app-shell--phone-land .reflection-list {
+.app-shell--phone-land .reflection-list > .rb-alist {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
   max-width: 640px;
   max-height: none;
   overflow: visible;
+  width: 100%;
+}
+
+.app-shell--phone-land .reflection-list > .rb-alist > .rb-al-item:has(.reflection-line) {
+  grid-column: 1 / -1;
 }
 
 .app-shell--phone-land .reflection-card {
@@ -1457,7 +1459,8 @@
   gap: var(--space-2);
 }
 .game-screen--phone-land:has(.popup) .phone-rail .phone-rail-top {
-  position: static;
+  background: color-mix(in srgb, var(--color-bg) 92%, var(--color-surface));
+  border-radius: var(--radius-button);
 }
 .game-screen--phone-land .phone-rail .phone-rail-top .lang-toggle {
   /* 不能用 static：语言钮的橡皮筋拇指 svg 是 absolute 定位，靠钮
@@ -1486,10 +1489,8 @@
    内容——实测市场景栏 scrollTop 70 时开关盖住回合卡里的行动日志
    「Tag bought Sticker」右段（∩ ≈ 90×19px）。弹窗期间开关改回
    随栏滚动（static）：与任何栏内文字零重叠；无弹窗时（栏基本
-   不滚）sticky 便利不变 */
-.game-screen--phone-land:has(.popup) .phone-rail .lang-toggle {
-  position: static;
-}
+   不滚）sticky 便利不变（ww mustfix R1：弹窗期间仍 sticky，顶行
+   自带栏底色，避免下滚内容透上来）。 */
 
 /* ==========================================================================
    R10 Slice D —— 手机横屏收尾：进度簇进小头像排 / 「下一位」高亮 /
@@ -1567,4 +1568,85 @@
 }
 .phone-turn .board-await-wrap + .board-log {
   display: none;
+}
+
+/* ww mustfix R1：手机横屏的新手指南收进安全区。步轨不再独占一行，
+   与 Back/Next 同排（点标居中、按钮守两边），内容一屏内读完；
+   卡片保持全站统一 108×144，不缩放、不改解剖。 */
+.app-shell--phone-land .popup[data-testid='card-guide'] {
+  position: relative;
+  max-width: calc(100vw - var(--safe-l) - var(--safe-r));
+  max-height: calc(100vh - var(--safe-t) - var(--safe-b));
+  padding: var(--space-1) var(--space-2);
+}
+
+/* 头排只保留关闭钮并贴到弹窗角落：原头排 56px 在 335px 的安全高度里
+   会把内容/导航挤出屏外；标题已由每页自身的 guide-page-title 承载。 */
+.app-shell--phone-land .popup[data-testid='card-guide'] .popup-head {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 3;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .popup-head-main {
+  display: none;
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .popup-close {
+  margin-left: 0;
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .popup-body {
+  gap: var(--space-1);
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .guide-page {
+  padding: var(--space-1) var(--space-2);
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .guide-page-title {
+  margin-bottom: 0;
+  font-size: var(--font-size-lg);
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .guide-line {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .rb-stepper {
+  display: grid;
+  grid-template-areas:
+    'panes'
+    'controls';
+  gap: var(--space-1);
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .rb-step-panes {
+  grid-area: panes;
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .rb-step-track,
+.app-shell--phone-land .popup[data-testid='card-guide'] .rb-step-footer {
+  grid-area: controls;
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .rb-step-track {
+  width: min(240px, calc(100% - 220px));
+  justify-self: center;
+  align-self: center;
+}
+
+.app-shell--phone-land .popup[data-testid='card-guide'] .rb-step-footer {
+  z-index: 1;
+}
+.app-shell--phone-land .popup[data-testid='market-marks-intro'] {
+  max-width: calc(100vw - var(--safe-l) - var(--safe-r));
+  max-height: calc(100vh - var(--safe-t) - var(--safe-b));
 }

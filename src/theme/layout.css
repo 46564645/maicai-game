@@ -227,3 +227,8 @@
     font-size: var(--font-size-xl);
   }
 }
+@media (min-width: 901px) {
+  .game-topbar-actions {
+    margin-right: calc(var(--chrome-inline-safe) - var(--space-4));
+  }
+}
