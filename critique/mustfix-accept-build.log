@@ -1,0 +1,61 @@
+
+> maicai-game@0.1.0 build
+> tsc -b && vite build
+
+vite v5.4.21 building for production...
+transforming...
+
+../../assets/cards/card-back.webp referenced in ../../assets/cards/card-back.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+✓ 1324 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    4.81 kB │ gzip:   2.46 kB
+dist/assets/temptation-marshmallow-ChWOhrpd.png   45.12 kB
+dist/assets/ingredient-fish-DC0AcpmU.png          80.72 kB
+dist/assets/ingredient-tofu-Bi2FVBFi.png          85.65 kB
+dist/assets/temptation-popsicle-DHfGude3.png      89.23 kB
+dist/assets/ingredient-garlic-BFe2yeZV.png       116.87 kB
+dist/assets/event-thirsty-W1XTJ2pV.png           121.77 kB
+dist/assets/weather-sunny-kXlyhhh1.png           123.07 kB
+dist/assets/ingredient-potato-BGjjjC9T.png       126.62 kB
+dist/assets/event-bag-broken-CwgsoZ0T.png        129.26 kB
+dist/assets/ingredient-cucumber-aTIiGVXV.png     129.32 kB
+dist/assets/ingredient-carrot-D9ffua3o.png       133.39 kB
+dist/assets/ingredient-tomato-CIdrC_Om.png       134.50 kB
+dist/assets/dish-tofu-soup-D6xYNVqy.png          134.78 kB
+dist/assets/ingredient-egg-DUsJihpx.png          135.56 kB
+dist/assets/ingredient-ginger-De_WsZEk.png       137.86 kB
+dist/assets/ingredient-mushroom-CemEClEd.png     147.83 kB
+dist/assets/dish-tomato-egg-BKFAEh_q.png         149.01 kB
+dist/assets/temptation-toy-ORzqQ0LV.png          153.34 kB
+dist/assets/ingredient-scallion-C5CRhGGV.png     153.83 kB
+dist/assets/dish-braised-fish-BbwvihMj.png       155.42 kB
+dist/assets/event-muddy-shoes-DN7JgkH2.png       165.21 kB
+dist/assets/ingredient-pork-B0oMCOhi.png         166.63 kB
+dist/assets/event-extra-egg-Bt9eh5gY.png         167.19 kB
+dist/assets/dish-veggie-stirfry-32iPW3Ll.png     176.22 kB
+dist/assets/event-hungry-C0DvyNVZ.png            181.22 kB
+dist/assets/weather-windy-CKH51Ifi.png           181.49 kB
+dist/assets/temptation-sticker-CQEkIJBn.png      183.81 kB
+dist/assets/dish-potato-pork-BNODonkd.png        184.63 kB
+dist/assets/weather-rainy-DXDU9Qlx.png           187.09 kB
+dist/assets/event-help-vendor-CnT6evlj.png       187.92 kB
+dist/assets/event-neighbor-greens-C-uP0iPx.png   196.96 kB
+dist/assets/ingredient-greens-x2mjcIlg.png       197.28 kB
+dist/assets/event-windy-hat-WwRf5pEd.png         198.79 kB
+dist/assets/event-rain-umbrella-BNuDq_sI.png     202.36 kB
+dist/assets/card-back-C_PA9aeq.png               245.19 kB
+dist/assets/index-DbxuIh4U.css                   147.01 kB │ gzip:  23.59 kB
+dist/assets/Board3D-DrTDzUAs.js                    1.27 kB │ gzip:   0.63 kB
+dist/assets/SceneWarmup-D0t4BCsq.js                1.32 kB │ gzip:   0.86 kB
+dist/assets/Scene-CFK28Gzp.js                    158.99 kB │ gzip:  50.63 kB
+dist/assets/Effects-2km-T94P.js                  242.74 kB │ gzip: 104.37 kB
+dist/assets/index-VG4ZAdWi.js                    571.95 kB │ gzip: 191.40 kB
+dist/assets/positions-Bfza-ffm.js                886.35 kB │ gzip: 237.17 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 12.15s
+BUILD_EXIT=0
