@@ -71,6 +71,7 @@ async function start(sizeKey, seed=1){
   await page.locator('[data-testid="action-primary"]').first().dispatchEvent('click');
   await page.locator('[data-testid^="action-char-"]').first().dispatchEvent('click');
   await page.locator('[data-testid="screen-game"]').waitFor({ state:'attached', timeout:120000 });
+  await page.locator('.board3d-reset').waitFor({ state:'attached', timeout:60000 }).catch(() => {});
   await page.waitForTimeout(900);
   return { ctx, page };
 }
@@ -107,11 +108,36 @@ async function measureCommon(page){
   return await page.evaluate(() => {
     const R = el => { if (!el) return null; const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,l:r.left,t:r.top,r:r.right,b:r.bottom}; };
     const vis = el => { if (!el) return false; const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'; };
+    const firstBox = els => els.map(R).find(r => r && r.w > 0 && r.h > 0) ?? null;
+    const ov = (a,b) => {
+      if (!a || !b) return 0;
+      const x = Math.max(0, Math.min(a.r,b.r)-Math.max(a.l,b.l));
+      const y = Math.max(0, Math.min(a.b,b.b)-Math.max(a.t,b.t));
+      return +(x*y).toFixed(1);
+    };
+    const hitCenter = el => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width/2, y = r.top + r.height/2;
+      const hit = document.elementFromPoint(x,y);
+      return {x:+x.toFixed(1),y:+y.toFixed(1),self:!!hit&&(hit===el||el.contains(hit)),hitTag:hit?.tagName??null,hitClass:typeof hit?.className==='string'?hit.className:null,hitTestid:hit?.getAttribute?.('data-testid')??null};
+    };
     const cardRows = [...document.querySelectorAll('.stall-hand .card-view, .store-shelf .card-view')].map(v=>{
       const r=R(v), art=R(v.querySelector('.card-view-art')), text=R(v.querySelector('.card-view-text'));
       return {testid:v.getAttribute('data-testid'), rect:r, artShare:art&&r?+(art.h/r.h).toFixed(3):null, textStart:text&&r?+((text.t-r.t)/r.h).toFixed(3):null};
     });
-    const elems = sels => Object.fromEntries(sels.map(s=>[s,R(document.querySelector(s))]).filter(([,r])=>r));
+    const endTurnAll = [...document.querySelectorAll('button')].filter(b=>/(Done with this stop|All done)/i.test(b.textContent||'')).map(R).filter(r=>r&&r.w>0&&r.h>0);
+    const endTurn = endTurnAll[0] ?? null;
+    const resetEl = document.querySelector('.board3d-reset');
+    const langEl = document.querySelector('.phone-rail-top .lang-toggle, .game-topbar .lang-toggle, .lang-toggle--corner');
+    const guideEl = document.querySelector('.phone-guide-btn, [data-testid="btn-guide"]');
+    const yesEl = document.querySelector('.choice-hand .card-view[data-testid="action-primary"], .choice-hand .card-view[data-primary="true"]');
+    const reset = R(resetEl);
+    const lang = R(langEl);
+    const guideBtn = R(guideEl);
+    const yesCard = R(yesEl);
+    const footMath = firstBox([...document.querySelectorAll('.phone-rail .popup[data-testid="panel-market"] .panel-foot .cb-math--foot, .panel-foot .cb-math--foot')]);
+    const inrowMath = firstBox([...document.querySelectorAll('.cb-math--inrow')]);
     return {
       viewport:{w:innerWidth,h:innerHeight},
       phoneLand:!!document.querySelector('.game-screen--phone-land'),
@@ -119,17 +145,28 @@ async function measureCommon(page){
       popupBody:R(document.querySelector('.popup-body')),
       panelFoot:R(document.querySelector('.panel-foot')),
       coinBar:R(document.querySelector('.popup .coin-bar')),
-      endTurn:[...document.querySelectorAll('button')].filter(b=>/(Done with this stop|All done)/i.test(b.textContent||'')).map(R),
+      endTurn,
+      endTurnAll,
       dropRow:R(document.querySelector('.drop-row')),
       stallGuide:R(document.querySelector('.stall-guide')),
-      cbMath:(() => { const a=R(document.querySelector('.cb-math--inrow')); const b=R(document.querySelector('.cb-math--foot')); return a && a.w > 0 && a.h > 0 ? a : b; })(),
+      cbMath:footMath ?? inrowMath,
       handCards:cardRows,
       handItems:[...document.querySelectorAll('.stall-hand .hand-item, .store-shelf .hand-item')].map(R),
-      reset:R(document.querySelector('.board3d-reset')),
+      reset,
+      resetHit:hitCenter(resetEl),
       toast:R(document.querySelector('.toast')),
-    marksIntro:R(document.querySelector('[data-testid="market-marks-intro"]')),
-      lang:R(document.querySelector('.phone-rail-top .lang-toggle, .game-topbar .lang-toggle, .lang-toggle--corner')),
-      guideBtn:R(document.querySelector('.phone-guide-btn, [data-testid="btn-guide"]')),
+      marksIntro:R(document.querySelector('[data-testid="market-marks-intro"]')),
+      lang,
+      langHit:hitCenter(langEl),
+      guideBtn,
+      guideHit:hitCenter(guideEl),
+      yesCard,
+      overlaps:{
+        allDoneReset:ov(endTurn,reset),
+        langGuide:ov(lang,guideBtn),
+        langYes:ov(lang,yesCard),
+        guideYes:ov(guideBtn,yesCard),
+      },
       rbNext:R(document.querySelector('.rb-step-btn--next')),
       rbBack:R(document.querySelector('.rb-step-btn:not(.rb-step-btn--next)')),
       guideVisual:R(document.querySelector('.guide-visual')),
@@ -165,13 +202,17 @@ async function captureMarket(sizeKey){
   const {ctx,page} = await start(sizeKey);
   const ok = await jump(page,2,'panel-market',1);
   await page.waitForTimeout(500);
-  await saveMeasure(`market-${sizeKey}`,page);
+  const unselected = await saveMeasure(`market-${sizeKey}`,page);
+  if (!unselected.reset) throw new Error(`market-${sizeKey} missing visible board3d reset control`);
+  results[`market-${sizeKey}-unselected-alldone-reset-overlap`] = unselected.overlaps.allDoneReset;
   await shot(page,`market-${sizeKey}`);
   const card = page.locator('.phone-market-float [data-testid^="action-stall-"]:not([disabled]), .stall-hand [data-testid^="action-stall-"]:not([disabled])').first();
   if ((await card.count())>0) {
     await card.dispatchEvent('click');
     await page.waitForTimeout(500);
-    await saveMeasure(`market-selected-${sizeKey}`,page);
+    const selected = await saveMeasure(`market-selected-${sizeKey}`,page);
+    if (!selected.reset) throw new Error(`market-selected-${sizeKey} missing visible board3d reset control`);
+    results[`market-${sizeKey}-selected-alldone-reset-overlap`] = selected.overlaps.allDoneReset;
     await shot(page,`market-selected-${sizeKey}`);
   }
   console.log('market',sizeKey,'ok',ok);
@@ -319,17 +360,19 @@ async function captureFirstMarket(sizeKey){
 }
 
 const jobs = [];
-if (!only || only==='guide') { for (const k of ['667','874']) jobs.push(['guide'+k,()=>captureGuide(k)]); }
-if (!only || only==='market') { for (const k of ['667','874']) jobs.push(['market'+k,()=>captureMarket(k)]); }
-if (only==='market667') jobs.push(['market667',()=>captureMarket('667')]);
-if (only==='market874') jobs.push(['market874',()=>captureMarket('874')]);
-if (!only || only==='swap') jobs.push(['swap',captureSwap]);
-if (!only || only==='store') jobs.push(['store',captureStore]);
-if (!only || only==='reflection') jobs.push(['reflection',captureReflection]);
-if (!only || only==='toast') { for (const k of ['667','874']) jobs.push(['toast'+k,()=>captureToast(k)]); }
-if (only==='toast667') jobs.push(['toast667',()=>captureToast('667')]);
-if (only==='toast874') jobs.push(['toast874',()=>captureToast('874')]);
-if (!only || only==='firstmarket') jobs.push(['firstmarket',()=>captureFirstMarket('874')]);
+const wanted = new Set(only ? only.split(',').filter(Boolean) : []);
+const use = name => !only || wanted.has(name);
+if (use('guide')) { for (const k of ['667','874']) jobs.push(['guide'+k,()=>captureGuide(k)]); }
+if (use('market')) { for (const k of ['667','874']) jobs.push(['market'+k,()=>captureMarket(k)]); }
+if (wanted.has('market667')) jobs.push(['market667',()=>captureMarket('667')]);
+if (wanted.has('market874')) jobs.push(['market874',()=>captureMarket('874')]);
+if (use('swap')) jobs.push(['swap',captureSwap]);
+if (use('store')) jobs.push(['store',captureStore]);
+if (use('reflection')) jobs.push(['reflection',captureReflection]);
+if (use('toast')) { for (const k of ['667','874']) jobs.push(['toast'+k,()=>captureToast(k)]); }
+if (wanted.has('toast667')) jobs.push(['toast667',()=>captureToast('667')]);
+if (wanted.has('toast874')) jobs.push(['toast874',()=>captureToast('874')]);
+if (use('firstmarket')) jobs.push(['firstmarket',()=>captureFirstMarket('874')]);
 for (const [name,fn] of jobs) {
   try { await fn(); } catch(e) { console.log('JOB FAILED',name,e); results[`error-${name}`]=String(e); }
 }

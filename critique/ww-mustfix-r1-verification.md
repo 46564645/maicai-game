@@ -8,21 +8,22 @@ Branch: `fix/ww-mustfix-r1`. Base before evidence: `shots/ww-mustfix-r1/before/`
 - `281e0c2`: `src/phone.css`, `src/hud.css`, `src/theme/layout.css`, `src/theme/tokens.css` — dense phone/desktop layout and safe-area work.
 - `6098d5a`: `src/App.tsx`, `src/components/MarketMarksIntro.tsx`, `src/data/strings.ts`, `src/ui/useLayerStack.ts` — once-per-run card-marks explanation.
 - Final small patch: `src/components/MarketPanel.tsx`, `src/components/MarketMarksIntro.tsx`, `src/components/bits/SpecularPill.tsx`, `src/components/bits/bits.css`, `src/phone.css`, `tests/e2e/helpers.ts`, plus `scripts/ww-mustfix-r1-capture.mjs` and this evidence tree.
+- ww fill-in A/B patch (this commit): `src/phone.css`, `scripts/ww-mustfix-r1-capture.mjs`, updated after evidence, and this verification note.
 
 ## Item results
 
 ### 1. Market at 667×375 and 874×402
 
-What changed: phone market fan/actions are one float stack; the fan has extra separation from the action row, action rows are full-width within the board-safe area, the selected-state guide is complete, and the dangling station separator was removed. At 874 the arithmetic stays in the right rail as `12 − 3 = 9`; it no longer overlaps the hand cards.
+What changed in the ww fill-in: the market float now reserves the 56px Reset-view strip at the bottom of the board-safe area, and the float's internal whitespace was compressed (fan top allowance and stack gaps). Cards remain the same size/anatomy and all buttons remain 48px high or taller.
 
-After measurements:
+After measurements (all four All done × Reset view overlaps are **0 px²**, and each Reset view center hit-test returns the Reset button itself):
 
-- 667 unselected: cards x=93.1–573.9, bottom 178.3; guide y=186.9–208.5; action row y=216.5–264.5; All done y=272.5–320.5. Card/action overlap = 0.
-- 667 selected: cards bottom 176.2; guide y=184.8–210.6; action row y=218.6–266.6; All done y=274.6–322.6. Card/action overlap = 0.
-- 874 unselected: cards x=73.1–600.7, bottom 205.8; action row y=230.4–278.4; All done y=290.4–338.4. Safe horizontal bound is x=62–812.
-- 874 selected: cards bottom 191.4; guide y=200.8–232.8; action row y=244.8–292.8; All done y=304.8–352.8. Coin arithmetic is visible in the rail screenshot (`market-selected-874.png`) and does not intersect the cards.
+- 667 unselected: cards x=93.1–573.9, bottom 152.8; guide y=158.6–180.2; action row y=184.2–232.2; All done y=236.2–284.2; Reset view y=299–347. Gap before Reset = 14.8px. Card/action overlap = 0.
+- 667 selected: cards bottom 150.8; guide y=156.5–182.3; action row y=186.3–234.3; All done y=238.3–286.3; Reset view y=299–347. Gap before Reset = 12.7px. Card/action overlap = 0. Coin arithmetic is in the rail panel foot at x=435–589, y=313–343.
+- 874 unselected: cards x=73.1–600.7, bottom 178.6; action row y=196.1–244.1; All done y=252.1–300.1; Reset view y=326–374. Gap before Reset = 25.9px. Safe horizontal bound is x=62–812.
+- 874 selected: cards bottom 164.2; guide y=170.5–202.5; action row y=210.5–258.5; All done y=266.5–314.5; Reset view y=326–374. Gap before Reset = 11.5px. Coin arithmetic is visibly in the right rail panel foot (`12 − 3 = 9`) at x=629.8–796, y=331.5–361.5 and does not intersect the cards.
 
-Evidence: `market-667.png`, `market-selected-667.png`, `market-874.png`, `market-selected-874.png` and matching JSON.
+Evidence: `market-667.png`, `market-selected-667.png`, `market-874.png`, `market-selected-874.png` and matching JSON. The market JSON now records the singular `endTurn` box, `endTurnAll`, `reset`, `resetHit`, and `overlaps.allDoneReset`; `summary.json` carries the four scalar overlap results (`market-{667,874}-{unselected,selected}-alldone-reset-overlap`, all 0).
 
 ### 2. Guide page 1 at 667×375 and 874×402
 
@@ -39,7 +40,9 @@ Safearea e2e result: **still failing**, but later in the run and for a different
 
 ### 3. Swap popup / EN / Guide at 874×402
 
-What changed: phone-rail chrome is sticky with a top safe inset and remains inside the horizontal safe rail. After measurement: Guide x=632–680, y=48–96; EN x=688–804, y=48–96. Both are inside x=62–812 and y=20–382. The actionable Yes/No cards visible in `swap-874.png` are also inside the safe area. The full partner panel remains taller than the phone viewport and therefore scrolls in the rail; its total DOM bounds still extend above the viewport. Making the entire two-card invite plus two-card response panel simultaneously fit 402px would have required shrinking the unified card anatomy, so I did not do that.
+What changed in the ww fill-in: when the rail scrolls, the sticky Guide/EN row now parks in the rail's top safe-area padding (y=20) and paints above the scrolling panel. The proposal cards and the rest of the partner panel were not resized or reordered.
+
+After measurement: Guide x=632–680, y=20–68; EN x=688–804, y=20–68; Yes card x=658.9–766.9, y=74–218. Pairwise overlaps are **0 px²** (`langGuide`, `langYes`, `guideYes`). Both controls are inside x=62–812 and y=20–382; their center hit-tests return the Guide button and the language control respectively. The Yes card remains the unified 108×144 card and remains clickable. Evidence: `swap-874.png/json`, whose JSON records `lang`, `guideBtn`, `yesCard`, the three pairwise overlaps, and the hit-test results.
 
 ### 4. Reflection at 874×402
 
@@ -55,8 +58,8 @@ What changed: phone-landscape toast anchoring moved from the bottom to the top o
 
 Review-team before overlap: 667 = **3993 px²**, 874 = **3388 px²**. After overlap measured from the capture JSON: **0 px² at both sizes**.
 
-- 667 probe: toast x=78–401, y=14–73.2; Reset x=287.6–409, y=299–347.
-- 874 probe: toast x=118.7–555.0, y=14–62; Reset x=482.5–603.8, y=326–374.
+- 667 probe: toast x=78–401, y=28–87.2; Reset x=287.6–409, y=299–347.
+- 874 probe: toast x=118.7–555.0, y=28–76; Reset x=482.5–603.8, y=326–374.
 
 Important verification limitation: I could not reproduce a real invite/swap toast through the seeded capture flow in this software-WebGL environment; seeds 1–3+ were tried and the capture script now logs those misses. The after screenshots therefore use a clearly marked geometry probe injected with the production `.toast-stack`/`.toast` classes while a station popup is open. They verify the layout overlap exactly, but not the live gameplay queue timing. Evidence: `toast-667.png/json`, `toast-874.png/json`.
 
@@ -82,11 +85,18 @@ Result: no `@hugeicons` dependency is present. `hugeicons` text occurs only in p
 
 ## Build, tests, bundle
 
-- `npm run build`: passed. Final production-ish demo capture build (`VITE_DEMO_BAR=1`): CSS **147.01 kB / gzip 23.59 kB**; main JS **572.04 kB / gzip 191.46 kB**.
+- `npm run build`: passed. Final production-ish demo capture build (`VITE_DEMO_BAR=1`): CSS **147.19 kB / gzip 23.62 kB**; main JS **572.04 kB / gzip 191.46 kB**.
 - Before bundle recorded at start: CSS **145.50 kB / gzip 23.39 kB**; main JS **570.43 kB / gzip 190.98 kB**.
-- Delta: CSS +1.51 kB uncompressed/+0.20 kB gzip; JS +1.61 kB uncompressed/+0.48 kB gzip.
-- `npm run test`: **22/22 files passed, 310/310 tests passed**, exit 0. Duration in this environment 308.34s. The unit run completed before the final decorative SpecularPill constant change; that final change is TypeScript-local but presentational only, and the final tree typechecks/builds.
+- Delta: CSS +1.69 kB uncompressed/+0.23 kB gzip; JS +1.61 kB uncompressed/+0.48 kB gzip.
+- `npm run test`: **22/22 files passed, 310/310 tests passed**, exit 0. Duration in this environment 103.22s.
 - `tests/e2e/safearea.spec.ts`: still fails as described in item 2. `tests/e2e/helpers.ts` was minimally changed so blocking overlay close buttons are handled before underlying primary buttons; the spec file itself was not edited.
+
+## Remediation acceptance addendum (Muse, 2026-11-30)
+
+- The ww fill-in session (Devin, brief ww-mustfix-r1-remediation.txt) did the A/B work but exited without committing. Muse verified the uncommitted tree and commits it here.
+- **Acceptance catch — 667 Reset evidence was incomplete in the session's run**: its market-667 / market-selected-667 JSONs recorded `reset: null`, so the claimed 667 overlap-0 scalars were computed against a missing box. The layout itself is fine (direct probe on the remediated build: Reset view `.board3d-reset` present at 667, box 288–409 × 299–347, visible). Muse re-ran `capture.mjs after market667` on the remediated build; the new JSONs record reset (287.6–409 × 299–347) with center hit-test `self: true` in both states, overlap 0. `summary.json` was rebuilt from the per-scene files after the single-scene re-run overwrote the aggregate.
+- Re-ran `npm run build` (exit 0) and `npm run test` on this final tree: **22 files, 310/310 passed**. Branch secret scan over ffd2b51..HEAD: zero hits (only CSS-token word matches).
+- Swap 874 re-verified from JSON: Guide 632–680 × 20–68, EN 688–804 × 20–68, Yes card 658.9–766.9 × 74–218; pairwise overlaps 0; center hit-tests return the Guide button and the language control; Yes card stays 108×144.
 
 ## Acceptance addendum (Muse independent acceptance, 2026-11-29 evening)
 
