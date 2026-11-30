@@ -1,0 +1,244 @@
+{
+ "viewport": {
+  "w": 874,
+  "h": 402
+ },
+ "phoneLand": true,
+ "screenTestid": "screen-game",
+ "popup": {
+  "x": 62,
+  "y": 36,
+  "w": 750,
+  "h": 330,
+  "l": 62,
+  "t": 36,
+  "r": 812,
+  "b": 366
+ },
+ "popupBody": {
+  "x": 70,
+  "y": 40,
+  "w": 734,
+  "h": 322,
+  "l": 70,
+  "t": 40,
+  "r": 804,
+  "b": 362
+ },
+ "panelFoot": null,
+ "coinBar": null,
+ "endTurn": null,
+ "endTurnAll": [],
+ "dropRow": null,
+ "stallGuide": null,
+ "cbMath": null,
+ "handCards": [],
+ "handItems": [],
+ "board3d": {
+  "x": 0,
+  "y": 0,
+  "w": 874,
+  "h": 402,
+  "l": 0,
+  "t": 0,
+  "r": 874,
+  "b": 402
+ },
+ "boardCanvas": {
+  "x": 0,
+  "y": 0,
+  "w": 874,
+  "h": 402,
+  "l": 0,
+  "t": 0,
+  "r": 874,
+  "b": 402
+ },
+ "boardOverlay": {
+  "x": 482.453125,
+  "y": 326,
+  "w": 121.359375,
+  "h": 48,
+  "l": 482.453125,
+  "t": 326,
+  "r": 603.8125,
+  "b": 374
+ },
+ "phoneRail": {
+  "x": 611.8125,
+  "y": 0,
+  "w": 262.1875,
+  "h": 402,
+  "l": 611.8125,
+  "t": 0,
+  "r": 874,
+  "b": 402
+ },
+ "phoneRailTop": {
+  "x": 621.8125,
+  "y": 28,
+  "w": 182.1875,
+  "h": 48,
+  "l": 621.8125,
+  "t": 28,
+  "r": 804,
+  "b": 76
+ },
+ "gameTopbar": null,
+ "boardError": null,
+ "boardErrorText": null,
+ "boardRetry": null,
+ "boardRetryHit": null,
+ "reset": {
+  "x": 482.453125,
+  "y": 326,
+  "w": 121.359375,
+  "h": 48,
+  "l": 482.453125,
+  "t": 326,
+  "r": 603.8125,
+  "b": 374
+ },
+ "resetHit": {
+  "x": 543.1,
+  "y": 350,
+  "self": false,
+  "hitTag": "BUTTON",
+  "hitClass": "rb-step-ind rb-step-ind--next",
+  "hitTestid": null
+ },
+ "toast": null,
+ "toastHit": null,
+ "marksIntro": null,
+ "demoBar": null,
+ "splash": null,
+ "splashCard": null,
+ "splashBar": null,
+ "splashFill": null,
+ "splashNote": null,
+ "splashError": null,
+ "splashErrorText": null,
+ "splashRetry": null,
+ "splashRetryHit": null,
+ "splashState": {
+  "present": false,
+  "controlled": null,
+  "progressAria": null,
+  "noteText": null,
+  "errorHidden": null,
+  "retryVisible": false
+ },
+ "lang": {
+  "x": 688,
+  "y": 28,
+  "w": 116,
+  "h": 48,
+  "l": 688,
+  "t": 28,
+  "r": 804,
+  "b": 76
+ },
+ "langHit": {
+  "x": 746,
+  "y": 52,
+  "self": false,
+  "hitTag": "H3",
+  "hitClass": "guide-page-title",
+  "hitTestid": null
+ },
+ "guideBtn": {
+  "x": 632,
+  "y": 28,
+  "w": 48,
+  "h": 48,
+  "l": 632,
+  "t": 28,
+  "r": 680,
+  "b": 76
+ },
+ "guideHit": {
+  "x": 656,
+  "y": 52,
+  "self": false,
+  "hitTag": "H3",
+  "hitClass": "guide-page-title",
+  "hitTestid": null
+ },
+ "yesCard": null,
+ "overlaps": {
+  "allDoneReset": null,
+  "langGuide": 0,
+  "langYes": null,
+  "guideYes": null,
+  "boardErrorTextRail": null,
+  "splashErrorTextRail": null
+ },
+ "rbNext": {
+  "x": 708,
+  "y": 314,
+  "w": 96,
+  "h": 48,
+  "l": 708,
+  "t": 314,
+  "r": 804,
+  "b": 362
+ },
+ "rbBack": {
+  "x": 70,
+  "y": 314,
+  "w": 96,
+  "h": 48,
+  "l": 70,
+  "t": 314,
+  "r": 166,
+  "b": 362
+ },
+ "guideVisual": {
+  "x": 104,
+  "y": 110,
+  "w": 714,
+  "h": 144,
+  "l": 104,
+  "t": 110,
+  "r": 818,
+  "b": 254
+ },
+ "guideNames": [
+  {
+   "text": "Fish",
+   "scrollWidth": 32,
+   "clientWidth": 32,
+   "truncated": false,
+   "rect": {
+    "x": 309.671875,
+    "y": 194.8125,
+    "w": 32.140625,
+    "h": 19.1875,
+    "l": 309.671875,
+    "t": 194.8125,
+    "r": 341.8125,
+    "b": 214
+   },
+   "visible": true
+  }
+ ],
+ "eventStory": null,
+ "eventStoryArt": null,
+ "eventStoryText": null,
+ "eventStoryNext": null,
+ "eventCardName": null,
+ "eventWeather": null,
+ "weatherCard": null,
+ "deck": null,
+ "reflectionCards": [],
+ "reflectionDetails": [],
+ "reflectionTruncatedCount": 0,
+ "replay": null,
+ "storeCards": [],
+ "capture": {
+  "name": "guide-p2-874",
+  "phase": "after",
+  "scene": "guide",
+  "guidePage": 2
+ }
+}

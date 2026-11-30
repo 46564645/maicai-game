@@ -1,0 +1,288 @@
+{
+ "viewport": {
+  "w": 1024,
+  "h": 768
+ },
+ "phoneLand": false,
+ "screenTestid": "screen-game",
+ "popup": {
+  "x": 122,
+  "y": 139,
+  "w": 780,
+  "h": 490,
+  "l": 122,
+  "t": 139,
+  "r": 902,
+  "b": 629
+ },
+ "popupBody": {
+  "x": 146,
+  "y": 223,
+  "w": 732,
+  "h": 390,
+  "l": 146,
+  "t": 223,
+  "r": 878,
+  "b": 613
+ },
+ "panelFoot": null,
+ "coinBar": null,
+ "endTurn": null,
+ "endTurnAll": [],
+ "dropRow": null,
+ "stallGuide": null,
+ "cbMath": null,
+ "handCards": [],
+ "handItems": [],
+ "board3d": {
+  "x": 0,
+  "y": 0,
+  "w": 1024,
+  "h": 768,
+  "l": 0,
+  "t": 0,
+  "r": 1024,
+  "b": 768
+ },
+ "boardCanvas": {
+  "x": 0,
+  "y": 0,
+  "w": 1024,
+  "h": 768,
+  "l": 0,
+  "t": 0,
+  "r": 1024,
+  "b": 768
+ },
+ "boardOverlay": {
+  "x": 212.484375,
+  "y": 570,
+  "w": 599.03125,
+  "h": 76,
+  "l": 212.484375,
+  "t": 570,
+  "r": 811.515625,
+  "b": 646
+ },
+ "phoneRail": null,
+ "phoneRailTop": null,
+ "gameTopbar": {
+  "x": 16,
+  "y": 24,
+  "w": 992,
+  "h": 58,
+  "l": 16,
+  "t": 24,
+  "r": 1008,
+  "b": 82
+ },
+ "boardError": null,
+ "boardErrorText": null,
+ "boardRetry": null,
+ "boardRetryHit": null,
+ "reset": {
+  "x": 712.15625,
+  "y": 516,
+  "w": 121.359375,
+  "h": 48,
+  "l": 712.15625,
+  "t": 516,
+  "r": 833.515625,
+  "b": 564
+ },
+ "resetHit": {
+  "x": 772.8,
+  "y": 540,
+  "self": false,
+  "hitTag": "DIV",
+  "hitClass": "guide-page",
+  "hitTestid": null
+ },
+ "toast": null,
+ "toastHit": null,
+ "marksIntro": null,
+ "demoBar": null,
+ "splash": null,
+ "splashCard": null,
+ "splashBar": null,
+ "splashFill": null,
+ "splashNote": null,
+ "splashError": null,
+ "splashErrorText": null,
+ "splashRetry": null,
+ "splashRetryHit": null,
+ "splashState": {
+  "present": false,
+  "controlled": null,
+  "progressAria": null,
+  "noteText": null,
+  "errorHidden": null,
+  "retryVisible": false
+ },
+ "lang": {
+  "x": 846,
+  "y": 24,
+  "w": 116,
+  "h": 58,
+  "l": 846,
+  "t": 24,
+  "r": 962,
+  "b": 82
+ },
+ "langHit": {
+  "x": 904,
+  "y": 53,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "rubber-segment__item lang-toggle-seg",
+  "hitTestid": null
+ },
+ "guideBtn": {
+  "x": 724.046875,
+  "y": 29,
+  "w": 104.953125,
+  "h": 48,
+  "l": 724.046875,
+  "t": 29,
+  "r": 829,
+  "b": 77
+ },
+ "guideHit": {
+  "x": 776.5,
+  "y": 53,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "pill-nav-item",
+  "hitTestid": "btn-guide"
+ },
+ "yesCard": null,
+ "overlaps": {
+  "allDoneReset": null,
+  "langGuide": 0,
+  "langYes": null,
+  "guideYes": null,
+  "boardErrorTextRail": null,
+  "splashErrorTextRail": null
+ },
+ "rbNext": {
+  "x": 782,
+  "y": 565,
+  "w": 96,
+  "h": 48,
+  "l": 782,
+  "t": 565,
+  "r": 878,
+  "b": 613
+ },
+ "rbBack": {
+  "x": 146,
+  "y": 565,
+  "w": 96,
+  "h": 48,
+  "l": 146,
+  "t": 565,
+  "r": 242,
+  "b": 613
+ },
+ "guideVisual": {
+  "x": 164,
+  "y": 393,
+  "w": 696,
+  "h": 144,
+  "l": 164,
+  "t": 393,
+  "r": 860,
+  "b": 537
+ },
+ "guideNames": [
+  {
+   "text": "Tomato & Egg",
+   "scrollWidth": 76,
+   "clientWidth": 76,
+   "truncated": false,
+   "rect": {
+    "x": 304,
+    "y": 462.625,
+    "w": 76,
+    "h": 38.375,
+    "l": 304,
+    "t": 462.625,
+    "r": 380,
+    "b": 501
+   },
+   "visible": true
+  },
+  {
+   "text": "Tomato",
+   "scrollWidth": 60,
+   "clientWidth": 60,
+   "truncated": false,
+   "rect": {
+    "x": 451.859375,
+    "y": 481.8125,
+    "w": 60.28125,
+    "h": 19.1875,
+    "l": 451.859375,
+    "t": 481.8125,
+    "r": 512.140625,
+    "b": 501
+   },
+   "visible": true
+  },
+  {
+   "text": "Egg",
+   "scrollWidth": 29,
+   "clientWidth": 29,
+   "truncated": false,
+   "rect": {
+    "x": 567.390625,
+    "y": 481.8125,
+    "w": 29.21875,
+    "h": 19.1875,
+    "l": 567.390625,
+    "t": 481.8125,
+    "r": 596.609375,
+    "b": 501
+   },
+   "visible": true
+  },
+  {
+   "text": "Green Onion",
+   "scrollWidth": 76,
+   "clientWidth": 76,
+   "truncated": false,
+   "rect": {
+    "x": 644,
+    "y": 462.625,
+    "w": 76,
+    "h": 38.375,
+    "l": 644,
+    "t": 462.625,
+    "r": 720,
+    "b": 501
+   },
+   "visible": true
+  }
+ ],
+ "eventStory": null,
+ "eventStoryArt": null,
+ "eventStoryText": null,
+ "eventStoryNext": null,
+ "eventCardName": null,
+ "eventWeather": null,
+ "weatherCard": null,
+ "deck": null,
+ "reflectionCards": [],
+ "reflectionList": null,
+ "reflectionListScroll": null,
+ "reflectionDetails": [],
+ "reflectionTruncatedCount": 0,
+ "replay": null,
+ "storeCards": [],
+ "capture": {
+  "name": "guide-p1-1024",
+  "phase": "after",
+  "scene": "guide",
+  "guidePage": 1
+ }
+}

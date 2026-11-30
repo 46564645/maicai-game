@@ -1,0 +1,290 @@
+{
+ "viewport": {
+  "w": 1440,
+  "h": 900
+ },
+ "phoneLand": false,
+ "screenTestid": "screen-game",
+ "popup": {
+  "x": 330,
+  "y": 205,
+  "w": 780,
+  "h": 490,
+  "l": 330,
+  "t": 205,
+  "r": 1110,
+  "b": 695
+ },
+ "popupBody": {
+  "x": 354,
+  "y": 289,
+  "w": 732,
+  "h": 390,
+  "l": 354,
+  "t": 289,
+  "r": 1086,
+  "b": 679
+ },
+ "panelFoot": null,
+ "coinBar": null,
+ "endTurn": null,
+ "endTurnAll": [],
+ "dropRow": null,
+ "stallGuide": null,
+ "cbMath": null,
+ "handCards": [],
+ "handItems": [],
+ "board3d": null,
+ "boardCanvas": null,
+ "boardOverlay": null,
+ "phoneRail": null,
+ "phoneRailTop": null,
+ "gameTopbar": {
+  "x": 80,
+  "y": 24,
+  "w": 1280,
+  "h": 58,
+  "l": 80,
+  "t": 24,
+  "r": 1360,
+  "b": 82
+ },
+ "boardError": {
+  "x": 0,
+  "y": 0,
+  "w": 1440,
+  "h": 900,
+  "l": 0,
+  "t": 0,
+  "r": 1440,
+  "b": 900
+ },
+ "boardErrorText": {
+  "text": "Oops! The board didn’t start. Tap Try again.",
+  "rect": {
+   "x": 510,
+   "y": 384,
+   "w": 420,
+   "h": 58,
+   "l": 510,
+   "t": 384,
+   "r": 930,
+   "b": 442
+  },
+  "visible": true,
+  "scrollWidth": 420,
+  "clientWidth": 420,
+  "scrollHeight": 58,
+  "clientHeight": 58,
+  "truncatedX": false,
+  "truncatedY": false,
+  "lineClamp": "none",
+  "overflow": "visible",
+  "textOverflow": "clip"
+ },
+ "boardRetry": {
+  "x": 640,
+  "y": 460,
+  "w": 160,
+  "h": 56,
+  "l": 640,
+  "t": 460,
+  "r": 800,
+  "b": 516
+ },
+ "boardRetryHit": {
+  "x": 720,
+  "y": 488,
+  "self": false,
+  "hitTag": "IMG",
+  "hitClass": "card-view-art-img",
+  "hitTestid": null
+ },
+ "reset": null,
+ "resetHit": null,
+ "toast": null,
+ "toastHit": null,
+ "marksIntro": null,
+ "demoBar": null,
+ "splash": null,
+ "splashCard": null,
+ "splashBar": null,
+ "splashFill": null,
+ "splashNote": null,
+ "splashError": null,
+ "splashErrorText": null,
+ "splashRetry": null,
+ "splashRetryHit": null,
+ "splashState": {
+  "present": false,
+  "controlled": null,
+  "progressAria": null,
+  "noteText": null,
+  "errorHidden": null,
+  "retryVisible": false
+ },
+ "lang": {
+  "x": 1198,
+  "y": 24,
+  "w": 116,
+  "h": 58,
+  "l": 1198,
+  "t": 24,
+  "r": 1314,
+  "b": 82
+ },
+ "langHit": {
+  "x": 1256,
+  "y": 53,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "rubber-segment__item lang-toggle-seg",
+  "hitTestid": null
+ },
+ "guideBtn": {
+  "x": 1076.046875,
+  "y": 29,
+  "w": 104.953125,
+  "h": 48,
+  "l": 1076.046875,
+  "t": 29,
+  "r": 1181,
+  "b": 77
+ },
+ "guideHit": {
+  "x": 1128.5,
+  "y": 53,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "pill-nav-item",
+  "hitTestid": "btn-guide"
+ },
+ "yesCard": null,
+ "overlaps": {
+  "allDoneReset": null,
+  "langGuide": 0,
+  "langYes": null,
+  "guideYes": null,
+  "boardErrorTextRail": null,
+  "splashErrorTextRail": null
+ },
+ "rbNext": {
+  "x": 990,
+  "y": 631,
+  "w": 96,
+  "h": 48,
+  "l": 990,
+  "t": 631,
+  "r": 1086,
+  "b": 679
+ },
+ "rbBack": {
+  "x": 354,
+  "y": 631,
+  "w": 96,
+  "h": 48,
+  "l": 354,
+  "t": 631,
+  "r": 450,
+  "b": 679
+ },
+ "guideVisual": {
+  "x": 372,
+  "y": 459,
+  "w": 696,
+  "h": 144,
+  "l": 372,
+  "t": 459,
+  "r": 1068,
+  "b": 603
+ },
+ "guideNames": [
+  {
+   "text": "Tomato & Egg",
+   "scrollWidth": 76,
+   "clientWidth": 76,
+   "truncated": false,
+   "rect": {
+    "x": 512,
+    "y": 528.625,
+    "w": 76,
+    "h": 38.375,
+    "l": 512,
+    "t": 528.625,
+    "r": 588,
+    "b": 567
+   },
+   "visible": true
+  },
+  {
+   "text": "Tomato",
+   "scrollWidth": 60,
+   "clientWidth": 60,
+   "truncated": false,
+   "rect": {
+    "x": 659.859375,
+    "y": 547.8125,
+    "w": 60.28125,
+    "h": 19.1875,
+    "l": 659.859375,
+    "t": 547.8125,
+    "r": 720.140625,
+    "b": 567
+   },
+   "visible": true
+  },
+  {
+   "text": "Egg",
+   "scrollWidth": 29,
+   "clientWidth": 29,
+   "truncated": false,
+   "rect": {
+    "x": 775.390625,
+    "y": 547.8125,
+    "w": 29.21875,
+    "h": 19.1875,
+    "l": 775.390625,
+    "t": 547.8125,
+    "r": 804.609375,
+    "b": 567
+   },
+   "visible": true
+  },
+  {
+   "text": "Green Onion",
+   "scrollWidth": 76,
+   "clientWidth": 76,
+   "truncated": false,
+   "rect": {
+    "x": 852,
+    "y": 528.625,
+    "w": 76,
+    "h": 38.375,
+    "l": 852,
+    "t": 528.625,
+    "r": 928,
+    "b": 567
+   },
+   "visible": true
+  }
+ ],
+ "eventStory": null,
+ "eventStoryArt": null,
+ "eventStoryText": null,
+ "eventStoryNext": null,
+ "eventCardName": null,
+ "eventWeather": null,
+ "weatherCard": null,
+ "deck": null,
+ "reflectionCards": [],
+ "reflectionDetails": [],
+ "reflectionTruncatedCount": 0,
+ "replay": null,
+ "storeCards": [],
+ "capture": {
+  "name": "guide-p1-1440",
+  "phase": "after",
+  "scene": "guide",
+  "guidePage": 1
+ }
+}
