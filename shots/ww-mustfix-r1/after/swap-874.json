@@ -35,7 +35,8 @@
   "b": 370
  },
  "coinBar": null,
- "endTurn": [],
+ "endTurn": null,
+ "endTurnAll": [],
  "dropRow": null,
  "stallGuide": null,
  "cbMath": null,
@@ -51,27 +52,67 @@
   "r": 603.8125,
   "b": 374
  },
+ "resetHit": {
+  "x": 543.1,
+  "y": 350,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "board3d-reset",
+  "hitTestid": null
+ },
  "toast": null,
  "marksIntro": null,
  "lang": {
   "x": 688,
-  "y": 48,
+  "y": 20,
   "w": 116,
   "h": 48,
   "l": 688,
-  "t": 48,
+  "t": 20,
   "r": 804,
-  "b": 96
+  "b": 68
+ },
+ "langHit": {
+  "x": 746,
+  "y": 44,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "rubber-segment__item lang-toggle-seg",
+  "hitTestid": null
  },
  "guideBtn": {
   "x": 632,
-  "y": 48,
+  "y": 20,
   "w": 48,
   "h": 48,
   "l": 632,
-  "t": 48,
+  "t": 20,
   "r": 680,
-  "b": 96
+  "b": 68
+ },
+ "guideHit": {
+  "x": 656,
+  "y": 44,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "phone-guide-btn",
+  "hitTestid": "btn-guide"
+ },
+ "yesCard": {
+  "x": 658.90625,
+  "y": 74,
+  "w": 108,
+  "h": 144,
+  "l": 658.90625,
+  "t": 74,
+  "r": 766.90625,
+  "b": 218
+ },
+ "overlaps": {
+  "allDoneReset": 0,
+  "langGuide": 0,
+  "langYes": 0,
+  "guideYes": 0
  },
  "rbNext": null,
  "rbBack": null,

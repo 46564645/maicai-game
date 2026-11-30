@@ -655,6 +655,10 @@
   pointer-events: none;
 }
 
+.phone-market-float {
+  padding-bottom: calc(var(--tap-min-size) + var(--space-2));
+}
+
 .phone-market-float:empty,
 .phone-weather-float:empty {
   display: none;
@@ -694,7 +698,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-3);
+  gap: var(--space-2);
   pointer-events: auto;
 }
 
@@ -703,7 +707,7 @@
   /* T-1：统一卡 108×144 在浮层可用宽内整扇等比缩放（见上方
      .stall-hand 处注释）——只缩扇块（卡扇 + 导引句），投放区不缩 */
   zoom: 0.79;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 /* 浮层里卡扇单行网格：名签区（浮层档名签 20px 字 + 8 偏移 + 选中
@@ -716,7 +720,7 @@
    点击面按布局像素实测。名签留位与卡高无关（签在卡上方），64 不变 */
 .game-screen--phone-land .phone-market-float .stall-hand {
   flex-wrap: nowrap;
-  padding-top: 36px;
+  padding-top: 24px;
 }
 
 /* 浮层内投放区回到横排一行（盖过紧凑档的全宽竖排）：篮/夹平分，
@@ -804,11 +808,11 @@
      R6 N3 续：名签已随 ④ 修复隐藏，顶留位只剩选中上抬 + 倾斜
      余量——56→44 再省 12，给栈内选中/算式行腾位（见下 N3 段） */
   .game-screen--phone-land .phone-market-float .stall-hand {
-    padding-top: 28px;
+    padding-top: 20px;
   }
 
   .phone-float-stack {
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
 
   .phone-market-float .stall-guide {
@@ -1451,8 +1455,8 @@
    旧规则同因：避免压住滑到栏顶的内容）；? 钮 48px 圆钮 ≥ 点按下限 */
 .game-screen--phone-land .phone-rail .phone-rail-top {
   position: sticky;
-  top: var(--safe-t);
-  z-index: 2;
+  top: calc(-1 * var(--space-2));
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: flex-end;
