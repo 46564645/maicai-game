@@ -498,6 +498,10 @@
   /* 兜底面板的命令文案较长（如「用我的 X 换 小稳 的 Y」），允许折行 */
   white-space: normal;
   text-align: left;
+  /* ww mustfix R1 4px 跟进：.btn 行高 1 在三行文案时下行字母
+     （stop 的 p）会顶出 4px scrollHeight；1.25 给下行字母留位，
+     字号 24px 不变、不断字。 */
+  line-height: 1.25;
 }
 
 /* —— 站点面板通用（M3.2 正式面板）—— */

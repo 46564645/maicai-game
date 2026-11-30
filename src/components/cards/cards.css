@@ -1415,6 +1415,12 @@ button.card-view:focus-visible {
 .event-story-next {
   flex: 1 1 100%;
   min-height: var(--tap-min-size);
+  /* ww mustfix R1 4px 跟进：窄栏下「Tap to go on」24px 不折行时
+     文本比按钮宽 3px；允许折行后两行显示，字号不变、不断字。
+     折行后末行下行字母（go 的 g）仍会顶出 4px scrollHeight，
+     与 .auto-panel .btn 同理行高放 1.25 留位。 */
+  white-space: normal;
+  line-height: 1.25;
 }
 /* 花钱/免费二选一：两张卡。T-1 统一卡尺寸（旧 136×170 专档废止）：
    余款预告行（tag「花 p 币 · 还剩 n 币」）在文字区内折行，美术区
