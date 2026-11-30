@@ -34,9 +34,36 @@
  "cbMath": null,
  "handCards": [],
  "handItems": [],
- "board3d": null,
- "boardCanvas": null,
- "boardOverlay": null,
+ "board3d": {
+  "x": 0,
+  "y": 0,
+  "w": 667,
+  "h": 375,
+  "l": 0,
+  "t": 0,
+  "r": 667,
+  "b": 375
+ },
+ "boardCanvas": {
+  "x": 0,
+  "y": 0,
+  "w": 667,
+  "h": 375,
+  "l": 0,
+  "t": 0,
+  "r": 667,
+  "b": 375
+ },
+ "boardOverlay": {
+  "x": 287.640625,
+  "y": 299,
+  "w": 121.359375,
+  "h": 48,
+  "l": 287.640625,
+  "t": 299,
+  "r": 409,
+  "b": 347
+ },
  "phoneRail": {
   "x": 417,
   "y": 0,
@@ -58,59 +85,28 @@
   "b": 76
  },
  "gameTopbar": null,
- "boardError": {
-  "x": 0,
-  "y": 0,
-  "w": 667,
-  "h": 375,
-  "l": 0,
-  "t": 0,
-  "r": 667,
-  "b": 375
+ "boardError": null,
+ "boardErrorText": null,
+ "boardRetry": null,
+ "boardRetryHit": null,
+ "reset": {
+  "x": 287.640625,
+  "y": 299,
+  "w": 121.359375,
+  "h": 48,
+  "l": 287.640625,
+  "t": 299,
+  "r": 409,
+  "b": 347
  },
- "boardErrorText": {
-  "text": "Oops! The board didn’t start. Tap Try again.",
-  "rect": {
-   "x": 123.5,
-   "y": 121.5,
-   "w": 420,
-   "h": 58,
-   "l": 123.5,
-   "t": 121.5,
-   "r": 543.5,
-   "b": 179.5
-  },
-  "visible": true,
-  "scrollWidth": 420,
-  "clientWidth": 420,
-  "scrollHeight": 58,
-  "clientHeight": 58,
-  "truncatedX": false,
-  "truncatedY": false,
-  "lineClamp": "none",
-  "overflow": "visible",
-  "textOverflow": "clip"
- },
- "boardRetry": {
-  "x": 253.5,
-  "y": 197.5,
-  "w": 160,
-  "h": 56,
-  "l": 253.5,
-  "t": 197.5,
-  "r": 413.5,
-  "b": 253.5
- },
- "boardRetryHit": {
-  "x": 333.5,
-  "y": 225.5,
-  "self": false,
-  "hitTag": "SPAN",
-  "hitClass": "guide-legend-item",
+ "resetHit": {
+  "x": 348.3,
+  "y": 323,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "board3d-reset",
   "hitTestid": null
  },
- "reset": null,
- "resetHit": null,
  "toast": null,
  "toastHit": null,
  "marksIntro": null,
@@ -174,7 +170,7 @@
   "langGuide": 0,
   "langYes": null,
   "guideYes": null,
-  "boardErrorTextRail": 7337,
+  "boardErrorTextRail": null,
   "splashErrorTextRail": null
  },
  "rbNext": {
@@ -208,6 +204,8 @@
  "weatherCard": null,
  "deck": null,
  "reflectionCards": [],
+ "reflectionList": null,
+ "reflectionListScroll": null,
  "reflectionDetails": [],
  "reflectionTruncatedCount": 0,
  "replay": null,

@@ -34,9 +34,36 @@
  "cbMath": null,
  "handCards": [],
  "handItems": [],
- "board3d": null,
- "boardCanvas": null,
- "boardOverlay": null,
+ "board3d": {
+  "x": 0,
+  "y": 0,
+  "w": 1440,
+  "h": 900,
+  "l": 0,
+  "t": 0,
+  "r": 1440,
+  "b": 900
+ },
+ "boardCanvas": {
+  "x": 0,
+  "y": 0,
+  "w": 1440,
+  "h": 900,
+  "l": 0,
+  "t": 0,
+  "r": 1440,
+  "b": 900
+ },
+ "boardOverlay": {
+  "x": 304,
+  "y": 702,
+  "w": 832,
+  "h": 76,
+  "l": 304,
+  "t": 702,
+  "r": 1136,
+  "b": 778
+ },
  "phoneRail": null,
  "phoneRailTop": null,
  "gameTopbar": {
@@ -49,59 +76,28 @@
   "r": 1360,
   "b": 82
  },
- "boardError": {
-  "x": 0,
-  "y": 0,
-  "w": 1440,
-  "h": 900,
-  "l": 0,
-  "t": 0,
-  "r": 1440,
-  "b": 900
+ "boardError": null,
+ "boardErrorText": null,
+ "boardRetry": null,
+ "boardRetryHit": null,
+ "reset": {
+  "x": 1036.640625,
+  "y": 648,
+  "w": 121.359375,
+  "h": 48,
+  "l": 1036.640625,
+  "t": 648,
+  "r": 1158,
+  "b": 696
  },
- "boardErrorText": {
-  "text": "Oops! The board didn’t start. Tap Try again.",
-  "rect": {
-   "x": 510,
-   "y": 384,
-   "w": 420,
-   "h": 58,
-   "l": 510,
-   "t": 384,
-   "r": 930,
-   "b": 442
-  },
-  "visible": true,
-  "scrollWidth": 420,
-  "clientWidth": 420,
-  "scrollHeight": 58,
-  "clientHeight": 58,
-  "truncatedX": false,
-  "truncatedY": false,
-  "lineClamp": "none",
-  "overflow": "visible",
-  "textOverflow": "clip"
- },
- "boardRetry": {
-  "x": 640,
-  "y": 460,
-  "w": 160,
-  "h": 56,
-  "l": 640,
-  "t": 460,
-  "r": 800,
-  "b": 516
- },
- "boardRetryHit": {
-  "x": 720,
-  "y": 488,
+ "resetHit": {
+  "x": 1097.3,
+  "y": 672,
   "self": false,
   "hitTag": "DIV",
-  "hitClass": "guide-visual",
-  "hitTestid": null
+  "hitClass": "popup",
+  "hitTestid": "card-guide"
  },
- "reset": null,
- "resetHit": null,
  "toast": null,
  "toastHit": null,
  "marksIntro": null,
@@ -189,13 +185,13 @@
   "b": 704
  },
  "guideVisual": {
-  "x": 372,
+  "x": 396,
   "y": 434,
   "w": 696,
   "h": 144,
-  "l": 372,
+  "l": 396,
   "t": 434,
-  "r": 1068,
+  "r": 1092,
   "b": 578
  },
  "guideNames": [
@@ -205,13 +201,13 @@
    "clientWidth": 32,
    "truncated": false,
    "rect": {
-    "x": 568.671875,
+    "x": 592.671875,
     "y": 518.8125,
     "w": 32.140625,
     "h": 19.1875,
-    "l": 568.671875,
+    "l": 592.671875,
     "t": 518.8125,
-    "r": 600.8125,
+    "r": 624.8125,
     "b": 538
    },
    "visible": true
@@ -226,6 +222,8 @@
  "weatherCard": null,
  "deck": null,
  "reflectionCards": [],
+ "reflectionList": null,
+ "reflectionListScroll": null,
  "reflectionDetails": [],
  "reflectionTruncatedCount": 0,
  "replay": null,
