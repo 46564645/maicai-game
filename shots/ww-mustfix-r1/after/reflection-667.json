@@ -1,0 +1,326 @@
+{
+ "viewport": {
+  "w": 667,
+  "h": 375
+ },
+ "phoneLand": false,
+ "screenTestid": "screen-reflection",
+ "popup": null,
+ "popupBody": null,
+ "panelFoot": null,
+ "coinBar": null,
+ "endTurn": null,
+ "endTurnAll": [],
+ "dropRow": null,
+ "stallGuide": null,
+ "cbMath": null,
+ "handCards": [],
+ "handItems": [],
+ "board3d": null,
+ "boardCanvas": null,
+ "boardOverlay": null,
+ "phoneRail": null,
+ "phoneRailTop": null,
+ "gameTopbar": null,
+ "boardError": null,
+ "boardErrorText": null,
+ "boardRetry": null,
+ "boardRetryHit": null,
+ "reset": null,
+ "resetHit": null,
+ "toast": null,
+ "toastHit": null,
+ "marksIntro": null,
+ "demoBar": null,
+ "splash": null,
+ "splashCard": null,
+ "splashBar": null,
+ "splashFill": null,
+ "splashNote": null,
+ "splashError": null,
+ "splashErrorText": null,
+ "splashRetry": null,
+ "splashRetryHit": null,
+ "splashState": {
+  "present": false,
+  "controlled": null,
+  "progressAria": null,
+  "noteText": null,
+  "errorHidden": null,
+  "retryVisible": false
+ },
+ "lang": {
+  "x": 263.5,
+  "y": 40,
+  "w": 116,
+  "h": 48,
+  "l": 263.5,
+  "t": 40,
+  "r": 379.5,
+  "b": 88
+ },
+ "langHit": {
+  "x": 321.5,
+  "y": 64,
+  "self": true,
+  "hitTag": "BUTTON",
+  "hitClass": "rubber-segment__item lang-toggle-seg",
+  "hitTestid": null
+ },
+ "guideBtn": null,
+ "guideHit": null,
+ "yesCard": null,
+ "overlaps": {
+  "allDoneReset": null,
+  "langGuide": null,
+  "langYes": null,
+  "guideYes": null,
+  "boardErrorTextRail": null,
+  "splashErrorTextRail": null
+ },
+ "rbNext": null,
+ "rbBack": null,
+ "guideVisual": null,
+ "guideNames": [],
+ "eventStory": null,
+ "eventStoryArt": null,
+ "eventStoryText": null,
+ "eventStoryNext": null,
+ "eventCardName": null,
+ "eventWeather": null,
+ "weatherCard": null,
+ "deck": null,
+ "reflectionCards": [
+  {
+   "x": 86,
+   "y": 168,
+   "w": 243.5,
+   "h": 58,
+   "l": 86,
+   "t": 168,
+   "r": 329.5,
+   "b": 226
+  },
+  {
+   "x": 337.5,
+   "y": 168,
+   "w": 243.5,
+   "h": 58,
+   "l": 337.5,
+   "t": 168,
+   "r": 581,
+   "b": 226
+  },
+  {
+   "x": 86,
+   "y": 234,
+   "w": 243.5,
+   "h": 58,
+   "l": 86,
+   "t": 234,
+   "r": 329.5,
+   "b": 292
+  },
+  {
+   "x": 337.5,
+   "y": 234,
+   "w": 243.5,
+   "h": 58,
+   "l": 337.5,
+   "t": 234,
+   "r": 581,
+   "b": 292
+  }
+ ],
+ "reflectionList": {
+  "x": 86,
+  "y": 168,
+  "w": 495,
+  "h": 124,
+  "l": 86,
+  "t": 168,
+  "r": 581,
+  "b": 292
+ },
+ "reflectionListScroll": {
+  "scrollHeight": 130,
+  "clientHeight": 124,
+  "scrollTop": 0,
+  "overflowY": "auto"
+ },
+ "reflectionDetails": [
+  {
+   "testid": "reflection-card-p0",
+   "rect": {
+    "x": 86,
+    "y": 168,
+    "w": 243.5,
+    "h": 58,
+    "l": 86,
+    "t": 168,
+    "r": 329.5,
+    "b": 226
+   },
+   "text": {
+    "text": "Sprout: I skipped the sticker",
+    "rect": {
+     "x": 132,
+     "y": 177,
+     "w": 184.5,
+     "h": 40,
+     "l": 132,
+     "t": 177,
+     "r": 316.5,
+     "b": 217
+    },
+    "visible": true,
+    "scrollWidth": 185,
+    "clientWidth": 185,
+    "scrollHeight": 41,
+    "clientHeight": 40,
+    "truncatedX": false,
+    "truncatedY": false,
+    "lineClamp": "2",
+    "overflow": "hidden",
+    "textOverflow": "clip"
+   },
+   "truncated": false,
+   "visibleHeightInList": 58,
+   "clippedByList": false
+  },
+  {
+   "testid": "reflection-card-p1",
+   "rect": {
+    "x": 337.5,
+    "y": 168,
+    "w": 243.5,
+    "h": 58,
+    "l": 337.5,
+    "t": 168,
+    "r": 581,
+    "b": 226
+   },
+   "text": {
+    "text": "Steady: I bought my recipe food first. My coins were just enough.",
+    "rect": {
+     "x": 383.5,
+     "y": 177,
+     "w": 184.5,
+     "h": 40,
+     "l": 383.5,
+     "t": 177,
+     "r": 568,
+     "b": 217
+    },
+    "visible": true,
+    "scrollWidth": 185,
+    "clientWidth": 185,
+    "scrollHeight": 61,
+    "clientHeight": 40,
+    "truncatedX": false,
+    "truncatedY": true,
+    "lineClamp": "2",
+    "overflow": "hidden",
+    "textOverflow": "clip"
+   },
+   "truncated": true,
+   "visibleHeightInList": 58,
+   "clippedByList": false
+  },
+  {
+   "testid": "reflection-card-p2",
+   "rect": {
+    "x": 86,
+    "y": 234,
+    "w": 243.5,
+    "h": 58,
+    "l": 86,
+    "t": 234,
+    "r": 329.5,
+    "b": 292
+   },
+   "text": {
+    "text": "Zip: I got the sticker and had fun. Next time I'll buy food first.",
+    "rect": {
+     "x": 132,
+     "y": 243,
+     "w": 184.5,
+     "h": 40,
+     "l": 132,
+     "t": 243,
+     "r": 316.5,
+     "b": 283
+    },
+    "visible": true,
+    "scrollWidth": 185,
+    "clientWidth": 185,
+    "scrollHeight": 61,
+    "clientHeight": 40,
+    "truncatedX": false,
+    "truncatedY": true,
+    "lineClamp": "2",
+    "overflow": "hidden",
+    "textOverflow": "clip"
+   },
+   "truncated": true,
+   "visibleHeightInList": 58,
+   "clippedByList": false
+  },
+  {
+   "testid": "reflection-card-p3",
+   "rect": {
+    "x": 337.5,
+    "y": 234,
+    "w": 243.5,
+    "h": 58,
+    "l": 337.5,
+    "t": 234,
+    "r": 581,
+    "b": 292
+   },
+   "text": {
+    "text": "Tag: I shopped with friends and traded for food I needed.",
+    "rect": {
+     "x": 383.5,
+     "y": 243,
+     "w": 184.5,
+     "h": 40,
+     "l": 383.5,
+     "t": 243,
+     "r": 568,
+     "b": 283
+    },
+    "visible": true,
+    "scrollWidth": 185,
+    "clientWidth": 185,
+    "scrollHeight": 61,
+    "clientHeight": 40,
+    "truncatedX": false,
+    "truncatedY": true,
+    "lineClamp": "2",
+    "overflow": "hidden",
+    "textOverflow": "clip"
+   },
+   "truncated": true,
+   "visibleHeightInList": 58,
+   "clippedByList": false
+  }
+ ],
+ "reflectionTruncatedCount": 3,
+ "replay": {
+  "x": 220.546875,
+  "y": 332,
+  "w": 225.890625,
+  "h": 56,
+  "l": 220.546875,
+  "t": 332,
+  "r": 446.4375,
+  "b": 388
+ },
+ "storeCards": [],
+ "capture": {
+  "name": "reflection-667",
+  "phase": "after",
+  "scene": "reflection"
+ }
+}
