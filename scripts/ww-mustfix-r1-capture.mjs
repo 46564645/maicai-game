@@ -195,14 +195,22 @@ async function measureCommon(page){
     const splashError = document.querySelector('.splash-error');
     const splashRetry = document.querySelector('.splash-retry');
     const boardRetry = document.querySelector('.board-retry');
+    const reflectionListEl = document.querySelector('.reflection-list');
+    const reflectionListBox = R(reflectionListEl);
     const reflectionDetails = [...document.querySelectorAll('.reflection-card')].map(card => {
       const textEl = card.querySelector('.reflection-text');
       const tm = textMeas(textEl);
+      const cr = R(card);
+      const visibleHeight = cr && reflectionListBox
+        ? Math.max(0, Math.min(cr.b, reflectionListBox.b) - Math.max(cr.t, reflectionListBox.t))
+        : null;
       return {
         testid: card.getAttribute('data-testid'),
-        rect: R(card),
+        rect: cr,
         text: tm,
         truncated: !!tm && (tm.truncatedY || tm.truncatedX),
+        visibleHeightInList: visibleHeight === null ? null : +visibleHeight.toFixed(1),
+        clippedByList: !!(cr && visibleHeight !== null && visibleHeight < cr.h - 1),
       };
     });
     return {
@@ -279,6 +287,8 @@ async function measureCommon(page){
       weatherCard:R(document.querySelector('[data-testid="weather-card"]')),
       deck:R(document.querySelector('.deck')),
       reflectionCards:[...document.querySelectorAll('.reflection-card')].map(R),
+      reflectionList:reflectionListBox,
+      reflectionListScroll:reflectionListEl ? {scrollHeight:reflectionListEl.scrollHeight,clientHeight:reflectionListEl.clientHeight,scrollTop:reflectionListEl.scrollTop,overflowY:getComputedStyle(reflectionListEl).overflowY} : null,
       reflectionDetails,
       reflectionTruncatedCount:reflectionDetails.filter(x=>x.truncated).length,
       replay:R(document.querySelector('[data-testid="action-replay"]')),
@@ -315,7 +325,7 @@ async function captureLoading(sizeKey){
     const pct = fill?.style.width ?? '';
     return /Getting ready…/.test(note) && pct !== '' && pct !== '0%';
   }, null, { timeout:15000 }).catch(() => {});
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(100);
   await saveMeasure(`loading-${sizeKey}`,page,{scene:'loading',throttledAsset:'models/display-fruit.glb',note:'real splash while a boot GLB request is delayed'});
   await shot(page,`loading-${sizeKey}`);
   releaseHold();
@@ -449,10 +459,15 @@ async function captureGuide(sizeKey){
   for (let p=1;p<=4;p++) {
     await settle(page,600);
     const name = `guide-p${p}-${sizeKey}`;
-    const m = await saveMeasure(name,page,{scene:'guide',guidePage:p});
-    const badNames = (m.guideNames ?? []).filter(x => x.truncated).map(x => x.text);
-    results[`guide-p${p}-${sizeKey}-truncated-names`] = badNames;
-    await shot(page,name);
+    try {
+      const m = await saveMeasure(name,page,{scene:'guide',guidePage:p});
+      const badNames = (m.guideNames ?? []).filter(x => x.truncated).map(x => x.text);
+      results[`guide-p${p}-${sizeKey}-truncated-names`] = badNames;
+      await shot(page,name);
+    } catch (e) {
+      console.log('guide',sizeKey,'page',p,'capture failed',String(e));
+      results[`error-${name}`]=String(e);
+    }
     if (p < 4) {
       await page.locator('.rb-step-btn--next').dispatchEvent('click');
       await page.waitForTimeout(450);
@@ -522,15 +537,17 @@ async function captureToast(sizeKey){
     try {
       await jump(page,3,'panel-partner',1);
       const accept = page.locator('[data-testid="panel-partner"] .choice-hand [data-testid="action-primary"]').first();
-      if ((await accept.count()) > 0) {
+      const decline = page.locator('[data-testid="panel-partner"] .choice-hand [data-testid="action-2"]').first();
+      await page.locator('[data-testid="invite-card"]').waitFor({ timeout:60000 });
+      await decline.waitFor({ timeout:60000 });
+      if ((await accept.count()) > 0 && (await accept.isEnabled().catch(() => true))) {
         await accept.dispatchEvent('click').catch(()=>{});
       } else {
-        const decline = page.locator('[data-testid="panel-partner"] .choice-hand [data-testid="action-2"]').first();
         await decline.dispatchEvent('click').catch(()=>{});
       }
       await page.waitForFunction(() => !document.querySelector('.choice-hand'), null, { timeout:10000 }).catch(()=>{});
       const end = page.locator('[data-testid="panel-partner"] .panel-actions button').filter({ hasText: /All done|Done with this stop|走完这一站/i }).first();
-      await end.waitFor({ timeout: 10000 });
+      await end.waitFor({ timeout: 30000 });
       await end.dispatchEvent('click');
       let found=false;
       for(let i=0;i<80;i++){
