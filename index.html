@@ -16,7 +16,11 @@
       #app-splash {
         position: fixed; inset: 0; z-index: 9999;
         display: flex; align-items: center; justify-content: center;
-        background: #fff6ec;
+        /* 与游戏同款「奶油 → 浅蓝」页面渐变（M4.5.5 已定），
+           收页时与开场布景/棋盘天空无缝衔接 */
+        background:
+          radial-gradient(120% 90% at 50% 24%, #ffffff 0%, rgba(255,255,255,0) 46%),
+          linear-gradient(180deg, #fff6ec 0%, #d9ecf5 100%);
         font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
         transition: opacity 0.32s ease;
       }
@@ -69,8 +73,8 @@
         #app-splash .splash-coin { animation: none; }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-CK3hqKq5.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CHPvVq-r.css">
+    <script type="module" crossorigin src="./assets/index-B_xa6alC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BcLU1rFo.css">
   </head>
   <body>
     <div id="root"></div>
