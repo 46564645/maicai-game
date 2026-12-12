@@ -726,14 +726,8 @@
 }
 
 @keyframes game-screen-smooth-in {
-  0% {
-    opacity: 0;
-    transform: translateY(8px) scale(0.99);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 /* 2. HUD 卡片统一升级为通透暖奶油毛玻璃质感（让底下 3D 蓝海绿岛柔和透光） */
@@ -827,4 +821,66 @@
   border: 2px solid rgba(255, 255, 255, 0.94) !important;
   border-radius: 20px !important;
   box-shadow: 0 10px 24px rgba(42, 82, 122, 0.11), inset 0 1px 0 #ffffff !important;
+}
+
+/* ==========================================================================
+   Frameless & Unclipped Polish (v6):
+   1) 去掉四周大白框（.board3d 真正 100% 全屏铺满）
+   2) 去掉 Go to this stop 外面的长条白框（.board3d-overlay 透明无框）
+   3) 底部栏收紧为居中紧凑悬浮胶囊，去掉拉满整行的空白大条
+   4) 修复事件选择卡 & Buy/All done 按钮底边被裁切问题，去掉卡片粗黑框
+   ========================================================================== */
+
+/* 1. Go to this stop 外面的约束白框彻底去掉：按钮直接干净悬浮在棋盘上 */
+.board3d-overlay {
+  width: auto !important;
+  max-width: min(94vw, 42rem) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 2. 底部玩家条收成贴合内容的紧凑居中胶囊，去掉右侧大段空白色约束框 */
+.game-bottom {
+  justify-self: center !important;
+  align-self: end !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  gap: 10px !important;
+}
+
+/* 3. 事件选择卡 & 弹窗底部留足呼吸空间，绝不削平旋转卡片底边与按钮立体底边 */
+.popup-body {
+  padding-bottom: 18px !important;
+}
+
+.event-hand,
+.choice-hand {
+  padding-bottom: 24px !important;
+  overflow: visible !important;
+}
+
+.event-hand .card-view,
+.choice-hand .card-view {
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    0 12px 26px rgba(42, 82, 122, 0.16),
+    0 3px 8px rgba(84, 62, 34, 0.08) !important;
+}
+
+/* 4. Buy / All done 所在底部操作行留足底部空间，不再裁切按钮圆角和立体阴影 */
+.panel-foot {
+  padding-bottom: 12px !important;
+  overflow: visible !important;
+}
+
+.drop-row,
+.panel-actions {
+  padding-bottom: 6px !important;
+  overflow: visible !important;
 }
