@@ -35,7 +35,14 @@
         box-sizing: border-box;
       }
       #app-splash .splash-coin {
-        font-size: clamp(56px, 18vh, 112px); line-height: 1; display: inline-block;
+        width: clamp(92px, 22vh, 136px); height: clamp(92px, 22vh, 136px);
+        object-fit: contain; display: block; margin: 0 auto;
+        filter: drop-shadow(0 12px 22px rgba(240, 168, 32, 0.36));
+        animation: splash-coin-float 2.8s ease-in-out infinite;
+      }
+      @keyframes splash-coin-float {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-6px) scale(1.03); }
       }
       /* React Bits CircularText 环绕层：JS 到达后由 src/splashRing.tsx
          挂一个独立小 root，币在环心（.splash-coin 同款大币）；
@@ -46,8 +53,9 @@
       }
       #app-splash-ring:empty { display: none; }
       #app-splash .splash-title {
-        margin-top: 12px; font-size: clamp(24px, 7vh, 44px); font-weight: 800; color: #1e1e2a;
-        letter-spacing: 0.04em; line-height: 1.15; text-wrap: balance;
+        margin-top: 12px; font-size: clamp(24px, 7vh, 44px); font-weight: 800; color: #2a211c;
+        letter-spacing: 0.03em; line-height: 1.15; text-wrap: balance;
+        text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85);
       }
       #app-splash .splash-bar {
         margin: 18px auto 10px; width: 200px; max-width: 100%;
@@ -56,7 +64,8 @@
       }
       #app-splash .splash-bar-fill {
         display: block; width: 0; height: 100%; border-radius: 6px;
-        background: #ff6d3b;
+        background: linear-gradient(90deg, #ff934f 0%, #ff6b2c 100%);
+        box-shadow: 0 0 10px rgba(255, 107, 44, 0.35);
         transition: width 0.25s ease;
       }
       #app-splash .splash-note {
@@ -87,6 +96,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #app-splash .splash-bar-fill { transition: none; }
+        #app-splash .splash-coin { animation: none; }
       }
     </style>
     <script type="module" crossorigin src="./assets/index-Df9HmlKy.js"></script>
@@ -98,7 +108,7 @@
     <div id="app-splash" role="group" aria-label="Loading">
       <div class="splash-card">
         <div id="app-splash-ring"></div>
-        <span class="splash-coin" id="app-splash-coin" aria-hidden="true">🪙</span>
+        <img class="splash-coin splash-coin--img" id="app-splash-coin" src="./assets/splash-coin.png" alt="" aria-hidden="true" />
         <div class="splash-title">Let's Go Shopping</div>
         <div
           class="splash-bar"

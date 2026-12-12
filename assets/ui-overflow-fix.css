@@ -1,9 +1,215 @@
 /* ==========================================================================
    UI Overflow & Visual Polish Fixes (Let's Go Shopping)
-   保持暖奶油桌游视觉风格，解决矮横屏/窄屏下的溢出与裁切问题
+   温暖奶油桌游视觉风格：全面修复截屏中的 UI 溢出、去除黑色与反光、美化首页与选角卡
    ========================================================================== */
 
-/* 1. 手机横屏侧滑抽屉弹窗：锁高贴边 + 内部柔和滚动（不干扰 phone-rail 内嵌面板） */
+/* --------------------------------------------------------------------------
+   A. 启动缓冲页与旋转圆环：去除文字内圈绿线，金色硬币居中柔光
+   -------------------------------------------------------------------------- */
+.circular-text__line {
+  display: none !important;
+  border: 0 !important;
+}
+
+.splash-circular .circular-text__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-coin--img {
+  width: clamp(92px, 22vh, 136px);
+  height: clamp(92px, 22vh, 136px);
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* --------------------------------------------------------------------------
+   B. 彻底去除卡片、角色卡、按钮上的黑色与反光层（无黑底、无金属/全息眩光）
+   -------------------------------------------------------------------------- */
+.tc-glare,
+.tc-foil,
+.specular-pill__light {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 选角色页整体美化：温暖奶油白大圆角卡片，柔和暖橘高亮，零黑色与反光 */
+.intro-shell[data-testid="screen-characters"] .intro-title {
+  color: #2a211c;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
+}
+
+.intro-shell[data-testid="screen-characters"] .char-grid {
+  gap: var(--space-4);
+}
+
+.intro-shell[data-testid="screen-characters"] .char-grid .card-view {
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%) !important;
+  border: 2px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-line)) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 24px rgba(130, 88, 42, 0.1), 0 2px 6px rgba(130, 88, 42, 0.06) !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease,
+              box-shadow 0.24s ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intro-shell[data-testid="screen-characters"] .char-grid .card-view:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 16px 32px rgba(255, 107, 44, 0.18), 0 4px 10px rgba(130, 88, 42, 0.08) !important;
+  }
+}
+
+.intro-shell[data-testid="screen-characters"] .char-grid .card-view:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 3px;
+}
+
+/* 首页（开场页）美化：柔和绘本感与温暖层次 */
+.intro-shell .intro-title {
+  color: #2a211c;
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.8);
+}
+
+.intro-shell > .btn,
+.intro-actions .btn--primary {
+  box-shadow: 0 4px 0 var(--color-primary-deep), 0 10px 22px rgba(255, 107, 44, 0.26);
+}
+
+/* 个人角色名片卡：保持明亮暖白渐变，无黑色边框/反光 */
+.pc-card {
+  background: linear-gradient(180deg, #fff9f0 0%, #ffffff 68%) !important;
+  border: 2px solid color-mix(in srgb, var(--color-primary) 26%, var(--color-line)) !important;
+  box-shadow: 0 14px 32px rgba(130, 88, 42, 0.14), inset 0 1px 0 #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   C. 名片掉落（Lanyard）：统一使用游戏暖奶油→浅蓝背景，且弹完不再上移
+   -------------------------------------------------------------------------- */
+.lanyard-overlay {
+  background:
+    radial-gradient(120% 90% at 50% 24%, #ffffff 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #fff6ec 0%, #d9ecf5 100%) !important;
+  transition: opacity 0.28s ease !important;
+}
+
+.lanyard-overlay--out {
+  transform: none !important;
+  opacity: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   D. 截屏 UI 溢出专项修复
+   -------------------------------------------------------------------------- */
+
+/* D1. 语言切换胶囊（中文 | EN）：修复橙色圆块溢出上边缘与右边缘 */
+.lang-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  border: 2px solid var(--color-line-strong) !important;
+  border-radius: 999px !important;
+  background: var(--gradient-card) !important;
+  box-shadow: var(--shadow-md), var(--inset-light) !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+
+.lang-toggle .rubber-segment__thumb {
+  display: none !important;
+}
+
+.lang-toggle .lang-toggle-seg {
+  min-width: 48px !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease !important;
+}
+
+.lang-toggle .lang-toggle-seg.rubber-segment__item--on,
+.lang-toggle .lang-toggle-seg--on {
+  background: var(--gradient-primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(255, 107, 44, 0.3) !important;
+}
+
+/* D2. 玩家卡（Zip / Tag / Steady）：修复 8 颗硬币圆点冲出卡片右边框 */
+.bot-card {
+  overflow: hidden;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+.bot-card-info {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bot-card .coins-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.bot-card .coin-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.bot-card .coin-dot {
+  width: 11px;
+  height: 11px;
+  border-width: 1px;
+}
+
+/* D3. 顶部回合/站点进度条（.lap-card）：修复高亮方块压在下方 Sprout 胶囊上 */
+.lap-card {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.lap-card .prog {
+  margin: 4px 0 14px !important;
+  padding: 4px 2px !important;
+  gap: 8px !important;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.lap-card .stop-pips {
+  gap: 3px;
+  padding: 2px 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.lap-card .lap-card-order {
+  gap: 8px !important;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   E. 通用响应式防溢出（手机横屏抽屉、集市手牌、侧栏、悬浮标签、卡牌）
+   -------------------------------------------------------------------------- */
 .app-shell--phone-land > .popup-backdrop > .popup {
   height: 100vh;
   height: 100dvh;
@@ -25,7 +231,6 @@
   display: none;
 }
 
-/* 2. 弹窗头部胶囊：约束最大宽度，防标题与图标挤压或撑破弹窗 */
 .popup-head {
   max-width: 100%;
   box-sizing: border-box;
@@ -41,7 +246,6 @@
   flex-shrink: 0;
 }
 
-/* 3. 手机横屏集市浮层手牌：单行柔和横滑 + 预留上浮与阴影呼吸空间 */
 .game-screen--phone-land .phone-float-stack {
   max-width: 100%;
   min-width: 0;
@@ -71,7 +275,6 @@
   scroll-snap-align: center;
 }
 
-/* 4. 侧栏单行已选状态：窄宽下优雅省略，不撑宽侧栏 */
 .game-screen--phone-land .panel-selected-line {
   min-width: 0;
   max-width: 100%;
@@ -79,7 +282,6 @@
   text-overflow: ellipsis;
 }
 
-/* 5. 悬浮提示气泡与标签：允许平衡换行并限制最大宽度，避免冲出屏幕边缘 */
 .think-bubble--phone,
 .hand-tag,
 .deck-hint,
@@ -100,7 +302,6 @@
   }
 }
 
-/* 6. 固定比例卡牌：保留 CardView 的 useNameFit 动态缩字号与 R6 不省略口径，仅补超长单字防溢出兜底 */
 .card-view-banner .card-view-name,
 .game-screen--phone-land .card-view-name,
 .deck .card-view-name,
