@@ -15,7 +15,10 @@
     <style>
       #app-splash {
         position: fixed; inset: 0; z-index: 9999;
-        display: flex; align-items: center; justify-content: center;
+        display: flex; align-items: safe center; justify-content: center;
+        overflow-y: auto; overscroll-behavior: contain;
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        box-sizing: border-box;
         /* 与游戏同款「奶油 → 浅蓝」页面渐变（M4.5.5 已定），
            收页时与开场布景/棋盘天空无缝衔接 */
         background:
@@ -26,23 +29,25 @@
       }
       #app-splash.splash--out { opacity: 0; pointer-events: none; }
       #app-splash .splash-card {
+        margin: auto;
         text-align: center; padding: 20px 24px;
         max-width: min(94vw, 480px);
+        box-sizing: border-box;
       }
       #app-splash .splash-coin {
-        font-size: 112px; line-height: 1; display: inline-block;
+        font-size: clamp(56px, 18vh, 112px); line-height: 1; display: inline-block;
       }
       /* React Bits CircularText 环绕层：JS 到达后由 src/splashRing.tsx
          挂一个独立小 root，币在环心（.splash-coin 同款大币）；
          JS 未到时只有下面静止放大的币+标题，不遮挡加载条 */
       #app-splash-ring {
         display: flex; align-items: center; justify-content: center;
-        min-height: 300px;
+        min-height: min(300px, 44vh);
       }
       #app-splash-ring:empty { display: none; }
       #app-splash .splash-title {
-        margin-top: 12px; font-size: 44px; font-weight: 800; color: #1e1e2a;
-        letter-spacing: 0.04em;
+        margin-top: 12px; font-size: clamp(24px, 7vh, 44px); font-weight: 800; color: #1e1e2a;
+        letter-spacing: 0.04em; line-height: 1.15; text-wrap: balance;
       }
       #app-splash .splash-bar {
         margin: 18px auto 10px; width: 200px; max-width: 100%;
@@ -72,12 +77,21 @@
         box-shadow: 0 3px 0 #d8541f, 0 6px 14px rgba(216, 84, 31, 0.28);
       }
       #app-splash .splash-retry:active { transform: translateY(2px); box-shadow: none; }
+      @media (max-height: 480px) {
+        #app-splash .splash-card { padding: 10px 18px; }
+        #app-splash-ring { min-height: min(170px, 38vh); }
+        #app-splash .splash-title { margin-top: 8px; }
+        #app-splash .splash-bar { margin: 12px auto 8px; }
+        #app-splash .splash-error-text { margin-top: 10px; font-size: 14px; }
+        #app-splash .splash-retry { margin-top: 12px; min-height: 48px; }
+      }
       @media (prefers-reduced-motion: reduce) {
         #app-splash .splash-bar-fill { transition: none; }
       }
     </style>
     <script type="module" crossorigin src="./assets/index-Df9HmlKy.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Bt_JH4TE.css">
+    <link rel="stylesheet" href="./assets/ui-overflow-fix.css">
   </head>
   <body>
     <div id="root"></div>
