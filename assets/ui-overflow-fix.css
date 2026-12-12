@@ -309,3 +309,253 @@
 .event-story-art .card-view-name {
   overflow-wrap: break-word;
 }
+
+/* --------------------------------------------------------------------------
+   F. 四张顶部垂落工牌选角界面（直接悬浮在活动 3D 天空小岛前方，零背景硬切）
+   -------------------------------------------------------------------------- */
+.intro-shell--lanyards {
+  justify-content: flex-start !important;
+  padding-top: 0 !important;
+  background: transparent !important;
+  width: 100%;
+  max-width: 1080px;
+}
+
+.intro-shell--lanyards > div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.char-lanyards {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(14px, 2.8vw, 34px);
+  width: 100%;
+  padding: 0 var(--space-3) var(--space-3);
+  box-sizing: border-box;
+  margin-top: calc(-1 * var(--space-5));
+}
+
+.lanyard-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform-origin: top center;
+  flex: 0 1 196px;
+  min-width: 0;
+  animation:
+    lanyard-drop-in 0.78s cubic-bezier(0.22, 1.24, 0.36, 1) calc(var(--idx, 0) * 90ms) both,
+    lanyard-sway 4.4s ease-in-out calc(0.85s + var(--idx, 0) * 0.55s) infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, filter 0.3s ease;
+}
+
+.lanyard-pick__strap {
+  display: block;
+  width: 16px;
+  height: calc(clamp(54px, 11vh, 108px) + var(--strap-drop, 0px));
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0 4px,
+      rgba(0, 0, 0, 0.04) 4px 8px
+    ),
+    var(--strap-color, #ff8a3d);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 4px 10px rgba(90, 56, 24, 0.16);
+}
+
+.lanyard-pick__clip {
+  display: block;
+  width: 24px;
+  height: 15px;
+  margin-top: -4px;
+  margin-bottom: -10px;
+  z-index: 2;
+  border-radius: 7px 7px 5px 5px;
+  background: linear-gradient(180deg, #ffe299 0%, #f0b94a 55%, #d69828 100%);
+  border: 1.5px solid #c2851c;
+  box-shadow: 0 3px 6px rgba(120, 74, 14, 0.24);
+}
+
+.lanyard-pick__card {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff9f0;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 14px 30px rgba(84, 62, 34, 0.18),
+    0 3px 8px rgba(84, 62, 34, 0.1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.25s ease;
+}
+
+.lanyard-pick__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 512 / 720;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.lanyard-pick__num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--strap-color, #ff8a3d);
+  box-shadow: 0 2px 6px rgba(84, 62, 34, 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .char-lanyards:not(.char-lanyards--picked) .lanyard-pick:hover {
+    animation-play-state: paused;
+    z-index: 5;
+  }
+  .char-lanyards:not(.char-lanyards--picked) .lanyard-pick:hover .lanyard-pick__card {
+    transform: translateY(-6px) scale(1.045);
+    border-color: var(--strap-color, #ff8a3d);
+    box-shadow:
+      0 22px 40px rgba(84, 62, 34, 0.22),
+      0 0 0 4px color-mix(in srgb, var(--strap-color, #ff8a3d) 28%, transparent);
+  }
+}
+
+.lanyard-pick:focus-visible .lanyard-pick__card {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+/* 选中态：当前工牌定格放大并泛起暖光，其余三张顺着挂绳轻盈收回顶部 */
+.lanyard-pick--chosen {
+  animation: none !important;
+  z-index: 8;
+  transform: translateY(10px) scale(1.08) !important;
+}
+
+.lanyard-pick--chosen .lanyard-pick__card {
+  border-color: var(--strap-color, #ff8a3d);
+  box-shadow:
+    0 24px 48px rgba(84, 62, 34, 0.26),
+    0 0 0 6px color-mix(in srgb, var(--strap-color, #ff8a3d) 34%, transparent);
+}
+
+.lanyard-pick--away {
+  animation: none !important;
+  transform: translateY(-115%) scale(0.92) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.char-lanyards-title {
+  margin-top: var(--space-3);
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(84, 62, 34, 0.1);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.char-lanyards-title--hide {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@keyframes lanyard-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-120%) rotate(-3deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(8px) rotate(1.2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes lanyard-sway {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lanyard-pick {
+    animation: none !important;
+  }
+}
+
+/* 手机横屏 / 矮屏自适应：缩短挂绳并缩小卡宽，4 张工牌完整一排展示不溢出 */
+.app-shell--phone-land .char-lanyards {
+  gap: 12px;
+  margin-top: calc(-1 * var(--space-3));
+}
+@media (max-height: 500px) {
+  .char-lanyards {
+    gap: 12px;
+    margin-top: calc(-1 * var(--space-3));
+  }
+  .lanyard-pick {
+    flex: 0 1 136px;
+  }
+  .lanyard-pick__strap {
+    width: 12px;
+    height: calc(26px + var(--strap-drop, 0px) * 0.45);
+  }
+}
+
+.app-shell--phone-land .lanyard-pick {
+  flex: 0 1 132px;
+}
+
+.app-shell--phone-land .lanyard-pick__strap {
+  width: 12px;
+  height: calc(24px + var(--strap-drop, 0px) * 0.45);
+}
+
+.app-shell--phone-land .lanyard-pick__card {
+  border-radius: 16px;
+}
+
+.app-shell--phone-land .char-lanyards-title {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+/* 兼容：保留单张 Lanyard 兜底时也使用半透明轻雾面，不再盖死动态天空 */
+.lanyard-overlay {
+  background: rgba(255, 250, 242, 0.24) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* OpeningBackdrop 本身平滑过渡 */
+.opening-backdrop {
+  transition: opacity 0.72s ease !important;
+}
