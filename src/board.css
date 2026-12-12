@@ -627,7 +627,11 @@
   top: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
-  white-space: nowrap;
+  max-width: min(240px, calc(100vw - 24px));
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.25;
   z-index: 30;
 }
 
