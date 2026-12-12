@@ -492,7 +492,11 @@
    只有 ~166px（实测），整行 nowrap + 价格括注在手机档不渲染
    （JSX 里 .sel-price-part 独立成片；价在卡面/买钮/算式三处都在） */
 .game-screen--phone-land .panel-selected-line {
+  min-width: 0;
+  max-width: 100%;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .game-screen--phone-land .sel-price-part {
   display: none;
@@ -695,6 +699,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-3);
+  max-width: 100%;
+  min-width: 0;
   pointer-events: auto;
 }
 
@@ -714,8 +720,25 @@
    ≈12.6px，报告里明示）。投放区/Done 不在扇块内，不缩放、48px
    点击面按布局像素实测。名签留位与卡高无关（签在卡上方），64 不变 */
 .game-screen--phone-land .phone-market-float .stall-hand {
+  max-width: 100%;
+  box-sizing: border-box;
   flex-wrap: nowrap;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: visible;
   padding-top: 64px;
+  padding-bottom: 10px;
+  padding-inline: var(--space-2);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.game-screen--phone-land .phone-market-float .stall-hand::-webkit-scrollbar {
+  display: none;
+}
+.game-screen--phone-land .phone-market-float .stall-hand .hand-item {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
 }
 
 /* 浮层内投放区回到横排一行（盖过紧凑档的全宽竖排）：篮/夹平分，
@@ -1043,8 +1066,23 @@
 .app-shell--phone-land > .popup-backdrop > .popup {
   width: var(--rail-w);
   max-width: none;
-  max-height: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  box-sizing: border-box;
   border-radius: var(--radius-card) 0 0 var(--radius-card);
+}
+.app-shell--phone-land > .popup-backdrop > .popup > .popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.app-shell--phone-land > .popup-backdrop > .popup > .popup-body::-webkit-scrollbar {
+  display: none;
 }
 
 .app-shell--phone-land .wallet-grid {

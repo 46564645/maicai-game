@@ -314,6 +314,8 @@
    浮动信息丸——半透明墨底 + 毛玻璃，浮在压暗岛上不遮卡 */
 .popup-head {
   align-self: center;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-3);

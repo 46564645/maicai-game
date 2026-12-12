@@ -87,7 +87,7 @@
   text-align: center;
   white-space: normal;
   word-break: keep-all;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   hyphens: none;
 }
 /* 元行：价格丸 / 类别签 / 标签 / ✓ / 键位徽标的横排。
@@ -964,9 +964,14 @@ button.card-view:focus-visible {
   color: var(--color-ink);
   border: 2px solid var(--color-ink);
   box-shadow: var(--shadow-md);
+  max-width: min(260px, calc(100vw - 24px));
   font-size: var(--font-size-hero);
   font-weight: var(--font-weight-heavy);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.2;
   pointer-events: none;
   z-index: 40;
 }
