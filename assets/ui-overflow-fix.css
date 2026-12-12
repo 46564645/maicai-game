@@ -559,3 +559,17 @@
 .opening-backdrop {
   transition: opacity 0.72s ease !important;
 }
+
+/* Review 修复：1) 挂绳上端向上延伸盖住外层 padding，确保 100% 从屏幕最顶边垂落不悬空 */
+.lanyard-pick__strap {
+  margin-top: -48px;
+  padding-top: 48px;
+  box-sizing: content-box;
+}
+
+/* Review 修复：2) 取消 opening-backdrop 退场时的上移，改为原地柔和淡出无缝衔接棋盘 */
+.opening-backdrop.opening-backdrop--leave {
+  transform: none !important;
+  opacity: 0 !important;
+  transition: opacity 0.6s ease !important;
+}
