@@ -22,12 +22,18 @@
         /* 与游戏同款「奶油 → 浅蓝」页面渐变（M4.5.5 已定），
            收页时与开场布景/棋盘天空无缝衔接 */
         background:
-          radial-gradient(120% 90% at 50% 24%, #ffffff 0%, rgba(255,255,255,0) 46%),
-          linear-gradient(180deg, #fff6ec 0%, #d9ecf5 100%);
+          radial-gradient(110% 85% at 50% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 56%),
+          linear-gradient(180deg, #7ecbf5 0%, #bfe6fb 48%, #eef7fc 78%, #fff6ec 100%);
         font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-        transition: opacity 0.32s ease;
+        transition: opacity 0.68s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.68s ease;
+        will-change: opacity, transform, filter;
       }
-      #app-splash.splash--out { opacity: 0; pointer-events: none; }
+      #app-splash.splash--out {
+        opacity: 0;
+        transform: scale(1.06);
+        filter: blur(8px);
+        pointer-events: none;
+      }
       #app-splash .splash-card {
         margin: auto;
         text-align: center; padding: 20px 24px;
