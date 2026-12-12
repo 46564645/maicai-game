@@ -27,14 +27,21 @@
       #app-splash.splash--out { opacity: 0; pointer-events: none; }
       #app-splash .splash-card {
         text-align: center; padding: 20px 24px;
-        max-width: min(88vw, 360px);
+        max-width: min(94vw, 480px);
       }
       #app-splash .splash-coin {
-        font-size: 56px; line-height: 1; display: inline-block;
-        animation: splash-bounce 0.9s ease-in-out infinite alternate;
+        font-size: 112px; line-height: 1; display: inline-block;
       }
+      /* React Bits CircularText 环绕层：JS 到达后由 src/splashRing.tsx
+         挂一个独立小 root，币在环心（.splash-coin 同款大币）；
+         JS 未到时只有下面静止放大的币+标题，不遮挡加载条 */
+      #app-splash-ring {
+        display: flex; align-items: center; justify-content: center;
+        min-height: 300px;
+      }
+      #app-splash-ring:empty { display: none; }
       #app-splash .splash-title {
-        margin-top: 12px; font-size: 30px; font-weight: 800; color: #1e1e2a;
+        margin-top: 12px; font-size: 44px; font-weight: 800; color: #1e1e2a;
         letter-spacing: 0.04em;
       }
       #app-splash .splash-bar {
@@ -44,7 +51,7 @@
       }
       #app-splash .splash-bar-fill {
         display: block; width: 0; height: 100%; border-radius: 6px;
-        background: #ff6b2c;
+        background: #ff6d3b;
         transition: width 0.25s ease;
       }
       #app-splash .splash-note {
@@ -65,22 +72,19 @@
         box-shadow: 0 3px 0 #d8541f, 0 6px 14px rgba(216, 84, 31, 0.28);
       }
       #app-splash .splash-retry:active { transform: translateY(2px); box-shadow: none; }
-      @keyframes splash-bounce {
-        from { transform: translateY(0); }
-        to { transform: translateY(-14px); }
-      }
       @media (prefers-reduced-motion: reduce) {
-        #app-splash .splash-coin { animation: none; }
+        #app-splash .splash-bar-fill { transition: none; }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-B_xa6alC.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BcLU1rFo.css">
+    <script type="module" crossorigin src="./assets/index-Df9HmlKy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bt_JH4TE.css">
   </head>
   <body>
     <div id="root"></div>
     <div id="app-splash" role="group" aria-label="Loading">
       <div class="splash-card">
-        <span class="splash-coin" aria-hidden="true">🪙</span>
+        <div id="app-splash-ring"></div>
+        <span class="splash-coin" id="app-splash-coin" aria-hidden="true">🪙</span>
         <div class="splash-title">Let's Go Shopping</div>
         <div
           class="splash-bar"
