@@ -1,0 +1,110 @@
+/* ==========================================================================
+   UI Overflow & Visual Polish Fixes (Let's Go Shopping)
+   保持暖奶油桌游视觉风格，解决矮横屏/窄屏下的溢出与裁切问题
+   ========================================================================== */
+
+/* 1. 手机横屏侧滑抽屉弹窗：锁高贴边 + 内部柔和滚动（不干扰 phone-rail 内嵌面板） */
+.app-shell--phone-land > .popup-backdrop > .popup {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  box-sizing: border-box;
+}
+
+.app-shell--phone-land > .popup-backdrop > .popup > .popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-shell--phone-land > .popup-backdrop > .popup > .popup-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* 2. 弹窗头部胶囊：约束最大宽度，防标题与图标挤压或撑破弹窗 */
+.popup-head {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.popup-title {
+  overflow-wrap: break-word;
+  line-height: 1.2;
+}
+
+.popup-close,
+.popup-coin-badge {
+  flex-shrink: 0;
+}
+
+/* 3. 手机横屏集市浮层手牌：单行柔和横滑 + 预留上浮与阴影呼吸空间 */
+.game-screen--phone-land .phone-float-stack {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.game-screen--phone-land .phone-market-float .stall-hand {
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding-top: 22px;
+  padding-bottom: 10px;
+  padding-inline: var(--space-2);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.game-screen--phone-land .phone-market-float .stall-hand::-webkit-scrollbar {
+  display: none;
+}
+
+.game-screen--phone-land .phone-market-float .stall-hand .hand-item {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+}
+
+/* 4. 侧栏单行已选状态：窄宽下优雅省略，不撑宽侧栏 */
+.game-screen--phone-land .panel-selected-line {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 5. 悬浮提示气泡与标签：允许平衡换行并限制最大宽度，避免冲出屏幕边缘 */
+.think-bubble--phone,
+.hand-tag,
+.deck-hint,
+.meta-tip {
+  max-width: min(240px, calc(100vw - 24px));
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+@media (min-width: 1024px) {
+  .drop-zone {
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+}
+
+/* 6. 固定比例卡牌：保留 CardView 的 useNameFit 动态缩字号与 R6 不省略口径，仅补超长单字防溢出兜底 */
+.card-view-banner .card-view-name,
+.game-screen--phone-land .card-view-name,
+.deck .card-view-name,
+.event-weather .card-view-name,
+.event-story-art .card-view-name {
+  overflow-wrap: break-word;
+}
