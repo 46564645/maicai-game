@@ -707,3 +707,124 @@
   padding: 6px 18px !important;
   font-size: 15px !important;
 }
+
+/* ==========================================================================
+   Global Storybook UI Polish (v5):
+   丝滑转场入场 + 全站通透暖奶油毛玻璃 HUD + 去除生硬黑框与暗沉墨底 + 软糖果按钮手感
+   ========================================================================== */
+
+:root {
+  /* 弹窗顶部胶囊去暗沉墨底，改为阳光暖奶油玻璃胶囊 */
+  --stage-pill-bg: rgba(255, 251, 245, 0.94);
+  --stage-pill-fg: #3b2d24;
+  --stage-blur: 10px;
+}
+
+/* 1. 棋盘主界面丝滑渐显入场（配合 OpeningBackdrop 600ms 原地淡出） */
+.game-screen {
+  animation: game-screen-smooth-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes game-screen-smooth-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 2. HUD 卡片统一升级为通透暖奶油毛玻璃质感（让底下 3D 蓝海绿岛柔和透光） */
+.bot-card,
+.lap-card,
+.game-bottom {
+  background: rgba(255, 251, 245, 0.88) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 10px 26px rgba(42, 82, 122, 0.12),
+    0 2px 6px rgba(84, 62, 34, 0.06),
+    inset 0 1px 0 #ffffff !important;
+}
+
+/* 3. 去除 HUD 与进度条上生硬的粗黑描边，改用柔和暖橘/暖金高亮 */
+.bot-card--thinking {
+  border-color: var(--color-primary) !important;
+}
+
+.bot-card--thinking::after {
+  border-radius: 22px !important;
+  box-shadow: 0 0 0 3px rgba(255, 107, 44, 0.38), 0 0 18px rgba(255, 180, 60, 0.45) !important;
+}
+
+.lap-dot--now {
+  border-color: var(--color-primary) !important;
+  background: var(--color-accent-yellow) !important;
+  box-shadow: 0 0 0 3px rgba(255, 107, 44, 0.28) !important;
+}
+
+.pip-glider {
+  box-shadow: 0 0 0 2px rgba(255, 107, 44, 0.72) !important;
+}
+
+.order-chip {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1.5px solid rgba(224, 210, 194, 0.9) !important;
+  box-shadow: 0 2px 6px rgba(84, 62, 34, 0.06);
+}
+
+.order-chip--now,
+.order-chip[aria-current="true"] {
+  border-color: var(--color-primary) !important;
+  background: #fff5ea !important;
+  box-shadow: 0 0 0 3px rgba(255, 107, 44, 0.22) !important;
+}
+
+/* 4. 弹窗头部胶囊与面板：通透干净、柔和圆润 */
+.popup-head {
+  border: 2px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 8px 22px rgba(42, 82, 122, 0.14), inset 0 1px 0 #ffffff !important;
+}
+
+.popup .wallet-grid,
+.popup .help-lines,
+.popup .guide-page {
+  border-radius: 22px !important;
+  border: 2px solid rgba(255, 255, 255, 0.95) !important;
+  background: rgba(255, 252, 247, 0.96) !important;
+  box-shadow: 0 14px 34px rgba(42, 82, 122, 0.15), inset 0 1px 0 #ffffff !important;
+}
+
+/* 5. 主按钮统一升级为圆润柔和的糖果立体手感 */
+.btn--primary {
+  box-shadow: 0 4px 0 #d6531a, 0 8px 18px rgba(255, 107, 44, 0.26) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease !important;
+}
+
+.btn--primary:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 #d6531a, 0 4px 10px rgba(255, 107, 44, 0.2) !important;
+}
+
+/* 6. 顶部栏操作按钮（Guide / Wallet 等）同样通透毛玻璃化 */
+.game-topbar-actions .btn:not(.btn--primary) {
+  background: rgba(255, 251, 245, 0.9) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 6px 16px rgba(42, 82, 122, 0.12) !important;
+}
+
+/* 7. 首页开场统计卡与标题视觉精修 */
+.intro-shell[data-testid="screen-intro"] .stat-card {
+  background: rgba(255, 251, 245, 0.88) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 24px rgba(42, 82, 122, 0.11), inset 0 1px 0 #ffffff !important;
+}
