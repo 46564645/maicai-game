@@ -884,3 +884,374 @@
   padding-bottom: 6px !important;
   overflow: visible !important;
 }
+
+/* ==========================================================================
+   v7: 去除非物品场景的卡片选择（车票/买雪糕/事件/家长/反思） + 全局自然模糊体系
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 统一全局三层自然光学毛玻璃（通透明亮，彻底告别发灰发暗的浑浊遮罩）
+   -------------------------------------------------------------------------- */
+:root {
+  --blur-ambient: 6px;
+  --blur-backdrop: 10px;
+  --blur-surface: 14px;
+  --stage-blur: var(--blur-backdrop);
+  --color-backdrop: rgba(255, 250, 244, 0.32);
+}
+
+/* Level 1: 环境微景深（开场背景 & 棋盘微景深带） */
+.opening-backdrop-blur {
+  backdrop-filter: blur(var(--blur-ambient)) saturate(1.08) !important;
+  -webkit-backdrop-filter: blur(var(--blur-ambient)) saturate(1.08) !important;
+}
+
+.board3d-lens-band {
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+/* Level 2: 浮层全屏景深遮罩（弹窗、聚光、手机浮层、名片）统一柔焦不发灰 */
+.popup-backdrop,
+.spotlight-veil,
+.lanyard-overlay {
+  background: var(--color-backdrop) !important;
+  backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+  -webkit-backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+}
+
+.phone-market-float::before,
+.phone-weather-float::before {
+  background: var(--color-backdrop) !important;
+  backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+  -webkit-backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+}
+
+/* Level 3: 前景悬浮玻璃元素统一通透细腻度 */
+.bot-card,
+.lap-card,
+.game-bottom,
+.popup-head,
+.stall-guide,
+.board-await,
+.char-lanyards-title,
+.game-topbar-actions .btn:not(.btn--primary),
+.intro-shell[data-testid="screen-intro"] .stat-card {
+  backdrop-filter: blur(var(--blur-surface)) saturate(1.18) !important;
+  -webkit-backdrop-filter: blur(var(--blur-surface)) saturate(1.18) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. 公交站（车票）：去掉多余的撕票拖拽卡片与箭头，改为一键清晰大胶囊按钮
+   -------------------------------------------------------------------------- */
+.bus-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--space-3) !important;
+  padding: var(--space-2) 0 !important;
+}
+
+.bus-stage .bus-ticket-drag,
+.bus-stage .bus-stage-arrow {
+  display: none !important;
+}
+
+.bus-stage .drop-zone--door {
+  width: auto !important;
+  min-width: 220px !important;
+  max-width: 100% !important;
+  min-height: 58px !important;
+  padding: 0 28px !important;
+  border: none !important;
+  border-style: solid !important;
+  border-radius: 999px !important;
+  background: var(--gradient-primary) !important;
+  color: #ffffff !important;
+  font-size: var(--font-size-md) !important;
+  font-weight: var(--font-weight-heavy) !important;
+  box-shadow: 0 4px 0 #d6531a, 0 10px 22px rgba(255, 107, 44, 0.28) !important;
+}
+
+.bus-stage .drop-zone--door:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.03);
+}
+
+/* --------------------------------------------------------------------------
+   3. 买雪糕/贴纸邀请（.choice-hand）：去掉倾斜卡片，改为横排双色决策大胶囊
+   -------------------------------------------------------------------------- */
+.choice-hand {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  min-height: 0 !important;
+  padding: 8px 0 12px !important;
+}
+
+.choice-hand .hand-item {
+  width: auto !important;
+  height: auto !important;
+  margin-left: 0 !important;
+  transform: none !important;
+}
+
+.choice-hand .hand-item:hover,
+.choice-hand .hand-item--sel,
+.choice-hand .hand-item:focus-within {
+  transform: translateY(-3px) !important;
+}
+
+.choice-hand .hand-tag {
+  display: none !important;
+}
+
+.choice-hand .card-view {
+  width: auto !important;
+  min-width: 156px !important;
+  max-width: min(260px, 82vw) !important;
+  height: auto !important;
+  min-height: 56px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 10px 22px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 252, 247, 0.94) !important;
+  border: 2px solid rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 8px 20px rgba(42, 82, 122, 0.14), inset 0 1px 0 #ffffff !important;
+  overflow: visible !important;
+}
+
+.choice-hand .card-view[data-primary="true"] {
+  background: var(--gradient-primary) !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 0 #d6531a, 0 10px 22px rgba(255, 107, 44, 0.28) !important;
+}
+
+.choice-hand .card-view[data-primary="true"] .card-view-banner {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.choice-hand .card-view-art {
+  flex: none !important;
+  width: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.choice-hand .card-view-icon {
+  font-size: 24px !important;
+  line-height: 1 !important;
+}
+
+.choice-hand .card-view-board {
+  padding: 0 !important;
+  flex: 0 1 auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.choice-hand .card-view-name {
+  font-size: var(--font-size-md) !important;
+  font-weight: var(--font-weight-heavy) !important;
+  text-align: left !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. 随机事件站（.event-hand）：去掉歪斜窄卡片，改为清爽宽屏决策选项条
+   -------------------------------------------------------------------------- */
+.event-hand {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  max-width: 680px !important;
+  padding: 8px 0 16px !important;
+}
+
+.event-hand .hand-item {
+  flex: 1 1 260px !important;
+  max-width: 320px !important;
+  width: auto !important;
+  height: auto !important;
+  margin-left: 0 !important;
+  transform: none !important;
+}
+
+.event-hand .hand-item:hover,
+.event-hand .hand-item--sel,
+.event-hand .hand-item:focus-within {
+  transform: translateY(-3px) !important;
+}
+
+.event-hand .hand-tag {
+  display: none !important;
+}
+
+.event-hand .card-view {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 82px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  padding: 14px 18px !important;
+  border-radius: 22px !important;
+  background: rgba(255, 252, 247, 0.94) !important;
+  border: 2px solid rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 10px 24px rgba(42, 82, 122, 0.14), inset 0 1px 0 #ffffff !important;
+  text-align: left !important;
+  overflow: visible !important;
+}
+
+.event-hand .card-view[data-primary="true"] {
+  background: linear-gradient(180deg, #fff5eb 0%, #ffe8d4 100%) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 50%, #ffffff) !important;
+}
+
+.event-hand .card-view[data-primary="true"] .card-view-banner {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.event-hand .card-view[data-primary="true"] .card-view-name {
+  color: #3b2d24 !important;
+}
+
+.event-hand .card-view-art {
+  flex: none !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-height: 0 !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.event-hand .card-view-icon {
+  font-size: 28px !important;
+  line-height: 1 !important;
+}
+
+.event-hand .card-view-board {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  gap: 4px !important;
+}
+
+.event-hand .card-view-name {
+  text-align: left !important;
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+  padding-right: 26px !important;
+}
+
+.event-hand .card-view-meta {
+  justify-content: flex-start !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. AI 家长站（.parent-fan）与结尾反思（.reflection-hand）：改为平铺选项胶囊网格
+   -------------------------------------------------------------------------- */
+.parent-fan,
+.reflection-hand {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  padding: 8px 0 12px !important;
+  width: 100% !important;
+  max-width: 720px !important;
+}
+
+.parent-fan .hand-item,
+.reflection-hand .hand-item {
+  width: auto !important;
+  height: auto !important;
+  flex: 1 1 200px !important;
+  max-width: 280px !important;
+  margin-left: 0 !important;
+  transform: none !important;
+}
+
+.parent-fan .hand-item:hover,
+.parent-fan .hand-item--sel,
+.reflection-hand .hand-item:hover,
+.reflection-hand .hand-item--sel {
+  transform: translateY(-2px) !important;
+}
+
+.parent-fan .hand-tag,
+.reflection-hand .hand-tag {
+  display: none !important;
+}
+
+.parent-fan .card-view,
+.reflection-hand .card-view {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 58px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 10px 16px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 252, 247, 0.94) !important;
+  border: 2px solid rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 8px 18px rgba(42, 82, 122, 0.12), inset 0 1px 0 #ffffff !important;
+  text-align: left !important;
+}
+
+.parent-fan .card-view-art,
+.reflection-hand .card-view-art {
+  flex: none !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.parent-fan .card-view-icon,
+.reflection-hand .card-view-icon {
+  font-size: 24px !important;
+}
+
+.parent-fan .card-view-board,
+.reflection-hand .card-view-board {
+  padding: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  align-items: flex-start !important;
+}
+
+.parent-fan .card-view-name,
+.reflection-hand .card-view-name {
+  text-align: left !important;
+  font-size: 15px !important;
+  line-height: 1.28 !important;
+}
