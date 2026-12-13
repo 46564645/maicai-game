@@ -26,38 +26,60 @@
   --stage-width: 1280px;
   --stage-height: 800px;
 
-  /* —— 颜色（ww 临时色板【待确认】）—— */
-  --color-primary: #FF6B2C;        /* 暖橙·主色（主按钮底、强调） */
-  --color-primary-contrast: #ffffff;
-  --color-primary-deep: #B54407;   /* opt/ui F4：深橙·奶油底上的强调文字（目标站名）——主色 #FF6B2C 在奶油砖上实测 2.68:1，本色 5.20:1 */
-  --color-accent-yellow: #FFC93C;  /* 黄·待付夹/提醒 */
-  --color-blue: #5B7CFA;
-  --color-mint: #7ED9B5;
-  --color-purple: #B9A3F0;         /* 淡紫·AI 家长/强调 */
-  --color-bg: #FFF6EC;             /* 奶油底 */
-  --color-surface: #ffffff;        /* 卡片/面板 */
-  --color-surface-dim: #f7ede0;    /* 凹陷/槽位（奶油底上的浅暖灰） */
-  --color-text: #1E1E2A;           /* 墨色 */
-  --color-ink: #1E1E2A;            /* 墨蓝别名：正文/次动作/数字键徽标（同值，语义区分） */
-  --color-muted: #55505e;          /* 次要文字（R10C UI 副项：加深到奶油底 ≈7:1） */
-  --color-line: #e8ddd0;           /* 分隔线 */
-  --color-line-soft: color-mix(in srgb, var(--color-line) 55%, var(--color-surface)); /* 更柔暖发丝线 */
-  --color-line-strong: #cbbfae;    /* 强调描边 */
-  --color-warning: var(--color-accent-yellow); /* 待付夹=黄底墨字 */
+  /* —— 颜色【2026-12 品牌色板定稿】——
+     主色 向日葵黄 #FABF48 ｜ 副色 靛蓝 #575FCC · 薄荷 #8FD8B5 · 珊瑚橙 #FF6D3B
+     文字统一用靛蓝派生的深墨蓝（不用纯黑，整屏更柔、更「童书」）。
+     对比度（WCAG）：墨蓝/黄 7.9 · 墨蓝/奶油 12.5 · 墨蓝/珊瑚 4.7 ·
+     墨蓝/薄荷 8.0 · 白/靛蓝 5.4 · 深琥珀 #8A5A00/奶油 5.6 —— 全部 ≥ AA */
+  --brand-sun: #FABF48;
+  --brand-indigo: #575FCC;
+  --brand-mint: #8FD8B5;
+  --brand-coral: #FF6D3B;
+
+  --color-primary: var(--brand-sun);       /* 向日葵黄·主色（主按钮底、选中、强调） */
+  --color-primary-contrast: var(--color-ink);
+  --color-primary-deep: #8A5A00;           /* 深琥珀：奶油底上的「主色系」强调文字（5.6:1） */
+  --color-accent-yellow: #FFD978;          /* 浅向日葵：柔光/提醒底（由主色提亮） */
+  --color-coral: var(--brand-coral);       /* 珊瑚橙：待付夹/注意/热点 */
+  --color-blue: var(--brand-indigo);
+  --color-indigo-deep: #4A51B8;            /* 靛蓝加深：链接/次强调文字（奶油底 6.3:1） */
+  --color-mint: var(--brand-mint);
+  --color-mint-deep: #2F9468;              /* 薄荷加深：成功勾/完成态描边 */
+  --color-purple: #A9ADEB;                 /* 淡靛·AI 家长/强调（靛蓝 55% 提亮） */
+  --color-bg: #FFF8EA;                     /* 奶油底（偏暖黄，与主色同族） */
+  --color-surface: #ffffff;                /* 卡片/面板 */
+  --color-surface-dim: #FBF0DA;            /* 凹陷/槽位 */
+  --color-text: #262B5E;                   /* 深墨蓝（靛蓝派生） */
+  --color-ink: #262B5E;                    /* 墨蓝别名：正文/次动作/数字键徽标 */
+  --color-muted: #5C5873;                  /* 次要文字（奶油底 6.4:1） */
+  --color-line: #EFE2C9;                   /* 分隔线（暖） */
+  --color-line-soft: color-mix(in srgb, var(--color-line) 55%, var(--color-surface));
+  --color-line-strong: #D9C6A2;
+  --color-warning: color-mix(in srgb, var(--color-coral) 78%, var(--color-surface)); /* 待付夹=浅珊瑚底墨字 */
   --color-warning-contrast: var(--color-text);
-  --color-backdrop: rgba(46, 34, 20, 0.42); /* 弹窗遮罩（R5：调暖的墨棕） */
-  --color-focus: var(--color-text);           /* 焦点描边 */
-  --color-disabled: #c9c2b8;
-  --color-status-live: #2e9e63;        /* 状态点·真对话绿（R9 家长站指示；离线灰用 --color-muted） */
-  --color-shadow: #6b3f14;         /* 阴影统一暖棕（混入透明度使用） */
+  --color-backdrop: color-mix(in srgb, var(--color-bg) 52%, transparent); /* 弹窗遮罩：奶油白雾（与线上 3 档光学模糊同方向——白天感，不压黑；暗色遮罩配毛玻璃在屏缘会糊出一圈黑边） */
+  --backdrop-blur: 7px; /* 弹窗遮罩专用模糊（舞台浮丸仍用 --stage-blur）*/
+  --color-focus: var(--brand-indigo);       /* 焦点描边：靛蓝（键盘用户一眼看见） */
+  --color-disabled: #CFC8BA;
+  --color-status-live: var(--color-mint-deep);
+  --color-shadow: #6B4A14;                  /* 阴影统一暖琥珀棕（混入透明度使用） */
+
+  /* reactbits 组件的局部变量（原先未定义、一直走各自的后备色）——
+     统一接到品牌色板上，整屏同一套颜色 */
+  --amber: var(--brand-sun);
+  --mint: color-mix(in srgb, var(--brand-mint) 55%, var(--color-surface));
+  --mint-deep: var(--color-mint-deep);
+  --text-warm: var(--color-ink);
+  --card-warm: var(--color-surface);
+  --panel-bg: var(--color-surface-dim);
 
   /* —— R5 美化派生（全部 color-mix 自色板，换主色即整体跟随）—— */
-  --color-primary-hi: color-mix(in srgb, var(--color-primary) 82%, #ffffff);  /* 主色亮端 */
-  --color-primary-lo: color-mix(in srgb, var(--color-primary) 78%, #a63c00);  /* 主色暗端/唇边 */
-  --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); /* 选中淡橙底 */
+  --color-primary-hi: color-mix(in srgb, var(--color-primary) 70%, #ffffff);  /* 主色亮端 */
+  --color-primary-lo: color-mix(in srgb, var(--color-primary) 72%, #B86E00);  /* 主色暗端/唇边（琥珀） */
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface)); /* 选中淡黄底 */
   --color-purple-soft: color-mix(in srgb, var(--color-purple) 16%, var(--color-surface)); /* R10C：AI 家长淡紫衬（hero 头像/示范块） */
-  --color-primary-ghost: color-mix(in srgb, var(--color-primary) 30%, transparent); /* 主按钮柔光 */
-  --color-primary-ghost-press: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --color-primary-ghost: color-mix(in srgb, #E09A14 34%, transparent); /* 主按钮柔光（黄底用琥珀晕才看得出） */
+  --color-primary-ghost-press: color-mix(in srgb, #E09A14 20%, transparent);
   --gradient-primary: linear-gradient(
     180deg,
     var(--color-primary-hi) 0%,
@@ -73,21 +95,23 @@
   /* 玩家淡彩底（玩家色 22% + 纸白）：bot 头像圆底/选中态 */
   --tint-you: color-mix(in srgb, var(--color-primary) 20%, var(--color-surface));
   --tint-steady: color-mix(in srgb, var(--color-blue) 22%, var(--color-surface));
-  --tint-impulsive: color-mix(in srgb, var(--color-accent-yellow) 30%, var(--color-surface));
+  --tint-impulsive: color-mix(in srgb, var(--color-coral) 22%, var(--color-surface));
   --tint-follower: color-mix(in srgb, var(--color-mint) 34%, var(--color-surface));
 
   /* —— 页面背景【ww M4.5.5】：奶油 → 浅蓝渐变（只派生现有色板，不改色板值）—— */
-  --gradient-page: linear-gradient(
-    180deg,
-    var(--color-bg) 0%,
-    color-mix(in srgb, var(--color-blue) 16%, var(--color-surface)) 100%
-  );
+  --gradient-page:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--brand-sun) 22%, transparent) 0%, transparent 60%),
+    linear-gradient(
+      180deg,
+      var(--color-bg) 0%,
+      color-mix(in srgb, var(--brand-indigo) 10%, var(--color-surface)) 100%
+    );
 
   /* —— 玩家颜色【待确认】：你=橙 / 小稳=蓝 / 小冲=黄 / 小跟=薄荷 —— */
-  --player-you: var(--color-primary);
-  --player-steady: #5B7CFA;
-  --player-impulsive: #FFC93C;
-  --player-follower: #7ED9B5;
+  --player-you: var(--brand-sun);
+  --player-steady: var(--brand-indigo);
+  --player-impulsive: var(--brand-coral);
+  --player-follower: var(--brand-mint);
   /* R10D（play #4）：bot 性格徽章/心里话气泡的按人点缀色——
      直接复用玩家色（token 单点换皮，性格色永远跟着角色色走） */
   --bot-accent-steady: var(--player-steady);
@@ -95,7 +119,7 @@
   --bot-accent-follower: var(--player-follower);
   /* R10D（interaction #4）：「买不起」警告闪红——色板无正红，
      取一枚番茄红只作短暂反馈色（价格宝石红闪/错误轻提醒） */
-  --color-deny: #e5484d;
+  --color-deny: #E0464E;
   --color-deny-soft: color-mix(in srgb, var(--color-deny) 12%, var(--color-surface));
 
   /* —— 字体（R5：圆体优先栈——设备上有 ui-rounded/SF Rounded/Nunito 等即启用，

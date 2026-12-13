@@ -11,6 +11,11 @@
  * 换站/换人自动清零。快进：孩子点当前 bot 的角落小卡时 Game 发
  * BOT_FAST_FORWARD_EVENT——本驱动立即提交手头这条命令，且本回合
  * 剩余命令一律 0 延迟。?fast=1 时仍是全程 0（fastDelayMs）。
+ *
+ * 团队第 1 轮反馈（硬上限）：按 botTurnKey 记回合起始时刻，bot 自控
+ * 时长一旦达到 BOT_TURN_HARD_CAP_MS（3000ms），复用快进通道
+ * （ffKeyRef）把本回合剩余命令以 0 延迟排空——防逻辑性拖长让孩子
+ * 以为卡死。主线程冻结时定时器同样无法触发，那部分只能靠探针分段。
  */
 import { useEffect, useRef } from 'react';
 import { gameConfig } from '../config/gameConfig';
@@ -18,7 +23,8 @@ import { chooseBotCommand } from '../game/bots';
 import type { Command, GameState, PlayerId } from '../game/types';
 import {
   BOT_FAST_FORWARD_EVENT,
-  botCommandDelayMs,
+  BOT_TURN_HARD_CAP_MS,
+  botCommandDelayCappedMs,
 } from './botTiming';
 
 /** 一个 bot 回合的键：同站同序位同玩家 = 同一回合 */
@@ -38,6 +44,11 @@ export function useBotDriver(state: GameState, send: (cmd: Command) => unknown) 
   const pendingRef = useRef<{ pid: PlayerId; key: string } | null>(null);
   const ffKeyRef = useRef<string | null>(null);
   const stepRef = useRef<{ key: string; step: number }>({ key: '', step: 0 });
+  /* 硬上限看门狗：本回合（botTurnKey）的起始时刻，换回合自动重置 */
+  const turnStartRef = useRef<{ key: string; start: number }>({
+    key: '',
+    start: 0,
+  });
   const stateRef = useRef(state);
   stateRef.current = state;
   const sendRef = useRef(send);
@@ -50,10 +61,20 @@ export function useBotDriver(state: GameState, send: (cmd: Command) => unknown) 
     }
     const key = botTurnKey(state, pid);
     if (stepRef.current.key !== key) stepRef.current = { key, step: 0 };
+    if (turnStartRef.current.key !== key) {
+      turnStartRef.current = { key, start: Date.now() };
+    }
+    const elapsed = Date.now() - turnStartRef.current.start;
+    /* 自控时长到硬上限 → 走既有快进通道，本回合余下命令 0 延迟排空 */
+    if (elapsed >= BOT_TURN_HARD_CAP_MS) ffKeyRef.current = key;
     const fast = state.flags.fast || ffKeyRef.current === key;
     const delay = fast
       ? gameConfig.timing.fastDelayMs
-      : botCommandDelayMs(stepRef.current.step, gameConfig.timing.botDelayMs);
+      : botCommandDelayCappedMs(
+          stepRef.current.step,
+          gameConfig.timing.botDelayMs,
+          elapsed,
+        );
     pendingRef.current = { pid, key };
     const t = window.setTimeout(() => {
       timerRef.current = null;

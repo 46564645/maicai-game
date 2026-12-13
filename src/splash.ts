@@ -18,7 +18,7 @@ import {
 } from './boot';
 import type { BootErrorKind, BootSnapshot } from './boot';
 
-const FADE_MS = 340;
+const FADE_MS = 520; // 与 index.html 收页过渡（transform 0.52s）同长
 let inited = false;
 let removed = false;
 let unsubscribe: (() => void) | null = null;

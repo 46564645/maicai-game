@@ -16,14 +16,14 @@ export function RotatePhone() {
           <path
             d="M18 78 A 46 46 0 0 1 78 18"
             fill="none"
-            stroke="#B9A3F0"
+            stroke="#A9ADEB"
             strokeWidth="4"
             strokeLinecap="round"
             strokeDasharray="2 9"
           />
           <path
             d="M70 12 L84 14 L76 26 Z"
-            fill="#B9A3F0"
+            fill="#A9ADEB"
           />
           {/* 手机（一组整体旋转） */}
           <g className="rotate-phone">
@@ -33,13 +33,13 @@ export function RotatePhone() {
               width="34"
               height="60"
               rx="8"
-              fill="#FFF6EC"
-              stroke="#1E1E2A"
+              fill="#FFF8EA"
+              stroke="#262B5E"
               strokeWidth="4"
             />
-            <rect x="55" y="31" width="12" height="4" rx="2" fill="#1E1E2A" />
-            <rect x="50" y="40" width="22" height="34" rx="3" fill="#FFC93C" opacity="0.55" />
-            <circle cx="61" cy="80" r="3" fill="#1E1E2A" />
+            <rect x="55" y="31" width="12" height="4" rx="2" fill="#262B5E" />
+            <rect x="50" y="40" width="22" height="34" rx="3" fill="#FABF48" opacity="0.55" />
+            <circle cx="61" cy="80" r="3" fill="#262B5E" />
           </g>
         </svg>
       </div>

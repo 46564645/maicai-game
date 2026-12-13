@@ -685,7 +685,7 @@
 
 .bot-card-thinking {
   font-size: var(--font-size-sm);
-  color: var(--color-primary);
+  color: var(--color-indigo-deep);
   font-weight: var(--font-weight-bold);
 }
 
@@ -1084,7 +1084,63 @@ button.bot-card:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 0; /* 与 .board3d 同层：页面背景之上、全部 2D UI 之下 */
-  background: var(--color-bg);
+  background: var(--gradient-page);
+}
+
+/* 性能轮 P2：3D 改为后台加载后，孩子手快时进棋盘可能还要等一下——
+   给占位一个跳动小金币（与缓冲页同款），延迟 300ms 才出现，
+   加载很快时不闪；纯装饰（aria-hidden），不加文字 */
+.board-loading::before,
+.board-loading::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  opacity: 0;
+  animation: board-loading-in 240ms var(--ease-out) 300ms forwards;
+}
+.board-loading::before {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffe7a8 0 18%, var(--brand-sun) 46%, #e7a42a 100%);
+  box-shadow:
+    inset 0 -4px 0 color-mix(in srgb, var(--color-primary-lo) 60%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--color-surface) 55%, transparent);
+  transform-origin: 50% 100%;
+  animation:
+    board-loading-in 240ms var(--ease-out) 300ms forwards,
+    board-coin-hop 1.1s cubic-bezier(0.37, 0, 0.63, 1) 300ms infinite;
+}
+.board-loading::after {
+  width: 46px;
+  height: 8px;
+  margin: 36px 0 0 -23px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  animation:
+    board-loading-in 240ms var(--ease-out) 300ms forwards,
+    board-coin-shadow 1.1s cubic-bezier(0.37, 0, 0.63, 1) 300ms infinite;
+}
+@keyframes board-loading-in {
+  to { opacity: 1; }
+}
+@keyframes board-coin-hop {
+  0%, 100% { transform: translateY(0) scale(1.12, 0.86); }
+  12% { transform: translateY(0) scale(0.94, 1.08); }
+  50% { transform: translateY(-26px) scale(1, 1); }
+  88% { transform: translateY(0) scale(0.96, 1.05); }
+}
+@keyframes board-coin-shadow {
+  0%, 100% { transform: scale(1.1); }
+  50% { transform: scale(0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-loading::before,
+  .board-loading::after {
+    animation: board-loading-in 1ms linear 300ms forwards;
+  }
 }
 
 .board-error {
@@ -1172,7 +1228,7 @@ button.bot-card:focus-visible {
   vertical-align: -0.18em;
   margin-right: var(--space-1);
   /* 弧/环/勾都画 currentColor——继承 .bot-card-thinking 的主色 */
-  color: var(--color-primary);
+  color: var(--color-indigo-deep);
   flex: none;
 }
 .bot-card-thinking {

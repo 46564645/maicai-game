@@ -566,7 +566,7 @@ export function Game({
           {/* R1-E7 的拆盒结构保留（主文案独立成盒，折行只由主文案
               决定）；C6 后钮内只剩主文案一个盒 */}
           <span className="board-enter-label">
-            <ShinyText color="#1E1E2A" shineColor="#ffffff">
+            <ShinyText color="#262B5E" shineColor="#ffffff">
               {strings.game.enterStation}
             </ShinyText>
           </span>

@@ -18,7 +18,7 @@ import { PALETTE, pawnColor, blobShadowTexture } from './materials';
 import { setShadows, tintMeshes, upgradeToPlastic } from './gltf';
 
 const BASE_Y = 0.3; // 地砖顶面高度（0.16 + 半厚 0.12 + 一点点）
-const HOP_DUR = 0.52; // 单站弧跳时长（秒）
+const HOP_DUR = 0.62; // 单站弧跳时长（秒；动效轮 M2：含 ~75ms 蓄力下蹲）
 const STAGGER = 0.12; // 4 枚错峰
 const reduced =
   typeof window !== 'undefined' &&
@@ -184,8 +184,7 @@ export function Piece({
         const kk = Math.min(1, k);
         const p = hopPose(h.from, h.to, kk);
         g.position.set(p.x, BASE_Y + p.y, p.z);
-        g.rotation.y = p.yaw * 0.55; // 朝行进方向微侧，落地后再回正
-        if (k > 1) g.rotation.y *= 1 - (k - 1) / 0.05;
+        g.rotation.y = p.yaw * 0.55 * p.turn; // 朝行进方向微侧：起跳渐转、落地渐回正（无硬切）
         body.current?.scale.set(p.scaleXZ * 1.12, p.scaleY * 1.12, p.scaleXZ * 1.12);
         // 落地星尘圈
         if (kk > 0.7 && fx.current) {
