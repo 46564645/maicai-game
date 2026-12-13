@@ -46,6 +46,17 @@ const SPINNER_POS = new THREE.Vector3(0, 9.4, 8.3);
  */
 const FOLLOW_MIX = { desktop: 0.12, compact: 0.05 } as const;
 
+/**
+ * 动效轮 M3：帧率无关的指数阻尼。旧写法 lerp(goal, 0.05) 按「每帧」走固定
+ * 比例——120Hz 的 iPad 上镜头快一倍、掉帧时一顿一顿。这里把「60fps 下
+ * 每帧走 f」换算成按真实帧间隔 dt 的等效比例，任何刷新率手感一致。
+ * frameloop=demand 闲置后的第一帧 dt 可能很大，钳到 1/30s 防瞬移。
+ */
+function damp(f: number, dt: number): number {
+  const d = Math.min(Math.max(dt, 0), 1 / 30);
+  return 1 - Math.pow(1 - f, d * 60);
+}
+
 const CHROME_SELECTORS = [
   '.game-topbar',
   '.game-left',
@@ -215,14 +226,14 @@ export function CameraRig({
     invalidate();
   }, [followStation, focus, invalidate]);
 
-  useFrame(() => {
+  useFrame((_, dt) => {
     const c = controlsRef.current;
     if (!c) return;
 
     if (resetting.current) {
       // 回正：相机位置与注视点都缓动回默认，到位即停
-      c.object.position.lerp(homePos, 0.09);
-      c.target.lerp(base, 0.12);
+      c.object.position.lerp(homePos, damp(0.09, dt));
+      c.target.lerp(base, damp(0.12, dt));
       c.update();
       invalidate();
       if (
@@ -248,14 +259,14 @@ export function CameraRig({
 
     const lerpK = focus === 'spinner' ? 0.1 : 0.05;
     const prev = c.target.distanceToSquared(goal.current);
-    c.target.lerp(goal.current, lerpK);
+    c.target.lerp(goal.current, damp(lerpK, dt));
 
     // 机位：推近转盘 / 落定缓回俯视；平时位置交给孩子（OrbitControls）
     let posMoving = false;
     const posGoal =
       focus === 'spinner' ? spinnerPos : returning.current ? homePos : null;
     if (posGoal) {
-      c.object.position.lerp(posGoal, focus === 'spinner' ? 0.08 : 0.07);
+      c.object.position.lerp(posGoal, damp(focus === 'spinner' ? 0.08 : 0.07, dt));
       const d = c.object.position.distanceTo(posGoal);
       posMoving = d > 0.08;
       if (!posMoving && returning.current) returning.current = false;

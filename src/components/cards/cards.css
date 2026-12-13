@@ -1792,7 +1792,7 @@ button.card-view:focus-visible {
 /* 流水页剩余币：句中 CoinCounter 滚动位 */
 .ledger-coins {
   font-weight: var(--font-weight-heavy);
-  color: var(--color-primary);
+  color: var(--color-primary-deep);
   font-size: var(--font-size-md);
   vertical-align: baseline;
 }

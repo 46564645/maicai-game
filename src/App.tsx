@@ -195,7 +195,11 @@ export default function App() {
 
       {/* 缓冲期 3D 暖机：屏外实渲场景首帧（分包未到先挂起，
           资源清单一拿完即解）；首帧回执/失败即卸 */}
-      {gate.sceneWanted && !gate.sceneDone && (
+      {/* 性能轮 P2（渐进启动）：缓冲页不再死等暖机，暖机可能延续到
+          标题页/选角页；一旦进棋盘就卸掉，绝不与正式棋盘双 Canvas 并跑 */}
+      {gate.sceneWanted &&
+        !gate.sceneDone &&
+        (state.phase === 'intro' || state.phase === 'chooseCharacter') && (
         <WarmupBoundary>
           <Suspense fallback={null}>
             <SceneWarmupSlot state={state} />

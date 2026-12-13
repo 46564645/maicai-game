@@ -33,7 +33,7 @@ const FADE_IN = 350;
 const FADE_OUT = 550;
 const COUNT = 14;
 /* 暖色令牌系（与卡面暖白/橙黄同族），最大 α≈0.4 不抢眼 */
-const COLORS = ['#f4b942', '#7ed9b5', '#b9a3f0', '#ff9d5c'];
+const COLORS = ['#FABF48', '#8FD8B5', '#575FCC', '#FF6D3B']; // 品牌色板
 
 function reduced(): boolean {
   return (

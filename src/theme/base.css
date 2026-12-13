@@ -159,3 +159,41 @@ button:not(:disabled):active {
   background: var(--key-hint-bg-on-primary);
   color: var(--key-hint-fg-on-primary);
 }
+
+/* 动效轮 M5：实体按钮的「弹簧手感」
+   按下：下沉 + 微缩（0.97），快（100ms）；松开：用 --ease-spring 过冲回弹
+   （transition 写在默认态上 = 松开时生效的曲线），像按下真的玩具键。
+   悬停：抬起 2px。只动 transform（合成层），按钮布局不受影响。 */
+.btn {
+  transition:
+    transform 260ms var(--ease-spring),
+    box-shadow var(--press-ms) var(--motion-ease),
+    filter var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+}
+.btn:not(:disabled):active {
+  transform: translateY(var(--press-shift)) scale(0.97);
+  /* 按下段：快且不过冲（松手段的弹簧曲线写在 .btn 默认态上） */
+  transition:
+    transform 100ms var(--ease-out),
+    box-shadow var(--press-ms) var(--motion-ease),
+    filter var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+/* reduced-motion：温和降级（R10C finding 14 口径）——不归零时长，
+   只把松手的过冲弹簧换成不过冲的 ease-out，也不做缩放 */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition-timing-function: var(--ease-out);
+  }
+  .btn:not(:disabled):active {
+    transform: translateY(var(--press-shift));
+  }
+}

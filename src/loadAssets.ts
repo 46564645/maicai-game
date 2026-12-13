@@ -1,8 +1,9 @@
 /**
  * loadAssets.ts —— 首次打开缓冲页的「真进度」资源清单与加载器。
  *
- * 进度口径：total = 闸门任务条数；每完成一条（真实网络/解析动作）算一格，
- * 没有任何定时器/假动画成分。条目：
+ * 进度口径：total = 闸门（ui 档）任务条数；每完成一条（真实网络/解析动作）
+ * 算一格，没有任何定时器/假动画成分。性能轮 P2 起分两档——ui 档挡缓冲页，
+ * board 档（3D 分包/GLB/HDR）在标题页与选角页的空档里后台拉。条目：
  *   - 卡面插画「首局必见集」（CARD_ART_URLS_BOOT：天气+菜谱+食材/诱惑
  *     +牌背）→ new Image()；其余卡图（事件图，最早第 5 站才翻开）不进
  *     闸门，闸门跑完后由 startBackgroundCards 后台续载（性能优化轮
@@ -52,6 +53,17 @@ const MODEL_FILES = [
   'pot.glb',
   'plate-dinner.glb',
   'cup.glb',
+  // 性能轮 P2：场景装饰（建筑/树/船/车/摊棚）——原清单漏列，进棋盘时才现拉
+  'tree-default.glb',
+  'tree-detailed.glb',
+  'tree-oak.glb',
+  'tree-pine.glb',
+  'building-type-a.glb',
+  'building-type-d.glb',
+  'fence-simple.glb',
+  'stall-red.glb',
+  'table-round.glb',
+  'van.glb',
 ];
 
 const ENV_URL = './env/spruit_sunrise_512.hdr';
@@ -89,15 +101,21 @@ async function fetchBytes(url: string): Promise<void> {
   await res.arrayBuffer(); // 真正收完字节才算一条（HTTP 缓存同步暖好）
 }
 
-function manifest(): Task[] {
-  const tasks: Task[] = CARD_ART_URLS_BOOT.map((url) => ({
+/** 第一档（缓冲页闸门）：首局必见卡图——开场/选角/第 1–2 站用得到 */
+function uiManifest(): Task[] {
+  return CARD_ART_URLS_BOOT.map((url) => ({
     id: `card:${url}`,
     run: () => loadImage(url),
   }));
-  if (!wants3DBoard()) return tasks;
+}
 
+/** 第二档（性能轮 P2：渐进启动）：3D 棋盘的分包 / GLB / HDR / 后期链。
+ *  不再挡缓冲页——孩子看标题、选角色的那几秒里在后台拉完；
+ *  万一进棋盘时还没拉完，BoardMount 的加载占位接住（同一批 HTTP 缓存）。 */
+function boardManifest(): Task[] {
+  if (!wants3DBoard()) return [];
   const flags = predictFlags();
-  tasks.push(
+  const tasks: Task[] = [
     {
       id: 'chunk:scene',
       // 与 App 暖机的 React.lazy 同 specifier——这里拉过分包，
@@ -110,7 +128,7 @@ function manifest(): Task[] {
       // 入口文件本身也预拉
       run: () => import('./board/three/Board3D'),
     },
-  );
+  ];
   for (const f of MODEL_FILES) {
     const url = `./models/${f}`;
     tasks.push({ id: `glb:${f}`, run: () => fetchBytes(url) });
@@ -123,6 +141,35 @@ function manifest(): Task[] {
     });
   }
   return tasks;
+}
+
+/** 并发跑一组任务；每条落定（成/败）回报 (done,total)，不因单条失败中断 */
+async function runTasks(
+  tasks: Task[],
+  onProgress: (done: number, total: number) => void,
+): Promise<LoadResult> {
+  const total = tasks.length;
+  const failed: string[] = [];
+  let done = 0;
+  let cursor = 0;
+  onProgress(0, total);
+  const worker = async (): Promise<void> => {
+    while (cursor < tasks.length) {
+      const t = tasks[cursor++];
+      try {
+        await t.run();
+      } catch (e) {
+        failed.push(t.id);
+        console.warn('资源加载失败：', t.id, e);
+      }
+      done += 1;
+      onProgress(done, total);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, () => worker()),
+  );
+  return { failed };
 }
 
 /* —— 后台续载（闸门外）：闸门集跑完后启动，把其余卡图（事件图）在
@@ -152,35 +199,18 @@ function startBackgroundCards(): void {
 }
 
 /**
- * 并发跑全部闸门任务；每条落定（成/败）回报 (done,total)。
- * 不因单条失败中断——失败清单交给 boot 决定亮错误卡。
- * 闸门集落定后顺带启动后台续载（不等待它完成）。
+ * 两档预载（性能轮 P2）：
+ *   ui    —— 首局必见卡图，缓冲页只等这一档（真进度条按它走）；
+ *   board —— 3D 分包/GLB/HDR，ui 档落定后立刻接着拉（带宽先让给 ui 档），
+ *            之后再后台续载事件卡图。
+ * 两个 Promise 分别交给 boot：ui 决定收缓冲页，board 只做记录与暖机配合。
  */
-export async function loadGameAssets(
-  onProgress: (done: number, total: number) => void,
-): Promise<LoadResult> {
-  const tasks = manifest();
-  const total = tasks.length;
-  const failed: string[] = [];
-  let done = 0;
-  let cursor = 0;
-  onProgress(0, total);
-  const worker = async (): Promise<void> => {
-    while (cursor < tasks.length) {
-      const t = tasks[cursor++];
-      try {
-        await t.run();
-      } catch (e) {
-        failed.push(t.id);
-        console.warn('资源加载失败：', t.id, e);
-      }
-      done += 1;
-      onProgress(done, total);
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, () => worker()),
-  );
-  startBackgroundCards();
-  return { failed };
+export function loadGameAssets(
+  onUiProgress: (done: number, total: number) => void,
+  onBoardProgress: (done: number, total: number) => void = () => {},
+): { ui: Promise<LoadResult>; board: Promise<LoadResult> } {
+  const ui = runTasks(uiManifest(), onUiProgress);
+  const board = ui.then(() => runTasks(boardManifest(), onBoardProgress));
+  void board.then(() => startBackgroundCards());
+  return { ui, board };
 }

@@ -198,9 +198,12 @@
   justify-content: center;
   padding: var(--space-4);
   background: var(--color-backdrop);
-  /* R10E（§1 去框）：遮罩再加 3px 毛玻璃——舞台感，岛在后面虚化 */
-  backdrop-filter: blur(var(--stage-blur));
-  -webkit-backdrop-filter: blur(var(--stage-blur));
+  /* R10E（§1 去框）：遮罩加毛玻璃——舞台感，岛在后面虚化。
+     UI 轮：奶油雾 + 7px（主体卡片靠清晰度而不是压黑来突出）；
+     遮罩层局部把 --stage-blur 换成 --backdrop-blur */
+  --stage-blur: var(--backdrop-blur);
+  backdrop-filter: blur(var(--stage-blur)) saturate(1.08);
+  -webkit-backdrop-filter: blur(var(--stage-blur)) saturate(1.08);
   /* 遮罩只压暗不拦截：钱包/求助牌在站点弹窗开着时也要能点开 */
   pointer-events: none;
 }
@@ -1197,7 +1200,7 @@
 }
 
 .weather-pointer {
-  color: var(--color-primary);
+  color: var(--color-coral);
   font-size: var(--font-size-lg);
   line-height: 1;
 }
@@ -1881,7 +1884,7 @@
   box-shadow: var(--shadow-sm);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-heavy);
-  color: var(--color-primary);
+  color: var(--color-primary-deep);
   line-height: 1;
 }
 

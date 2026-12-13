@@ -130,17 +130,24 @@ export function propAnchor(
   return { x: a.x + n.x * dist, z: a.z + n.z * dist, yaw: Math.atan2(-n.x, -n.z) };
 }
 
-/** 走站弧跳姿态：k∈[0,1]，from→to 抛物线跳 + 末尾落地压扁回弹（ART_3D §8.3） */
+/** 走站弧跳姿态：k∈[0,1]，蓄力下蹲 → 抛物线跳 → 落地压扁回弹（ART_3D §8.3）。
+ *  动效轮 M2：三段的形变曲线首尾都是 0、彼此相加，全程连续无跳变
+ *  （旧版空中拉伸在 6% 处 1→1.08 硬切、转身在起跳帧硬切）。 */
 export interface HopPose {
   x: number;
   z: number;
   y: number; // 离地高度（0 = 贴地）
   yaw: number; // 朝向行进方向
-  scaleY: number; // 纵向缩放（空中微拉、落地压扁）
+  turn: number; // 0..1 转身权重：起跳渐转过去、落地渐转回正（sin 包络）
+  scaleY: number; // 纵向缩放（蓄力压、空中微拉、落地压扁）
   scaleXZ: number; // 横向补偿（体积守恒的玩具感）
 }
 
-const MOVE_END = 0.76; // 前 76% 是空中位移，余下时间做落地回弹
+const ANTIC_END = 0.12; // 前 12%：原地蓄力下蹲（预备动作）
+const MOVE_END = 0.76; // 至 76%：空中位移；余下时间做落地回弹
+const CROUCH = 0.14; // 蓄力压扁幅度
+const STRETCH = 0.1; // 空中拉伸幅度
+const LAND = 0.3; // 落地压扁幅度
 
 export function hopPose(
   from: { x: number; z: number },
@@ -148,20 +155,26 @@ export function hopPose(
   k: number,
   height = 1.15,
 ): HopPose {
-  const move = Math.min(1, Math.max(0, k / MOVE_END));
+  const move = Math.min(1, Math.max(0, (k - ANTIC_END) / (MOVE_END - ANTIC_END)));
   const e = move * move * (3 - 2 * move); // smoothstep 缓入缓出
   const y = height * 4 * move * (1 - move);
-  let scaleY = 1;
-  if (move > 0.06 && move < 0.94) scaleY = 1.08; // 空中微微拉长
-  if (move >= 1) {
+  // 蓄力：0→1 下蹲到底（起跳瞬间最低），起跳后 18% 空中时间里弹开
+  let crouch = 0;
+  if (k < ANTIC_END) crouch = Math.sin((Math.PI / 2) * (Math.max(0, k) / ANTIC_END));
+  else if (move < 0.18) crouch = Math.cos((Math.PI / 2) * (move / 0.18));
+  const stretch = Math.sin(Math.PI * move); // 空中拉长，顶点最长
+  let land = 0;
+  if (k > MOVE_END) {
     const s = Math.min(1, (k - MOVE_END) / (1 - MOVE_END));
-    scaleY = 1 - 0.34 * Math.sin(Math.PI * s) * (1 - s * 0.3); // 压扁再弹回
+    land = Math.sin(Math.PI * s) * (1 - s * 0.3);
   }
+  const scaleY = 1 - CROUCH * crouch + STRETCH * stretch - LAND * land;
   return {
     x: from.x + (to.x - from.x) * e,
     z: from.z + (to.z - from.z) * e,
     y,
     yaw: Math.atan2(to.x - from.x, to.z - from.z),
+    turn: Math.sin(Math.PI * Math.min(1, Math.max(0, k))),
     scaleY,
     scaleXZ: 1 + (1 - scaleY) * 0.9,
   };

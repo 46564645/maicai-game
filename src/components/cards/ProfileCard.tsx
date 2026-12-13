@@ -140,7 +140,7 @@ export function ProfileCard({
               <div className="pc-field">
                 <span className="pc-label">{strings.hud.spotlightCoins}</span>
                 <span className="pc-value">
-                  <CoinDots n={i.coins} cap={8} />
+                  <CoinDots n={i.coins} cap={8} hideExtra />
                   {i.coins}
                 </span>
               </div>

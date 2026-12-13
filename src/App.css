@@ -252,3 +252,112 @@
 .rubber-segment__item--on {
   color: var(--color-primary-contrast);
 }
+
+/* ==========================================================================
+   动效轮 M4：屏幕切换（标题 / 选角 / 篮子 / 开饭 / 回顾）
+   旧版相位切换是硬切。这里给每屏的直接子元素一个错峰「浮上来」：
+   淡入 + 14px 上移 + 0.98→1 轻放大，每个子元素晚 70ms——视线自然从标题
+   流向按钮。只动 opacity/transform（合成层，零重排）；fill-mode 用
+   backwards，动画结束后不残留 transform（不给 fixed 子元素造包含块）。
+   ========================================================================== */
+.intro-shell > :not(.build-stamp) {
+  animation: screen-rise 560ms var(--ease-out) backwards;
+}
+.intro-shell > :nth-child(2) { animation-delay: 70ms; }
+.intro-shell > :nth-child(3) { animation-delay: 140ms; }
+.intro-shell > :nth-child(4) { animation-delay: 210ms; }
+.intro-shell > :nth-child(n + 5) { animation-delay: 280ms; }
+
+@keyframes screen-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+/* 进棋盘：整屏只做淡入（含 fixed 的 3D 画布与 HUD，故只用 opacity，
+   不用 transform——transform 会把 fixed 子元素的定位基准换掉） */
+[data-testid='screen-game'] {
+  animation: screen-fade 420ms var(--ease-out) backwards;
+}
+@keyframes screen-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-shell > :not(.build-stamp),
+  [data-testid='screen-game'] {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   UI 轮：标题页 / 选角页版式
+   ========================================================================== */
+/* 标题/选角/篮子等「单列屏」垂直居中：旧版内容挤在顶部、下半屏空白 */
+.intro-shell {
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* 食材游行：5 张卡图排成微笑弧（两端高、中间低），各自错峰上下浮 +
+   轻摆；只动 transform（合成层）。--i 由组件给出 0..4 */
+.intro-parade {
+  --size: clamp(72px, 13vh, 120px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(4px, 1.5vw, 18px);
+  height: calc(var(--size) * 1.25);
+  margin-block: calc(var(--space-5) * -1) calc(var(--space-2) * -1);
+}
+.intro-parade-item {
+  --arc: calc((var(--i) - 2) * (var(--i) - 2)); /* 4,1,0,1,4：两端高 */
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  margin-top: calc(var(--size) * 0.3 - var(--arc) * var(--size) * 0.06);
+  animation:
+    parade-in 620ms var(--ease-spring) backwards,
+    parade-bob 3.2s ease-in-out infinite;
+  animation-delay:
+    calc(160ms + var(--i) * 80ms),
+    calc(var(--i) * -0.55s);
+}
+.intro-parade-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px color-mix(in srgb, var(--color-shadow) 22%, transparent));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@keyframes parade-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.6) rotate(-8deg);
+  }
+}
+@keyframes parade-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+/* 选角卡放大一档（6–9 岁的手指；统一卡面整体等比 zoom，不另造尺寸） */
+.char-grid {
+  justify-items: center;
+}
+.char-grid .card-view {
+  zoom: 1.3;
+}
+
+@media (max-height: 520px) {
+  .intro-parade { --size: clamp(52px, 15vh, 72px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-parade-item { animation: none; }
+}
+.app-shell--phone-land .char-grid .card-view {
+  zoom: 1; /* 手机横屏高度有限：保持原尺寸（phone.css 已另做紧凑排版） */
+}
