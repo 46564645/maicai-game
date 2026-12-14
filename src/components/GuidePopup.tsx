@@ -18,6 +18,7 @@ import { MetaIcon } from './cards/MetaIcon';
 import { FadeContent } from './motion/FadeContent';
 import { Stepper } from './reactbits/Stepper';
 import { StationPopup } from './StationPopup';
+import { withEmoji } from '../ui/emoji';
 
 /** 指南里的小卡视觉（非交互，尺寸收进视觉带） */
 function GuideCard({ id, selected = false }: { id: string; selected?: boolean }) {
@@ -80,7 +81,7 @@ export function GuidePopup({ onClose }: { onClose: () => void }) {
             <GuideCard id="ing-fish" selected />
             <span className="btn btn--primary guide-sample-btn">
               <span className="dz-icon" aria-hidden="true">
-                🧺
+                {withEmoji('🧺')}
               </span>
               {fmt(strings.panel.buyPriced, { n: fishPrice })}
             </span>
@@ -132,7 +133,7 @@ export function GuidePopup({ onClose }: { onClose: () => void }) {
           </div>
           <div className="guide-clips" aria-hidden="true">
             <span className="guide-clip">
-              <span aria-hidden="true">📎</span> {strings.hud.holdClip}
+              <span aria-hidden="true">{withEmoji('📎')}</span> {strings.hud.holdClip}
             </span>
             <span className="guide-clip guide-clip--debt">
               {strings.hud.busDebt}
@@ -146,7 +147,7 @@ export function GuidePopup({ onClose }: { onClose: () => void }) {
       pane: (
         <div className="guide-page">
           <h3 className="guide-page-title">{strings.guide.marksTitle}</h3>
-          <p className="guide-line">{strings.guide.marksLine}</p>
+          <p className="guide-line">{withEmoji(strings.guide.marksLine)}</p>
           {/* 三行图例：真实记号 + 现有全名（A11/B10 迁入）；
               指南内的记号只作图例，不挂可见提示泡 */}
           <div className="guide-legend">

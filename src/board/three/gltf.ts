@@ -112,5 +112,6 @@ export function Model({
 } & Record<string, unknown>) {
   const obj = useClonedScene(path);
   useMemo(() => setShadows(obj, shadows, true), [obj, shadows]);
+  obj.name = path; // 调试/干涉检查用（?debug3d=1 时由 Scene 暴露场景）
   return createElement('primitive', { object: obj, ...props });
 }

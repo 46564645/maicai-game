@@ -34,6 +34,7 @@ import { TiltCard } from './cards/TiltCard';
 import { useDragPlay } from './cards/useDragPlay';
 import { usePending } from './cards/usePending';
 import type { DropZoneRef } from './cards/useDragPlay';
+import { withEmoji } from '../ui/emoji';
 
 function cardInfo(id: CardId) {
   const ing = getIngredient(id);
@@ -350,7 +351,7 @@ export function MarketPanel({
           >
             <KeyHint value={String(kBuy)} />
             <span className="dz-icon" aria-hidden="true">
-              🧺
+              {withEmoji('🧺')}
             </span>
             {sel ? fmt(strings.panel.buyPriced, { n: sel.price }) : strings.buttons.buy}
           </button>
@@ -365,7 +366,7 @@ export function MarketPanel({
           >
             <KeyHint value={String(kHold)} />
             <span className="dz-icon" aria-hidden="true">
-              📎
+              {withEmoji('📎')}
             </span>
             {strings.buttons.hold}
           </button>

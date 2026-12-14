@@ -247,8 +247,8 @@ describe('bot coin numerals (E4)', () => {
     expect(botCard).toContain('bot-coin-num');
     expect(botCard).toContain('{player.coins}');
   });
-  it('Game 的 order-chip 与 phone-bot 各补数字 span', () => {
-    expect(gameTsx).toContain('order-chip-num');
+  it('phone-bot 补数字 span（R13：右侧顺序名单整卡撤掉，order-chip 不再渲染）', () => {
+    expect(gameTsx).not.toContain('order-chip-num');
     expect(gameTsx).toContain('phone-bot-num');
   });
   it('数字样式等宽（tabular-nums）', () => {
@@ -333,14 +333,14 @@ describe('lapGainOf (R2-9)', () => {
     const s = stateWith([entry(1, 'p-bot', 1, 'bus', 1)], 1);
     expect(lapGainOf(s, 'p-bot' as PlayerId)).toBe(0);
   });
-  it('角落卡与顺序片同源：两处都经 lapGainOf 渲染 +n', () => {
+  it('R13 减负：常驻面不再渲染「+n」得币角标（lapGainOf 仍供 BotCard 读）', () => {
     expect(botCard).toContain('lapGain');
-    expect(botCard).toContain('bot-lap-gain');
-    expect(gameTsx).toContain('lapGainOf(state, p.id)');
-    expect(gameTsx).toContain('order-chip-gain');
+    expect(botCard).not.toContain('bot-lap-gain');
+    expect(gameTsx).not.toContain('order-chip-gain');
   });
   it('金币点溢出尾徽在带数字的宿主全部关掉（+ 只表示得币）', () => {
-    expect(botCard).toContain('hideExtra');
+    // R13：BotCard 金币点整排撤掉（只留一枚金币 + 数字），不再有溢出尾徽
+    expect(botCard).not.toContain('<CoinDots');
     expect(profileCard).toContain('hideExtra');
     expect(gameTsx).toContain('coin-dots--xs" hideExtra');
     expect(gameTsx).toContain('coin-pile-dots" hideExtra');
@@ -411,8 +411,9 @@ describe('round-2 HUD batch (source assertions)', () => {
     expect(gameTsx).toContain('data-testid="action-primary"');
   });
   it('提议浮签（R2 定稿）：文案写清提议内容 + Yes/No 按钮走既有回应命令', () => {
-    expect(enDict).toContain('wants your {want} for its {give}. Yes or No?');
-    expect(zhDict).toContain('想用{give}换你的{want}，换吗？');
+    // R13 孩子口吻：对方直接开口问（give=对方的、want=你的，语义不变）
+    expect(enDict).toContain('Can I have your {want}? You can have my {give}!');
+    expect(zhDict).toContain('我的{give}换你的{want}，好不好？');
     expect(proposalPill).toContain('board-await');
     expect(proposalPill).toContain('proposal-yes');
     expect(proposalPill).toContain('proposal-no');

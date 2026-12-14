@@ -11,6 +11,7 @@
  * 纯展示组件：交互语义由外层元素（按钮/拖拽壳）承担。
  */
 import type { ReactNode } from 'react';
+import { withEmoji } from '../../ui/emoji';
 
 export interface TearTicketProps {
   /** 票价主字（如 '2 coins'；免票时不给） */
@@ -33,14 +34,14 @@ export function TearTicket({ fare, name, sub, stub, torn, className = '' }: Tear
       <span className="rb-tt-notch rb-tt-notch--bottom" aria-hidden="true" />
       <span className="rb-tt-body">
         <span className="rb-tt-ico" aria-hidden="true">
-          🚌
+          {withEmoji('🚌')}
         </span>
         {fare && <span className="rb-tt-fare">{fare}</span>}
         <span className="rb-tt-name">{name}</span>
         {sub && <span className="rb-tt-sub">{sub}</span>}
       </span>
       <span className="rb-tt-stub" aria-hidden="true">
-        {stub ?? '🚌'}
+        {typeof stub === 'string' || stub === undefined ? withEmoji(stub ?? '🚌') : stub}
       </span>
     </span>
   );

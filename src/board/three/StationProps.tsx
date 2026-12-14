@@ -9,7 +9,7 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { RoundedBox } from '@react-three/drei';
 import type { BoardStation } from '../BoardView';
-import { propAnchor } from './positions';
+import { propAnchor, PROP_DIST, PROP_DIST_DEFAULT } from './positions';
 import { PALETTE, PLASTIC, SCENE, blobShadowTexture } from './materials';
 import { Model } from './gltf';
 import { useAmbient } from './ambient';
@@ -102,28 +102,21 @@ function Stall({ x, phase }: { x: number; phase: number }) {
     if (g.current) g.current.rotation.x = Math.sin(t * 1.35 + phase) * 0.01;
   });
   return (
-    <group ref={g} position={[x, 0, -0.15]}>
+    <group ref={g} position={[x, 0, -0.05]}>
       <Model path="stall-red.glb" scale={1.15} />
     </group>
   );
 }
 
-/** ② 菜市场：双红棚摊 + 前柜台食材（体量最大）。原四杆条板棚与三座
- *  Mini Shop 陈列架已退役——陈列职能由摊位自带柜台接替，前柜台不变 */
+/** ② 菜市场：双红棚摊（摊位自带柜台与陈列）。R13.1 干涉检查：原前柜台
+ *  + 番茄/胡萝卜/鱼/收银机/购物篮/冰棍/冰淇淋七件小模型整排落在市场地砖
+ *  上，棋子站位直接插进收银机和鱼里；两摊也互相穿 0.3。小件全撤（摊位
+ *  本身已读得出「菜市场」），两摊拉开、整体后移出地砖 */
 function MarketProps() {
   return (
     <group>
-      <Stall x={-0.6} phase={0} />
-      <Stall x={0.6} phase={2.1} />
-      {/* 前柜台：散装食材 + 收银机 + 购物篮 */}
-      <B args={[1.05, 0.4, 0.42]} p={[0, 0.2, 0.62]} c={SCENE.wood} />
-      <Model path="tomato.glb" position={[-0.3, 0.4, 0.62]} scale={1.4} />
-      <Model path="carrot.glb" position={[-0.05, 0.4, 0.66]} scale={0.55} />
-      <Model path="fish.glb" position={[0.22, 0.4, 0.6]} scale={1.1} rotation-y={0.5} />
-      <Model path="cash-register.glb" position={[0.72, 0, 0.55]} scale={0.6} rotation-y={-0.15} />
-      <Model path="shopping-basket.glb" position={[-0.8, 0, 0.62]} scale={1.1} />
-      <Model path="popsicle.glb" position={[1.06, 0.42, 0.62]} scale={0.9} rotation-z={0.35} />
-      <Model path="ice-cream.glb" position={[-1.08, 0, 0.5]} scale={1.3} />
+      <Stall x={-0.7} phase={0} />
+      <Stall x={0.7} phase={2.1} />
     </group>
   );
 }
@@ -137,7 +130,7 @@ function PartnerProps() {
       {([-0.25, 0.45] as const).map((x) => (
         <B key={x} args={[0.07, 0.24, 0.3]} p={[x, 0.11, 0.1]} c={SCENE.trunk} r={0.02} />
       ))}
-      <LollyTree p={[-0.78, 0, -0.1]} s={0.9} />
+      <LollyTree p={[-0.92, 0, -0.12]} s={0.9} />
       {(
         [
           [0.72, 0.42, PALETTE.purple],
@@ -174,7 +167,7 @@ function BusProps() {
           同位同向），scale 0.45 → 长 1.24 / 高 0.61（原拼车约 1.23 / 0.58） */}
       <Model
         path="van.glb"
-        position={[0.35, 0, 0.15]}
+        position={[0.35, 0, -0.22]}
         rotation-y={Math.PI / 2 + 0.15}
         scale={0.45}
       />
@@ -187,7 +180,7 @@ function EventProps() {
   return (
     <group>
       <Model path="gacha-machine.glb" position={[-0.3, 0, -0.05]} scale={1.05} rotation-y={0.2} />
-      <group position={[0.4, 0, 0.25]} rotation-y={-0.3}>
+      <group position={[0.42, 0, 0.02]} rotation-y={-0.3}>
         <B args={[0.42, 0.32, 0.42]} p={[0, 0.16, 0]} c={PALETTE.mint} />
         <B args={[0.48, 0.1, 0.48]} p={[0, 0.36, 0]} c={PALETTE.purple} />
         <B args={[0.09, 0.44, 0.09]} p={[0, 0.3, 0]} c={PALETTE.yellow} r={0.02} />
@@ -227,11 +220,12 @@ function ParentProps() {
 function StoreProps() {
   return (
     <group>
-      <Model path="building-type-a.glb" position={[0, 0, -0.38]} scale={1.05} />
-      <B args={[1.05, 0.36, 0.34]} p={[0, 0.18, 0.35]} c={SCENE.wood} />
-      <Model path="shelf-boxes.glb" position={[0.95, 0, 0.15]} rotation-y={0.35} scale={0.85} />
-      <Model path="cash-register-self.glb" position={[0.28, 0.36, 0.33]} scale={0.62} rotation-y={0.1} />
-      <Model path="bag.glb" position={[-0.32, 0.36, 0.33]} scale={0.85} />
+      {/* R13.1：房后移、柜台贴房前（不再半截插进墙）；送货箱堆原本整堆
+          穿进隔壁做饭站的房子，撤掉 */}
+      <Model path="building-type-a.glb" position={[-0.15, 0, -0.48]} scale={0.98} />
+      <B args={[1.05, 0.36, 0.3]} p={[0, 0.18, 0.3]} c={SCENE.wood} />
+      <Model path="cash-register-self.glb" position={[0.28, 0.36, 0.3]} scale={0.62} rotation-y={0.1} />
+      <Model path="bag.glb" position={[-0.32, 0.36, 0.3]} scale={0.85} />
     </group>
   );
 }
@@ -244,21 +238,21 @@ function CookProps() {
   const puffs = useRef<(THREE.Mesh | null)[]>([]);
   const mats = useRef<THREE.MeshStandardMaterial[]>([]);
   // 烟囱口：模型局部 (0.81, 1.24, 0.06) × 0.92 + 房位 (-0.46, 0, -0.18)
-  // → 站点局部 (0.29, 1.14, -0.13)；烟从正上方起
+  // → 站点局部 (0.29, 1.14, -0.13)；R13.1 房右移 0.21 → (0.50, …)；烟从正上方起
   useAmbient(70, (t) => {
     for (let i = 0; i < 3; i++) {
       const m = puffs.current[i];
       const mat = mats.current[i];
       if (!m || !mat) continue;
       const k = ((t * 0.28 + i * 0.36) % 1 + 1) % 1; // 循环上升
-      m.position.set(0.29 + i * 0.05 + Math.sin(t * 1.1 + i) * 0.05, 1.18 + k * 0.85, -0.13);
+      m.position.set(0.5 + i * 0.05 + Math.sin(t * 1.1 + i) * 0.05, 1.18 + k * 0.85, -0.13);
       m.scale.setScalar(0.6 + k * 0.9);
       mat.opacity = 0.75 * (1 - k);
     }
   });
   return (
     <group>
-      <Model path="building-type-d.glb" position={[-0.46, 0, -0.18]} scale={0.92} />
+      <Model path="building-type-d.glb" position={[-0.25, 0, -0.18]} scale={0.92} />
       {/* 烟囱冒烟：三团烟循环上升、变大变淡（§8.6） */}
       {[0.14, 0.17, 0.2].map((r0, i) => (
         <mesh
@@ -266,7 +260,7 @@ function CookProps() {
           ref={(m) => {
             puffs.current[i] = m;
           }}
-          position={[0.29 + i * 0.05, 1.18, -0.13]}
+          position={[0.5 + i * 0.05, 1.18, -0.13]}
         >
           <sphereGeometry args={[r0, 10, 8]} />
           <meshPhysicalMaterial
@@ -282,11 +276,13 @@ function CookProps() {
       {/* 门口小饭桌 + 锅盘杯（Food Kit）。圆桌模型原点偏在桌角：
           position 把几何中心 (0.35, -0.09, -0.40)×1.05 挪回组心、底落地面，
           桌面高 0.39（原拼桌 0.40），锅盘杯 y 不变 */}
-      <group position={[0.7, 0, 0.48]}>
+      {/* R13.1：饭桌原在房前 0.48，整张压进做饭站地砖、棋子站位插进桌面；
+          挪到房子旁边（沿路方向），略缩小，锅盘杯随组移动 */}
+      <group position={[1.0, 0, -0.12]} scale={0.88}>
         <Model path="table-round.glb" position={[-0.36, 0.28, 0.42]} scale={1.05} />
-        <Model path="pot.glb" position={[-0.1, 0.4, -0.08]} scale={0.55} />
-        <Model path="plate-dinner.glb" position={[0.14, 0.4, 0.1]} scale={0.5} />
-        <Model path="cup.glb" position={[0.05, 0.4, -0.16]} scale={0.9} />
+        <Model path="pot.glb" position={[-0.18, 0.4, 0.04]} scale={0.55} />
+        <Model path="plate-dinner.glb" position={[0.17, 0.4, 0.14]} scale={0.5} />
+        <Model path="cup.glb" position={[0.14, 0.4, -0.2]} scale={0.9} />
       </group>
     </group>
   );
@@ -303,13 +299,12 @@ const PROPS: Record<string, () => JSX.Element> = {
   cook: CookProps,
 };
 
-const DIST: Record<string, number> = { market: 1.08 };
 const BLOB: Record<string, number> = { market: 2.3, cook: 1.8, store: 1.5 };
 
 export function StationProps({ station, shadows }: { station: BoardStation; shadows: boolean }) {
   const Inner = PROPS[station.id];
   if (!Inner) return null;
-  const a = propAnchor(station.index, DIST[station.id] ?? 0.98);
+  const a = propAnchor(station.index, PROP_DIST[station.id] ?? PROP_DIST_DEFAULT);
   const blobTex = blobShadowTexture();
   return (
     <group position={[a.x, 0, a.z]} rotation-y={a.yaw}>

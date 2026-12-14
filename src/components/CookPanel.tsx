@@ -21,6 +21,7 @@ import { cardArtFor } from './cards/cardArt';
 import { AnimatedContent } from './motion/AnimatedContent';
 import { RecipeCard } from './RecipeCard';
 import { StepTrack } from './reactbits/Stepper';
+import { withEmoji } from '../ui/emoji';
 
 const FLY_MS = 220; // 单张飞锅时长
 const STAGGER_MS = 50; // 逐张错峰（5 张全落锅 ≈ 420ms < 500ms 预算）
@@ -121,7 +122,7 @@ export function CookPanel({
             {dishArt ? (
               <img className="cook-dish-img" src={dishArt} alt="" draggable={false} />
             ) : (
-              <span className="cook-dish-icon">{recipe?.icon ?? '🍲'}</span>
+              <span className="cook-dish-icon">{withEmoji(recipe?.icon ?? '🍲')}</span>
             )}
           </AnimatedContent>
           <span className="cook-steam cook-steam--a" style={{ '--dish-delay': `${dishDelay}ms` } as CSSProperties} />

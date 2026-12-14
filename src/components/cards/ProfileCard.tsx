@@ -25,6 +25,7 @@ import { CardIcon } from '../CardIcon';
 import { CoinDots } from '../CoinDots';
 import { TiltCard } from './TiltCard';
 import { cardArtFor } from './cardArt';
+import { withEmoji } from '../../ui/emoji';
 
 /** 底行右下的「看看篮子」接触钮（SVG 篮筐，矢量不依赖 emoji 字体） */
 function BasketGlyph() {
@@ -120,7 +121,7 @@ export function ProfileCard({
             </div>
             <div className="pc-id">
               <span className="pc-avatar" aria-hidden="true">
-                {i.icon}
+                {typeof i.icon === 'string' ? withEmoji(i.icon) : i.icon}
               </span>
               <span className="pc-name">{i.name}</span>
             </div>

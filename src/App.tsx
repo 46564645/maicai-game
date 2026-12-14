@@ -32,7 +32,6 @@ import { BasketReview } from './screens/BasketReview';
 import { CharacterSelect } from './screens/CharacterSelect';
 import { Feast } from './screens/Feast';
 import { Game } from './screens/Game';
-import { Intro } from './screens/Intro';
 import { Reflection } from './screens/Reflection';
 
 /* 缓冲期 3D 暖机分包（与 loadAssets 的预载同 specifier——那边拉过
@@ -150,6 +149,12 @@ export default function App() {
   const human = state.players.find((p) => p.isHuman)!;
   const sendCmd = (c: Command) => send(c);
 
+  /* R13.3（owner：标题页不要了）：开局相位一出现就自动开始，加载完
+     直接进挂绳选角；「再玩一次」回到开局相位时同样直达选角 */
+  useEffect(() => {
+    if (state.phase === 'intro') send({ type: 'START_GAME' });
+  }, [state.phase, send]);
+
   return (
     <div
       className={
@@ -160,7 +165,6 @@ export default function App() {
 
       {state.phase !== 'station' && <LangToggle corner />}
 
-      {state.phase === 'intro' && <Intro send={sendCmd} />}
       {state.phase === 'chooseCharacter' && <CharacterSelect send={sendCmd} />}
       {state.phase === 'station' && (
         <Game

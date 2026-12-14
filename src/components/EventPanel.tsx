@@ -25,7 +25,6 @@ import {
 } from '../ui/weatherMoment';
 import type { WeatherMomentPhase } from '../ui/weatherMoment';
 import type { CardId, Command, GameState } from '../game/types';
-import { CardIcon } from './CardIcon';
 import { DecisionPills } from './DecisionPills';
 import type { DecisionOption } from './DecisionPills';
 import { CardView } from './CardView';
@@ -33,7 +32,6 @@ import { CardView } from './CardView';
 import { WeatherSpinner } from './WeatherSpinner';
 import { AnimatedContent } from './motion/AnimatedContent';
 import { FadeContent } from './motion/FadeContent';
-import { BlurText } from './BlurText';
 import { Deck } from './cards/Deck';
 import { playSparkAt } from './cards/PlaySpark';
 import { PendingChip } from './cards/PendingChip';
@@ -258,9 +256,7 @@ export function EventPanel({
                 icon={weather.icon}
                 name={cardName(weather.id)}
               />
-              {/* WS4 D14：大卡标题（天气名）从柔焦里 resolve 出来——
-                  收编 BlurText；按钮 aria-label 已带名，视觉标题纯装饰 */}
-              <BlurText text={cardName(weather.id)} className="moment-title" />
+              {/* R13 减负：卡面已写天气名，下方重复的大标题撤掉 */}
               <span className="moment-tap" aria-hidden="true">
                 {strings.event.cardTap}
               </span>
@@ -357,9 +353,7 @@ export function EventPanel({
       {moment === 'done' && revealed && story === 'done' && (
         <>
           <div className="panel-foot">
-            <p className="panel-subtitle">
-              <CardIcon icon={card.icon} /> {strings.event.choose}
-            </p>
+            {/* R13 减负：「你会怎么做？」小标题撤掉——两颗胶囊本身就是问题 */}
             {/* R10D（education #7）：后悔窗口里播「后果回声」——花了币
                 买菜钱还够不够 / 一个币没花留给后面；窗口关（落地或撤销）
                 回声同步收掉 */}

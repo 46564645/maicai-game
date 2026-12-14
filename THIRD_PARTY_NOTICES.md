@@ -424,3 +424,16 @@ rAF 插值），且不含 @keyframes（归 WS5 所有；E1 Gradient Text 为例�
   （内部 960×600，DPR 0.75），距 ≤34ms 门槛 ~64 倍；内部降分至可用极限
   仍无法达标且折纹不存。按门槛规则放弃转换——`.intro-shell` 保留原样，
   Silk 代码不入库（原型记录：shots/ws6/gate.mjs 与最终汇报）。
+
+## R13（2026-12-13）
+
+- **Click Spark** —— 改编自 React Bits by David Haz（https://github.com/DavidHDev/react-bits），
+  MIT + Commons Clause License Condition v1.0，Copyright (c) 2026 David Haz。
+  `src/ui/clickSpark.ts` 把原 `<ClickSpark>` 容器改写为全局单画布点按火花（形状/缓动思路借鉴，代码重写）。
+- **Lanyard（交互形式参考）** —— React Bits「Lanyard」组件启发了挂绳工牌的形式；
+  `src/components/LanyardPicker.tsx` 为纯 DOM 自写实现，未拷贝其 three.js 代码。
+- **canvas-confetti** —— Kiril Vatev，ISC License（https://github.com/catdad/canvas-confetti）。圈末撒花 `src/ui/celebrate.ts`。
+- **Plus Jakarta Sans** —— Tokotype，SIL Open Font License 1.1；经 `@fontsource-variable/plus-jakarta-sans`（MIT）随包内嵌。
+- **Fluent Emoji（Flat）** —— Microsoft，MIT License（https://github.com/microsoft/fluentui-emoji）。
+  R13.3 起全站不再显示系统（苹果）原生 emoji：`src/assets/emoji/<码位>.svg` 由 `src/ui/emoji.tsx`
+  统一替换渲染（含 3D 棋子头顶徽章）。之后换成自有图标时同名覆盖即可。

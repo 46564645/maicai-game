@@ -15,6 +15,9 @@ import { MiniCardRow } from '../components/MiniCardRow';
 import { BlurText } from '../components/text/BlurText';
 import { RecipeCard } from '../components/RecipeCard';
 import { AnimatedList } from '../components/reactbits/AnimatedList';
+import { useEffect } from 'react';
+import { celebrateLap } from '../ui/celebrate';
+import { speakGuide } from '../ui/voice';
 
 function MiniChips({ ids }: { ids: CardId[] }) {
   if (ids.length === 0) return <span className="screen-note">—</span>;
@@ -30,8 +33,12 @@ export function BasketReview({
   send: (c: Command) => unknown;
 }) {
   const human = state.players.find((p) => p.isHuman)!;
+  // critique #2：一圈走完自动撒花（每次进圈末篮子页放一次）
+  useEffect(() => {
+    celebrateLap();
+    speakGuide('basket'); // R13.3 引导音
+  }, [state.lap]);
   const recipe = human.recipeId ? getRecipe(human.recipeId) : null;
-  const total = recipe?.ingredientIds.length ?? 0;
   const missing = missingIngredients(human);
 
   return (
@@ -41,12 +48,9 @@ export function BasketReview({
 
       <div className="basket-self">
         <RecipeCard recipeId={human.recipeId} collected={human.collected} />
-        {recipe && (
-          <p className="screen-note">
-            {fmt(strings.screens.progress, { a: human.collected.length, b: total })}
-            {missing.length > 0 &&
-              ` · ${fmt(strings.panel.recipeMissing, { items: missing.map(cardName).join(', ') })}`}
-          </p>
+        {/* R13 减负：「Got 0 of 2 · Still need…」与上方菜谱卡重复——只在买齐时说一句好话 */}
+        {recipe && missing.length === 0 && (
+          <p className="screen-note">{strings.panel.recipeDone}</p>
         )}
         {/* 币数与全局口径一致：真金币排 + 旁边的数字（WS3 C4 起走
             Count Up 滚动；「My coins: n」整句只走读屏 aria-label） */}
@@ -60,8 +64,9 @@ export function BasketReview({
           className="basket-lines"
           animation="pop"
           staggerMs={55}
+          /* R13 减负：空的夹子 / 没有的东西不再列「empty / —」行 */
           items={[
-            {
+            ...(human.holdClip ? [{
               key: 'hold-clip',
               node: (
                 <p className="wallet-line">
@@ -71,8 +76,8 @@ export function BasketReview({
                     : strings.hud.empty}
                 </p>
               ),
-            },
-            {
+            }] : []),
+            ...(human.busDebt > 0 ? [{
               key: 'bus-debt',
               node: (
                 <p className="wallet-line">
@@ -82,8 +87,8 @@ export function BasketReview({
                     : strings.hud.empty}
                 </p>
               ),
-            },
-            {
+            }] : []),
+            ...(human.extras.length > 0 ? [{
               key: 'extras',
               node: (
                 <p className="wallet-line">
@@ -91,7 +96,7 @@ export function BasketReview({
                   <MiniChips ids={human.extras} />
                 </p>
               ),
-            },
+            }] : []),
             ...(human.temptations.length > 0
               ? [
                   {

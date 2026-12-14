@@ -83,7 +83,7 @@ export const enStrings = {
     /* townAlt 已删（审计 B2）；botTurn 已删（审计 B3） */
     pawnAt: 'at "{name}"',
     yourTurn: 'Your turn',
-    thinking: 'Thinking…',
+    thinking: 'Hmm…',
     enterStation: 'Go to this stop',
     /* enterStationKbd 已删（审计 C6） */
     enterStationHint: 'Go to this stop (Enter / Space)',
@@ -98,17 +98,17 @@ export const enStrings = {
 
   /* 屏幕 */
   screens: {
-    chooseTitle: 'Pick a character you like',
+    chooseTitle: 'Who do you want to be?',
     basketTitle: 'My basket',
-    basketNext: 'Next lap',
+    basketNext: 'Go round again!',
     others: "Friends' baskets",
     collected: 'Food I got',
     extrasLabel: 'Extra food: ',
     temptationsLabel: 'Fun stuff: ',
     progress: 'Got {a} of {b}',
     feastTitle: 'Dinner time',
-    feastNext: 'Tell us a choice',
-    reflectionTitle: 'Tell us one choice you feel good about',
+    feastNext: 'My best choice',
+    reflectionTitle: 'Which choice made you happy?',
     waitingBots: 'Waiting for friends…',
   },
 
@@ -150,7 +150,7 @@ export const enStrings = {
       drawTask: 'Remember the food on your recipe.',
       market: 'Check what your recipe needs, then buy. At most 2 cards each visit.',
       partner: 'Trade extra food with friends. No giving coins.',
-      bus: 'We knew the fare at the start. It is not a punishment.',
+      bus: 'Everyone pays for the bus. We knew it from the start!',
       event: 'Think: spend a coin, or wait?',
       parent: 'Say clearly what the coins are for. Then you get help.',
       store: 'Missing food is here. Each one costs 1 more coin.',
@@ -171,15 +171,15 @@ export const enStrings = {
     buyTitle: 'Tap and buy',
     buyLine: 'Tap a card, then tap Buy.',
     coinsTitle: 'Watch coins',
-    coinsLine: 'The bar does the math; clips can help.',
+    coinsLine: 'The coin bar counts for you.',
     marksTitle: 'Card marks',
-    marksLine: 'Marks tell you what each card is.',
+    marksLine: '🥕 means food. ⭐ means a fun thing.',
   },
 
   /* 公交站 */
   bus: {
     /* announced 已删（审计 D4） */
-    paidDebt: 'Paid the bus fare first',
+    paidDebt: 'Bus fare paid first!',
   },
 
   /* 站点面板（M3.2 正式面板） */
@@ -192,7 +192,8 @@ export const enStrings = {
     selectedMark: 'Picked: ',
     afterBuy: 'After you buy: {n} coins',
     noCoins: 'Not enough coins',
-    buysLeft: 'You can buy {n} more this visit',
+    buysLeft: 'You can buy {n} more here',
+    buysLeftShort: '{n} more',
     /* R2-10：已买卡的角标（不整张变灰） */
     boughtBadge: 'Bought',
     buyPriced: 'Buy ({n} coins)',
@@ -210,31 +211,32 @@ export const enStrings = {
     lockedLabel: "Can't get this yet",
     /* keyHelp 已删（审计 C5）；lookTitle 已删（审计 D7） */
     recipeMissing: 'Still need: {items}',
-    recipeDone: 'Your recipe is all set!',
+    recipeDone: 'I got all my food!',
     busTicket: 'Bus ticket',
-    storeIntro: 'Missing food is all here. Each costs 1 more coin than the market.',
+    storeIntro: 'All the food is here! But each one costs 1 more coin.',
     /* R10D: lap-2 short form */
-    storeIntroShort: 'Missing food is here — 1 coin more each',
-    storeMissing: 'Recipe still needs',
-    storeAll: 'All food',
+    storeIntroShort: 'All here — 1 more coin each',
+    storeMissing: 'I still need',
+    storeAll: 'Other food',
+    storeMore: 'See other food',
     storeHoldLine: '"Maybe later" clip: {item} ({n} coins)',
     /* cookPut 已删（审计 D13） */
     /* R10E: pop moments — recipe card tap aria + dish pop hint */
     pocketRecipe: 'Pocket it',
     dishReady: 'Fresh out of the pot!',
-    coachLine: 'Find recipe food first — you still need {items}',
+    coachLine: 'Food first! I still need {items}',
   },
 
   /* 后悔窗口（R10C）：钱/答案到账前的撤销片 */
   regret: {
-    undo: 'Wait! Take back {item}',
+    undo: 'Oops, undo',
   },
 
   /* 金币条（新加坡条形图）：菜谱还差 / 车费 / 自由花 三段 */
   coinbar: {
-    recipe: 'for recipe',
+    recipe: 'for food',
     bus: 'bus fare',
-    free: 'free to spend',
+    free: 'spare',
     math: '{a} − {b} → {c}',
   },
 
@@ -248,8 +250,8 @@ export const enStrings = {
     fromSuffix: ' · Friends Stop',
     /* 等真人回应提议时浮签卡的完整提议句（团队第 2 轮 ww 定稿）：
        写清谁想用哪件（give=对方的）换你的哪件（want=你的） */
-    proposalSwap: '{name} wants your {want} for its {give}. Yes or No?',
-    proposalInvite: '{name} wants to buy {item} together. Yes or No?',
+    proposalSwap: '{name}: "Can I have your {want}? You can have my {give}!"',
+    proposalInvite: '{name}: "Want to buy {item} together?"',
     /* 浮签卡上的两个药丸按钮（与文案的 Yes or No? 同词） */
     proposalYes: 'Yes',
     proposalNo: 'No',
@@ -265,7 +267,7 @@ export const enStrings = {
     /* 邀请卡（ww M4 已定）：卡片只显示买的是什么（图标 + 一个词）与头像计数 */
     inviteCount: '{a}/{b}',
     inviteAvatars: '👦👧',
-    inviteEach: 'each pays {n} coins',
+    inviteEach: 'everyone pays {n}',
     inviteDone: 'You bought it together!',
     inviteMiss: 'Buying alone is OK too',
     myExtras: 'My extra food',
@@ -286,12 +288,12 @@ export const enStrings = {
     /* R10D: remainder preview on the spend card + consequence echo
        shown in the regret window before the panel closes */
     spendPreview: 'Spend {p} · {n} left',
-    echoSpendOk: 'Spent {p} — food money is still enough',
-    echoSpendGap: 'Careful: food money is {n} coins short now',
-    echoFree: 'Not a coin spent — saved for the bus and food',
+    echoSpendOk: 'Spent {p}. Still enough for food!',
+    echoSpendGap: 'Uh-oh — now I am {n} short for food',
+    echoFree: 'No coins spent. Saved for food!',
     /* R10E: weather/story card moments — tap hint under the big card
        and the story card's dismiss a11y name */
-    cardTap: 'Tap to go on',
+    cardTap: 'Tap to keep going',
     storyDone: 'Got it',
   },
 
@@ -317,11 +319,22 @@ export const enStrings = {
     statusLive: 'Live chat',
     statusOffline: 'Offline script',
     ruleNote:
-      'Say how many coins and what for → get 1 coin. Also say where coins went and your plan → get 2 coins',
+      'Say what the coins are for → 1 coin. Say your plan too → 2 coins',
     /* R10C：对话优先——家长形象名 + 示范对话 + 句首启口片 */
     parentName: 'Grown-up',
     echoLine: '{item} ✓ Clear!',
     /* demoTag/demoTip/demoSkip 已删（审计 E2） */
+    /* R14 parent stop: talk / type modes + hang up */
+    modeLabel: 'How to answer',
+    modeVoice: 'Talk',
+    modeType: 'Type',
+    micStart: 'Tap and talk',
+    micListening: "I'm listening… tap when done",
+    micDenied: "The mic isn't working. Let's type.",
+    micNoSpeech: "I didn't catch that. Try again?",
+    micNetwork: "Voice can't connect. Let's type.",
+    parentTalking: 'Your grown-up is talking…',
+    hangUp: 'Bye for now',
     starters: ['I want to buy…', 'I still need…', 'Next time I will…'],
   },
 
@@ -334,10 +347,10 @@ export const enStrings = {
     plateShadow: 'Next time',
     noteFull: 'All food bought',
     noteSimple: '{n} still missing',
-    noteShadow: 'Still missing after lap 3',
+    noteShadow: "Next time I'll get it!",
     ledgerBtn: 'My coins',
     ledgerBack: 'Back to the table',
-    toReflection: 'Tell us a choice',
+    toReflection: 'My best choice',
   },
 
   /* 「看看钱花到哪了」（只看自己，不比较） */
@@ -381,7 +394,7 @@ export const enStrings = {
   },
 
   reflection: {
-    prompt: 'Tell us one choice you feel good about',
+    prompt: 'Which choice made you happy?',
     placeholder: 'Type one line',
     writeOwn: 'Write your own…',
     waitingBots: 'Waiting for friends…',

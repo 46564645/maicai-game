@@ -102,7 +102,7 @@ export function ProposalPill({
             className="board-await-avatar"
             ariaHidden
           >
-            {avatar}
+            <CardIcon icon={avatar} />
           </AnimatedContent>
           <p className="board-await-text">{text}</p>
           {/* 交互审 U6：邀请的分摊说明（inviteSplitNote）随浮签出，

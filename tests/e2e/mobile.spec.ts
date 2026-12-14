@@ -20,7 +20,8 @@ test('竖屏 402×874：提示「把手机横过来」，转横后自动进入',
   // 转成横屏 → 提示层自动消失，回到游戏，不用点任何东西
   await page.setViewportSize({ width: 874, height: 402 });
   await expect(gate).toHaveCount(0);
-  await expect(page.locator('#root')).toContainText("Let's Go Shopping");
+  // R13.3：标题页已撤，加载完直达选角
+  await expect(page.getByTestId('screen-characters')).toBeVisible();
 
   // 再转回竖屏 → 提示又盖住（方向是实时监听，不是一次性）
   await page.setViewportSize({ width: 402, height: 874 });

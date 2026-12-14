@@ -84,8 +84,8 @@ export const zhStrings: StringsDict = {
     /* townAlt 已删（审计 B2）；botTurn 已删（审计 B3） */
     pawnAt: '在「{name}」',
     yourTurn: '轮到你了',
-    thinking: '正在想…',
-    enterStation: '进入这一站',
+    thinking: '嗯…',
+    enterStation: '进去看看',
     /* enterStationKbd 已删（审计 C6） */
     enterStationHint: '进入这一站（Enter / 空格）',
     myCoins: '我的钱：{n} 币',
@@ -98,23 +98,23 @@ export const zhStrings: StringsDict = {
   },
 
   screens: {
-    chooseTitle: '选一个你喜欢的角色',
+    chooseTitle: '你想当谁？',
     /* chooseHint 已删（审计 A9） */
     basketTitle: '我的篮子',
-    basketNext: '下一圈',
+    basketNext: '再走一圈！',
     others: '小伙伴的篮子',
     collected: '我买到的菜',
     extrasLabel: '赠品菜：',
     temptationsLabel: '小玩意：',
     progress: '进度 {a}/{b}',
     feastTitle: '一起开饭',
-    feastNext: '说说你的决定',
-    reflectionTitle: '说一个你最满意的决定',
+    feastNext: '我最棒的决定',
+    reflectionTitle: '哪个决定让你最开心？',
     waitingBots: '等小伙伴说完…',
   },
 
   actions: {
-    enter: '进入这一站',
+    enter: '进去看看',
     ok: '好的',
     drawRecipe: '抽菜谱卡',
     buy: '买下{item}',
@@ -146,7 +146,7 @@ export const zhStrings: StringsDict = {
       drawTask: '记住菜谱上要买的菜。',
       market: '先看菜谱缺什么，再买。每次最多买 2 张卡。',
       partner: '把多出来的菜和小伙伴交换。不能送钱。',
-      bus: '车费一开始就说过啦，不是惩罚。',
+      bus: '坐车大家都要付钱，一开始就说好啦！',
       event: '想一想：花 1 个币，还是等一等？',
       parent: '把币的用处说清楚，就能得到帮助。',
       store: '缺的菜这里都有，每样贵 1 币。',
@@ -167,14 +167,14 @@ export const zhStrings: StringsDict = {
     buyTitle: '点卡买菜',
     buyLine: '先点一张卡，再点买下。',
     coinsTitle: '看好金币',
-    coinsLine: '金币条会算账，两个夹子能帮忙。',
+    coinsLine: '金币条会帮你算账。',
     marksTitle: '卡上记号',
-    marksLine: '记号会告诉你这是什么卡。',
+    marksLine: '🥕 是菜，⭐ 是好玩的东西。',
   },
 
   bus: {
     /* announced 已删（审计 D4） */
-    paidDebt: '先付了车费',
+    paidDebt: '先把车费付上啦！',
   },
 
   panel: {
@@ -186,7 +186,8 @@ export const zhStrings: StringsDict = {
     selectedMark: '选中：',
     afterBuy: '买完还剩 {n} 币',
     noCoins: '币不够了',
-    buysLeft: '这次还能买 {n} 张',
+    buysLeft: '这里还能买 {n} 样',
+    buysLeftShort: '还能买 {n} 样',
     /* R2-10：已买卡的角标（不整张变灰） */
     boughtBadge: '已买',
     buyPriced: '买下（{n} 币）',
@@ -204,31 +205,32 @@ export const zhStrings: StringsDict = {
     lockedLabel: '暂时拿不到',
     /* keyHelp 已删（审计 C5）；lookTitle 已删（审计 D7） */
     recipeMissing: '还缺：{items}',
-    recipeDone: '菜谱买齐啦！',
+    recipeDone: '菜都买齐啦！',
     busTicket: '车票',
-    storeIntro: '缺的菜这里都有，每样比菜市场贵 1 币。',
+    storeIntro: '缺的菜这里都有！不过每样贵 1 币。',
     /* R10D：第 2 圈短句版 */
-    storeIntroShort: '缺的菜这都有，贵 1 币',
-    storeMissing: '菜谱还缺的',
-    storeAll: '全部食材',
+    storeIntroShort: '这里都有，每样贵 1 币',
+    storeMissing: '我还缺',
+    storeAll: '别的菜',
+    storeMore: '看看别的菜',
     storeHoldLine: '先等等夹：{item}（{n} 币）',
     /* cookPut 已删（审计 D13） */
     /* R10E：弹出时刻——菜谱卡点按提示 + 成品出锅提示 */
     pocketRecipe: '收进篮子',
     dishReady: '菜出锅啦！',
-    coachLine: '先找菜谱里的菜：你还缺 {items}',
+    coachLine: '先买菜！我还缺 {items}',
   },
 
   /* 后悔窗口（R10C）：钱/答案到账前的撤销片 */
   regret: {
-    undo: '等等！收回{item}',
+    undo: '哎呀，撤回',
   },
 
   /* 金币条（新加坡条形图）：菜谱还差 / 车费 / 自由花 三段 */
   coinbar: {
-    recipe: '菜谱还差',
+    recipe: '买菜的钱',
     bus: '车费',
-    free: '自由花',
+    free: '多出来的',
     math: '{a} − {b} → {c}',
   },
 
@@ -241,8 +243,8 @@ export const zhStrings: StringsDict = {
     fromSuffix: ' · 伙伴站',
     /* 等真人回应提议时浮签卡的完整提议句（团队第 2 轮 ww 定稿）：
        写清谁想用哪件（give=对方的）换你的哪件（want=你的） */
-    proposalSwap: '{name}想用{give}换你的{want}，换吗？',
-    proposalInvite: '{name}想跟你一起买{item}，一起吗？',
+    proposalSwap: '{name}：「我的{give}换你的{want}，好不好？」',
+    proposalInvite: '{name}：「一起买{item}吗？」',
     /* 浮签卡上的两个药丸按钮 */
     proposalYes: '好呀',
     proposalNo: '不用了',
@@ -255,7 +257,7 @@ export const zhStrings: StringsDict = {
   partner: {
     inviteCount: '{a}/{b}',
     inviteAvatars: '👦👧',
-    inviteEach: '每人付 {n} 币',
+    inviteEach: '每人 {n} 币',
     inviteDone: '一起买成功啦！',
     inviteMiss: '自己买也可以',
     myExtras: '我多出来的菜',
@@ -274,9 +276,9 @@ export const zhStrings: StringsDict = {
     deckHint: '点一下，翻开看看',
     /* R10D：花钱卡上的余款预告 + 打出后、弹窗关闭前的后果回声 */
     spendPreview: '花 {p} 币 · 还剩 {n} 币',
-    echoSpendOk: '花了 {p} 币，买菜的钱还够',
-    echoSpendGap: '注意：买菜还差 {n} 币了',
-    echoFree: '1 个币也没花，留给后面的车费和买菜',
+    echoSpendOk: '花了 {p} 币，买菜的钱还够！',
+    echoSpendGap: '哎呀，买菜还差 {n} 币了',
+    echoFree: '一个币都没花，留着买菜！',
     /* R10E：天气/故事卡时刻——大卡下面的点按提示与故事卡收卡的无障碍名 */
     cardTap: '点一下，继续',
     storyDone: '看好了',
@@ -300,11 +302,22 @@ export const zhStrings: StringsDict = {
     settleFact: '停下来可以拿 1 币。',
     statusLive: '真对话',
     statusOffline: '离线脚本',
-    ruleNote: '说清多少、做什么 → 得 1 币；再说清花到哪、下次怎么做 → 得 2 币',
+    ruleNote: '说清钱拿来干嘛 → 1 币；再说说下次的打算 → 2 币',
     /* R10C：对话优先——家长形象名 + 示范对话 + 句首启口片 */
     parentName: 'AI 家长',
     echoLine: '{item} ✓ 说清楚了',
     /* demoTag/demoTip/demoSkip 已删（审计 E2） */
+    /* R14 家长站：说话/打字两种模式 + 挂电话 */
+    modeLabel: '怎么回答',
+    modeVoice: '说话',
+    modeType: '打字',
+    micStart: '点一下，开始说',
+    micListening: '我在听…说完点一下',
+    micDenied: '麦克风用不了，换成打字吧',
+    micNoSpeech: '没听清，再说一次？',
+    micNetwork: '语音连不上，换成打字吧',
+    parentTalking: '爸爸妈妈在说话…',
+    hangUp: '说完啦，再见',
     starters: ['我想买…', '我还差…', '下次我先…'],
   },
 
@@ -316,10 +329,10 @@ export const zhStrings: StringsDict = {
     plateShadow: '下次补上',
     noteFull: '买齐了',
     noteSimple: '差 {n} 样',
-    noteShadow: '第 3 圈后还没买齐',
+    noteShadow: '下次一定买齐！',
     ledgerBtn: '我的钱',
     ledgerBack: '回到桌边',
-    toReflection: '说说你的决定',
+    toReflection: '我最棒的决定',
   },
 
   ledger: {
@@ -359,7 +372,7 @@ export const zhStrings: StringsDict = {
   },
 
   reflection: {
-    prompt: '说一个你最满意的决定',
+    prompt: '哪个决定让你最开心？',
     placeholder: '写一句话',
     writeOwn: '自己写…',
     waitingBots: '等小伙伴说完…',

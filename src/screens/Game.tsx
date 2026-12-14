@@ -49,31 +49,19 @@ import { PopupOutlet, StationPopup } from '../components/StationPopup';
 import type { RecipeStripItem } from '../components/StationPopup';
 import { StorePanel } from '../components/StorePanel';
 import { Toast } from '../components/Toast';
-import { CountUp } from '../components/bits/CountUp';
 import { CoinCounter } from '../components/cards/CoinCounter';
 import { PillNav } from '../components/bits/PillNav';
 import { SpecularPill } from '../components/bits/SpecularPill';
-import { ShinyText } from '../components/bits/ShinyText';
 import { BubbleMenu } from '../components/bits/BubbleMenu';
 import { Hand } from '../components/cards/Hand';
 import { ProfileCard } from '../components/cards/ProfileCard';
 import { AnimatedContent } from '../components/motion/AnimatedContent';
+import { withEmoji } from '../ui/emoji';
 
 function playerIcon(characterId: string | null): string {
   return cards.characters.find((c) => c.id === characterId)?.icon ?? '🙂';
 }
 
-/** 任意玩家（真人角色卡/bot 性格卡）的头像图标 */
-function avatarIcon(p: Player): string {
-  return (
-    cards.characters.find((c) => c.id === p.characterId)?.icon ??
-    cards.bots.find((b) => b.id === p.characterId)?.icon ??
-    '🙂'
-  );
-}
-
-/** 站点编号圈字（G2：「② 菜市场摊位」） */
-const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 
 /* 消息减负审计 §5：Toast 白名单——只有「面板关掉后才揭晓、且是
    共享结果」的日志模板才进 Toast 队列：拼单成败/退款、换菜结果。
@@ -139,7 +127,6 @@ export function Game({
   const [weatherFloatEl, setWeatherFloatEl] = useState<HTMLDivElement | null>(null);
   /* WS3 C8/C9：Animated List「滑动选中」/ Stepper「当前步指示」的目标元素
      ——顺序条 next 片、站点珠 here 珠，GlideRing 用 motion 滑上去 */
-  const [nextChipEl, setNextChipEl] = useState<HTMLElement | null>(null);
   const [herePipEl, setHerePipEl] = useState<HTMLElement | null>(null);
   const openSpot = (id: PlayerId) => setSpot({ id, manual: true });
   const closeSpot = () => setSpot(null);
@@ -395,49 +382,6 @@ export function Game({
     </div>
   );
 
-  /* R10D（UI #8 / play #4）：回合条换成「下一位」高亮的小头像片——
-     与选中卡同语言的上抬+描边，不识字孩子也认得出该谁了。
-     性格小徽已撤：性格只活在详情层（点头像的 ProfileCard 高光卡、
-     伙伴站详情），常驻面不再摆图标+缩写。 */
-  const orderChips = (state.turn?.order ?? []).map((id) => {
-    const p = state.players.find((x) => x.id === id);
-    if (!p) return null;
-    const gain = lapGainOf(state, p.id);
-    const isNext = nextId === id;
-    return (
-      <span
-        key={id}
-        ref={isNext ? setNextChipEl : undefined}
-        className={
-          'order-chip' + (isNext ? ' order-chip--next' : '')
-        }
-        title={isNext ? strings.hud.nextUp : undefined}
-      >
-        <span className="order-chip-ava" aria-hidden="true">
-          {avatarIcon(p)}
-        </span>
-        {/* R10E（§4）：顺序片里币数画成金币点（迷你档）；
-            R1-E4：金币点旁补可见数字，金币只作辅助（读屏口径不变）
-            R2-5/R2-9：关掉金币点溢出尾徽（曾排出名单面板），「+n」只
-            表示这一圈拿到的钱——与角落卡同源 lapGainOf、同值 */}
-        <span className="order-chip-mid">
-          <span className="order-chip-name">{playerDisplayName(p)}</span>
-          <span className="order-chip-coins">
-            <CoinDots n={p.coins} cap={5} className="coin-dots--xs" hideExtra />
-            <span className="order-chip-num" aria-hidden="true">{p.coins}</span>
-            {gain > 0 && (
-              <span className="order-chip-gain" aria-hidden="true">
-                {/* WS3 C7：与角落卡同源 lapGainOf——gain 变化走 Count Up 滚动 */}
-                +<CountUp to={gain} duration={0.5} />
-              </span>
-            )}
-          </span>
-        </span>
-        {isNext && <span className="sr-only">{strings.hud.nextUp}</span>}
-      </span>
-    );
-  });
-
   // 发给真人的提议（伙伴站换菜/一起买）：锚在发起者的小卡下
   const proposal =
     pd.kind === 'swapResponse'
@@ -566,9 +510,8 @@ export function Game({
           {/* R1-E7 的拆盒结构保留（主文案独立成盒，折行只由主文案
               决定）；C6 后钮内只剩主文案一个盒 */}
           <span className="board-enter-label">
-            <ShinyText color="#262B5E" shineColor="#ffffff">
-              {strings.game.enterStation}
-            </ShinyText>
+            {/* R13.2：撤掉文字上扫过的白色反光（owner：黄按钮上那层白的太怪） */}
+            {strings.game.enterStation}
           </span>
         </SpecularPill>
       )}
@@ -622,9 +565,13 @@ export function Game({
   const popupEl = (
     <PopupOutlet show={showPopup}>
       <StationPopup
-        title={`${CIRCLED[state.stationIndex] ?? state.stationIndex + 1} ${isMarket ? strings.hud.marketTitle : stationName(station.id)}`}
+        /* R13.1：头部只留站名（去掉 ②③… 圈号与菜谱小图标条——菜谱上的菜
+           在卡面上有 ✓ 记号，钱在右边金币签） */
+        title={isMarket ? strings.hud.marketTitle : stationName(station.id)}
         testid={`panel-${station.id}`}
-        recipe={recipeStrip}
+        recipe={phoneLand ? recipeStrip : undefined}
+        coins={phoneLand ? undefined : human.coins}
+        voiceKey={station.id}
         badge={
           isMarket && marketBuysLeft !== null ? (
             <span
@@ -632,15 +579,10 @@ export function Game({
               role="img"
               aria-label={fmt(strings.panel.buysLeft, { n: marketBuysLeft })}
             >
-              <i className="popup-coin-badge-dot" aria-hidden="true" />
               {/* WS3 C14：角标数字与 C2 同走 CoinCounter 滚动位
                   （外圈 role=img + aria-label 读屏口径不变） */}
               <span aria-hidden="true">
-                ×
-                <CoinCounter
-                  value={marketBuysLeft}
-                  label={fmt(strings.panel.buysLeft, { n: marketBuysLeft })}
-                />
+                {fmt(strings.panel.buysLeftShort, { n: marketBuysLeft })}
               </span>
             </span>
           ) : undefined
@@ -674,7 +616,7 @@ export function Game({
             key: `recipe-${human.recipeId}`,
             entrance: 'quest' as const,
             node: (
-              <RecipeCard recipeId={human.recipeId} collected={human.collected} />
+              <RecipeCard recipeId={human.recipeId} collected={human.collected} compact />
             ),
           },
         ]
@@ -713,6 +655,9 @@ export function Game({
       className={
         'game-screen' +
         (phoneLand ? ' game-screen--phone-land' : '') +
+        /* R13 专注模式：轮到我做决定（站点弹窗开着）时，角落卡/底栏/
+           进度全部退场——画面上只剩一件事；钱与菜谱进度在弹窗头部 */
+        (showPopup && !phoneLand ? ' game-screen--focus' : '') +
         (dress ? ` weather--${dress}` : '')
       }
       data-testid="screen-game"
@@ -721,6 +666,8 @@ export function Game({
         <header className="game-topbar">
           {/* 消息减负审计 B1：顶栏游戏标题删除——标题只在开场页出现
               一次，顶栏只剩右上角动作区（指南入口 + 语言钮） */}
+          {/* R13：进度簇从右侧名单卡搬到顶栏正中——一条细轨，不再占一张卡 */}
+          <div className="game-topbar-prog">{progressCluster}</div>
           <div className="game-topbar-actions">
             {/* 消息减负审计 A13/A14/§6：指南入口全游戏唯一、只在右上角。
                 禁用「设置」占位项删（点了没反应的钮比没有更糟）；旧
@@ -730,7 +677,7 @@ export function Game({
               items={[
                 {
                   key: 'guide',
-                  label: '? ' + strings.guide.open,
+                  label: '?',
                   ariaLabel: strings.guide.open,
                   attrs: { 'data-testid': 'btn-guide' },
                   onClick: onOpenGuide,
@@ -759,17 +706,8 @@ export function Game({
             {bots.slice(2).map(renderBotSlot)}
             {/* R10E（§4 卡片节食）：圈数文字/「顺序：」标签撤掉——
                 图形簇（3 圈点 + 8 站点格 + 小头像片）自己就讲得清 */}
-            <div className="lap-card">
-              {progressCluster}
-              {orderChips.length > 0 && (
-                <span className="order-strip">
-                  {/* WS3 C8：Animated List 滑动选中——指示环 motion 滑到
-                      「下一个」片；片本身的抬升/描边保持原样 */}
-                  <GlideRing className="order-strip-glider" target={nextChipEl} />
-                  {orderChips}
-                </span>
-              )}
-            </div>
+            {/* R13 减负：右侧「圈点 + 顺序名单」卡撤掉——名单与角落三张人物卡
+                完全重复（名字、金币各说两遍）；进度簇搬到顶栏，轮到谁看角落卡高光 */}
           </aside>
         )}
 
@@ -785,7 +723,6 @@ export function Game({
               onClick={() => openSpot(human.id)}
             >
               <span className="me-avatar-icon">{playerIcon(human.characterId)}</span>
-              <span className="me-name">{playerDisplayName(human)}</span>
             </button>
             {/* R10：常驻卡进手牌扇——菜谱任务卡 + 留菜夹卡（抽到菜谱时
                 新卡以 quest-land 翻落入手；free 档各卡自然宽） */}
@@ -832,6 +769,9 @@ export function Game({
             {/* 交互审 U5：暂存夹升为真按钮——点了开钱包抽屉，暂存的菜
                 就在抽屉里（原为不可点的 div，却穿着整套按钮制服）。
                 R10E（§4）：迷你卡夹视觉（两片卡影 + 角徽）不变 */}
+            {/* R13 减负：「先等等」夹 / 待付夹只在有东西时出现——空夹子（–）
+                对孩子没有信息，却常驻两格 */}
+            {human.holdClip && (
             <button
               type="button"
               className="clip-chip clip-chip--hold"
@@ -848,9 +788,11 @@ export function Game({
               </span>
               <span className="clip-chip-sub">{strings.hud.holdClip}</span>
             </button>
+            )}
             {/* 交互审 U5：待付只是状态信息——脱下按钮制服（无边框/
                 阴影/悬停），平铺成一条状态注记。只有真按钮才像按钮。
                 R10E（§4）：卡夹 + IOU 代币图样保留 */}
+            {human.busDebt > 0 && (
             <div
               className="clip-note"
               aria-label={fmt(strings.hud.busDebtAria, { n: human.busDebt })}
@@ -864,6 +806,7 @@ export function Game({
               </span>
               <span className="clip-chip-sub">{strings.hud.busDebt}</span>
             </div>
+            )}
             {/* 消息减负审计 A14：底部求助卡入口删——指南入口只留
                 右上角一处（顶栏 Guide / 手机竖栏 ? 钮） */}
           </footer>
@@ -910,7 +853,7 @@ export function Game({
                     onClick={() => openBotSpot(b.id)}
                   >
                     <span className="phone-bot-avatar" aria-hidden="true">
-                      {botIcon(b)}
+                      {withEmoji(botIcon(b))}
                     </span>
                     {/* R10E（§4）：币数画成迷你金币点；
                         R1-E4：旁边补可见数字，金币只作辅助（读屏走 aria-label）
@@ -1013,7 +956,7 @@ export function Game({
                       {coinDeltaText(walletChip.delta)}
                     </AnimatedSpan>
                   )}
-                  <span aria-hidden="true">🪙</span>
+                  <span aria-hidden="true">{withEmoji('🪙')}</span>
                   <span className="phone-fab-num">
                     <CoinCounter
                       value={human.coins}
@@ -1035,7 +978,7 @@ export function Game({
                   attrs: { role: 'menuitem', 'data-testid': 'btn-wallet-open' },
                   label: (
                     <>
-                      <span aria-hidden="true">🪙</span>
+                      <span aria-hidden="true">{withEmoji('🪙')}</span>
                       <span>{strings.hud.wallet}</span>
                       <span className="phone-fab-num" aria-hidden="true">
                         {human.coins}

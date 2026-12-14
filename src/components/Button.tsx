@@ -4,10 +4,9 @@
  * 追加一个 🔊 朗读钮（不嵌套进主按钮）。全部用原生 <button>。
  */
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
-import { strings } from '../data/strings';
-import { useSpeech } from '../ui/useSpeech';
 import { KeyHint } from './KeyHint';
 import { PressButton } from './bits/PressButton';
+import { withEmoji } from '../ui/emoji';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary';
@@ -29,29 +28,16 @@ export function Button({
   innerRef,
   ...rest
 }: ButtonProps) {
-  const { supported, speak } = useSpeech();
   const cls = ['btn', `btn--${variant}`, className ?? ''].filter(Boolean).join(' ');
   const btn = (
     <PressButton className={cls} ref={innerRef} {...rest}>
       {keyHint !== undefined && <KeyHint value={keyHint} />}
-      {icon}
+      {typeof icon === 'string' ? withEmoji(icon) : icon}
       {children}
     </PressButton>
   );
-  if (!speakText || !supported) return btn;
-  return (
-    <span className="btn-speak-wrap">
-      {btn}
-      <PressButton
-        className="btn-speak"
-        aria-label={strings.speech.speak}
-        onClick={(e) => {
-          e.stopPropagation();
-          speak(speakText);
-        }}
-      >
-        🔊
-      </PressButton>
-    </span>
-  );
+  /* R13 减负：每个选项旁的 🔊 撤掉——朗读统一到弹窗头部一个喇叭
+     （StationPopup readAll）。speakText 仍收着：作按钮的读屏补充说明 */
+  void speakText;
+  return btn;
 }

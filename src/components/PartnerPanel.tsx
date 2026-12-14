@@ -26,6 +26,7 @@ import { CardView } from './CardView';
 import { Hand } from './cards/Hand';
 import { TiltCard } from './cards/TiltCard';
 import type { HandItem } from './cards/Hand';
+import { withEmoji } from '../ui/emoji';
 
 function cardIcon(id: CardId): string {
   return (
@@ -139,7 +140,7 @@ export function PartnerPanel({
           />
           {/* 已加入的人：头像 + 计数「👦👧 1/2」；满 2 人就一起买（门槛【待确认】，不改） */}
           <span className="feature-card-note invite-count" data-testid="invite-count">
-            <span aria-hidden="true">{strings.partner.inviteAvatars}</span>{' '}
+            <span aria-hidden="true">{withEmoji(strings.partner.inviteAvatars)}</span>{' '}
             {fmt(strings.partner.inviteCount, { a: joined, b: invite.minPlayers })}
           </span>
           {/* R6（ww 必改）：完整分摊规则从卡面移进邀请台说明行——
@@ -179,7 +180,7 @@ export function PartnerPanel({
       {invite && sub?.kind === 'partner' && (
         <p className="panel-text">
           {cardName(invite.giveCardId)}　
-          {strings.partner.inviteAvatars}{' '}
+          {withEmoji(strings.partner.inviteAvatars)}{' '}
           {fmt(strings.partner.inviteCount, {
             a: sub.inviteAccepted.length,
             b: invite.minPlayers,

@@ -23,6 +23,8 @@ import { CountUp } from '../components/bits/CountUp';
 import { BlurText } from '../components/text/BlurText';
 import { playSparkAt } from '../components/cards/PlaySpark';
 import { AnimatedContent } from '../components/motion/AnimatedContent';
+import { celebrateLap } from '../ui/celebrate';
+import { speakGuide } from '../ui/voice';
 
 /* R6：不能放模块级 —— 语言切换时要按当前语言现取（模块级会冻住英文） */
 function kindLabel(kind: PlateResult['kind']): string {
@@ -42,6 +44,12 @@ function plateNote(plate: PlateResult): string {
 export function Feast({ state, send }: { state: GameState; send: (c: Command) => unknown }) {
   const [showLedger, setShowLedger] = useState(false);
   const human = state.players.find((p) => p.isHuman)!;
+  // critique #2：第 3 圈走完直接进开饭页——在这里放最后一次撒花
+  useEffect(() => {
+    speakGuide('feast'); // R13.3 引导音
+    const t = window.setTimeout(celebrateLap, 600);
+    return () => window.clearTimeout(t);
+  }, []);
   /* 开饭高光（手感审计 #3）：满盘逐张落定各迸一次 PlaySpark。旧版全场
      只在桌心迸一团——最多 4 张满盘共用一次火花，全局最高潮被摊薄。
      现按每张盘自己的落定时点触发（AnimatedContent 'pop' 错峰：
@@ -184,7 +192,11 @@ export function Feast({ state, send }: { state: GameState; send: (c: Command) =>
               }
               testid={`plate-${plate.playerId}`}
             >
-              <span className={`plate-disc plate-disc--${plate.kind}`} aria-hidden="true">
+              <span
+                className={`plate-disc plate-disc--${plate.kind}`}
+                data-dish={recipe?.id}
+                aria-hidden="true"
+              >
                 {recipe && cardArtFor(recipe.id) ? (
                   <img className="plate-art" src={cardArtFor(recipe.id)} alt="" draggable={false} />
                 ) : (

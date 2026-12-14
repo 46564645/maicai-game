@@ -27,7 +27,6 @@ import {
   stationName,
 } from '../../src/i18n/cardText';
 import { cards } from '../../src/data/cards';
-import { Intro } from '../../src/screens/Intro';
 import { CharacterSelect } from '../../src/screens/CharacterSelect';
 import { MarketPanel } from '../../src/components/MarketPanel';
 import { Feast } from '../../src/screens/Feast';
@@ -93,26 +92,24 @@ describe('R6 中英文切换', () => {
   it('HUD/开场/选角色样本键：中文渲染与切回英文', () => {
     const noop = () => undefined;
     // 英文基线
-    let html = renderToStaticMarkup(React.createElement(Intro, { send: noop }));
-    expect(html).toContain('Let&#x27;s Go Shopping'); // SSR 转义撇号
-    expect(html).toContain('Start');
-    html = renderToStaticMarkup(React.createElement(CharacterSelect, { send: noop }));
+    // R13.3：标题页撤掉（加载完直达选角），标题文案改在字典层断言
+    expect(strings.title).toBe("Let's Go Shopping");
+    let html = renderToStaticMarkup(React.createElement(CharacterSelect, { send: noop }));
     expect(html).toContain('Sprout');
-    expect(html).toContain('Pick a character you like');
+    expect(html).toContain('Who do you want to be?');
 
     setLang('zh');
     expect(strings.hud.wallet).toBe('我的钱包');
     expect(strings.hud.busDebt).toBe('待付夹');
     expect(strings.panel.buyPriced).toBe('买下（{n} 币）');
     expect(coinWord(3)).toBe('币');
-    html = renderToStaticMarkup(React.createElement(Intro, { send: noop }));
-    expect(html).toContain('一起去买菜');
+    expect(strings.title).toBe('一起去买菜');
     /* 消息减负审计 A5：开局数字卡已从 Intro 迁入新手指南第 3 页，
        Intro 不再渲染该标签；样本键改在字典层断言（指南 Stepper 静态
        渲染只挂当前页，第 3 页的数字片走字典同一键） */
     expect(strings.intro.statCards.recipeTotal.label).toBe('每张菜谱总价');
     html = renderToStaticMarkup(React.createElement(CharacterSelect, { send: noop }));
-    expect(html).toContain('选一个你喜欢的角色');
+    expect(html).toContain('你想当谁？');
     expect(html).toContain('小禾');
     expect(html).toContain('阿乐');
     expect(html).not.toContain('Sprout');

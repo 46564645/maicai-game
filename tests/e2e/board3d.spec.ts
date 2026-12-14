@@ -8,9 +8,8 @@
 import { expect, test } from '@playwright/test';
 import { assertClean, openGame, stepOnce } from './helpers';
 
-/** 进主界面：开场 → 选角色 → screen-game */
+/** 进主界面：（R13.3 起无标题页）加载完直接选角色 → screen-game */
 async function enterGame(page: import('@playwright/test').Page) {
-  await page.locator('[data-testid="action-primary"]').click();
   await page.locator('[data-testid^="action-char-"]').first().click();
   await expect(page.locator('[data-testid="screen-game"]')).toBeVisible();
 }
@@ -25,7 +24,7 @@ test.describe('3D 棋盘', () => {
 
     await enterGame(page);
     // 3D 就绪：canvas 出现（SwiftShader 下 GLB 加载较慢，放宽等待）
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('canvas:not([data-fx])').first()).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('[data-testid="board3d"]')).toBeVisible();
 
     // DOM 按钮照常驱动（站点卡 ACK + 抽菜谱 + 几站行动）
@@ -43,7 +42,7 @@ test.describe('3D 棋盘', () => {
   test('?board=2d：参数已失效，仍走 3D（无 2D 回退）', async ({ page }) => {
     const errors = await openGame(page, '&board=2d');
     await enterGame(page);
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('canvas:not([data-fx])').first()).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('[data-testid="board3d"]')).toBeVisible();
     expect(await page.locator('section.board').count()).toBe(0);
     for (let i = 0; i < 4; i++) await stepOnce(page);
@@ -64,7 +63,8 @@ test.describe('3D 棋盘', () => {
     // 错误卡出现：无 canvas、无 2D 棋盘（section.board），Try again 可见
     await expect(page.locator('.board-error')).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('.board-retry')).toBeVisible();
-    expect(await page.locator('canvas').count()).toBe(0);
+    // 只数棋盘画布：点击火花/撒花是全屏特效层（data-fx），不是棋盘
+    expect(await page.locator('canvas:not([data-fx])').count()).toBe(0);
     expect(await page.locator('section.board').count()).toBe(0);
     await assertClean(page, errors);
   });

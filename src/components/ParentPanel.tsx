@@ -20,7 +20,7 @@
  * 「Offline script」，不再分不清当前走的是哪条路。
  */
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cards } from '../data/cards';
 import type { ParentOption } from '../data/cards';
@@ -35,12 +35,14 @@ import {
 import type { Command, GameState, ParentAnswer, ParentDialog } from '../game/types';
 import {
   fetchParentReply,
-  isGoodbyeTurn,
+  PARENT_FREE_CHAT_TURN_CAP,
   PARENT_MAX_ROUNDS,
   parentLiveAvailable,
 } from '../parent/parentLive';
-import { useSpeech } from '../ui/useSpeech';
 import type { ParentTurn } from '../parent/parentLive';
+import { canHangUp, nextOpenTopic, replayForEngine, topicCoverage } from '../parent/topics';
+import { speakText, stopVoice } from '../ui/voice';
+import { AnswerModeToggle, ParentComposer, useAnswerMode } from './ParentComposer';
 import { Button } from './Button';
 import { CardView } from './CardView';
 import { TextType } from './reactbits/TextType';
@@ -50,6 +52,7 @@ import { PlayableGlow } from './cards/PlayableGlow';
 import { TiltCard } from './cards/TiltCard';
 import { PENDING_MS } from './cards/pendingCommit';
 import type { HandItem } from './cards/Hand';
+import { withEmoji } from '../ui/emoji';
 
 interface LiveBubble {
   who: 'ai' | 'me' | 'sys';
@@ -109,12 +112,15 @@ function OptionFan({
 
 /** R10C（play #3）：家长形象常驻——圆形紫衬头像 + 「AI 家长」名签，
  *  让「这是在跟谁说话」先成立，再谈问题（不是一上来就答题卡） */
-function ParentHero() {
+function ParentHero({ children }: { children?: ReactNode }) {
   return (
-    <p className="parent-hero" aria-hidden="true">
-      <span className="parent-hero-avatar">👩</span>
-      <span className="parent-hero-name">{strings.parent.parentName}</span>
-    </p>
+    <div className="parent-hero-row">
+      <p className="parent-hero" aria-hidden="true">
+        <span className="parent-hero-avatar">{withEmoji('👩')}</span>
+        <span className="parent-hero-name">{strings.parent.parentName}</span>
+      </p>
+      {children}
+    </div>
   );
 }
 
@@ -132,16 +138,16 @@ export function ParentPanel({
   const pd = state.pendingDecision;
   const d = state.parentDialog;
   const me = state.players.find((p) => p.isHuman)!;
-  const [text, setText] = useState('');
   const data = cards.parentStation;
-  /* R10D（interaction #7）「听一听问题」：既有 TTS 通道把当前问题读出来，
-     并把图卡扇滚进视野——诚实动作，绝不派发答案（两条真输入路：图卡/打字） */
-  const { speak } = useSpeech();
   const fanRef = useRef<HTMLDivElement | null>(null);
-  const hearQuestion = (questionText: string) => {
-    speak(questionText);
-    fanRef.current?.scrollIntoView({ block: 'nearest' });
+  /* R14：说话 / 打字 两种回答模式（说话模式下家长的话自动读出来） */
+  const [mode, setMode] = useAnswerMode();
+  const parentSay = (t: string, onEnd?: () => void) => {
+    if (mode === 'voice') speakText(t, { persona: 'parent', onEnd });
+    else onEnd?.();
   };
+  // 离开家长站就停掉朗读
+  useEffect(() => () => stopVoice(), []);
 
   /* —— R7 真对话会话状态 —— */
   const [live, setLive] = useState<LiveSession | null>(null);
@@ -290,6 +296,19 @@ export function ParentPanel({
     }
   }, [pd.kind, d, send]);
 
+  // R14 说话模式：开场与每个新问题自动读出来（真对话的回复在 liveAnswer 里读）
+  const spokenKey = useRef('');
+  useEffect(() => {
+    if (!dialogOpen || mode !== 'voice') return;
+    const qs = cards.parentStation.questions;
+    const key = live ? 'live-open' : `off-${d?.step ?? 0}`;
+    if (spokenKey.current === key || (live && live.bubbles.length > 0)) return;
+    spokenKey.current = key;
+    const step = Math.min(d?.step ?? 0, qs.length - 1);
+    const line = step === 0 ? `${parentIntro()} ${parentQuestionText(qs[0])}` : parentQuestionText(qs[step]);
+    speakText(line, { persona: 'parent' });
+  }, [dialogOpen, mode, live, d?.step]);
+
   // 真对话聊天区滚到最新一条
   useEffect(() => {
     const el = liveChatRef.current;
@@ -336,21 +355,32 @@ export function ParentPanel({
   if (!d || d.playerId !== me.id) return null;
   const questions = data.questions;
 
-  /* —— R7 真对话（有 key 且会话进行中） —— */
+  /* —— R7 真对话 / R14 自由对话（有 key 或代理，且会话进行中） ——
+     孩子随便说，AI 家长自然接话，慢慢聊到四件事；四件事都聊到、或孩子点
+     「说完啦」（①② 聊到后才出现）、或说满 10 句 → 家长道别 → 把能说清
+     各问的话按顺序回放给引擎，币数照旧由引擎定。 */
   if (live) {
-    const liveQ = questions[Math.min(live.turns, questions.length - 1)];
+    const covered = topicCoverage(live.answers);
+    const open = nextOpenTopic(covered);
+    const liveQ = open >= 0 ? questions[open] : null;
 
     const completeLive = (answers: ParentAnswer[]) => {
       if (liveCtl.current.completing) return;
       liveCtl.current.completing = true;
       liveCtl.current.settleWatch = true;
-      for (const a of answers) send({ type: 'PARENT_ANSWER', answer: a });
+      for (const a of replayForEngine(answers)) send({ type: 'PARENT_ANSWER', answer: a });
     };
 
-    const liveAnswer = async (answer: ParentAnswer, displayText: string) => {
+    const liveAnswer = async (answer: ParentAnswer, displayText: string, hangUp = false) => {
       if (live.busy || live.done) return;
       const turns = live.turns + 1;
-      const answers = [...live.answers, answer];
+      const answers = hangUp ? live.answers : [...live.answers, answer];
+      const nowCovered = topicCoverage(answers);
+      const ending =
+        hangUp ||
+        nowCovered.every(Boolean) ||
+        turns >= PARENT_FREE_CHAT_TURN_CAP ||
+        turns >= PARENT_MAX_ROUNDS;
       const history: ParentTurn[] = [
         { role: 'assistant', content: parentIntro() },
         { role: 'assistant', content: parentQuestionText(questions[0]) },
@@ -362,6 +392,7 @@ export function ParentPanel({
           })),
         { role: 'user', content: displayText },
       ];
+      stopVoice();
       setLive({
         ...live,
         bubbles: [...live.bubbles, { who: 'me', text: displayText }],
@@ -370,56 +401,70 @@ export function ParentPanel({
         busy: true,
       });
       try {
-        const reply = await fetchParentReply({ history, childTurns: turns });
-        // 20 轮硬顶（业主 2026-11-18）：与节奏判断并列的独立保险丝，
-        // 到顶必道别收尾，不依赖 isGoodbyeTurn 的其他条件。
-        const doneNow = isGoodbyeTurn(turns) || turns >= PARENT_MAX_ROUNDS;
+        const reply = await fetchParentReply({
+          history,
+          childTurns: turns,
+          free: { covered: nowCovered, ending },
+        });
         setLive((cur) =>
           cur
             ? {
                 ...cur,
                 bubbles: [...cur.bubbles, { who: 'ai', text: reply }],
                 busy: false,
-                done: doneNow,
+                done: ending,
               }
             : cur,
         );
-        if (doneNow) {
-          // 让孩子看完道别再收尾结算
-          setTimeout(() => completeLive(answers), 1800);
+        if (ending) {
+          // 让孩子看完/听完道别再收尾结算
+          let fired = false;
+          const fin = () => {
+            if (fired) return;
+            fired = true;
+            completeLive(answers);
+          };
+          parentSay(reply, () => setTimeout(fin, 600));
+          setTimeout(fin, mode === 'voice' ? 12000 : 1800);
+        } else {
+          parentSay(reply);
         }
-      } catch {
+      } catch (err) {
         // 任一失败：无缝回退离线脚本（引擎对话未动，从当前步继续答）
+        console.warn('[parent-live] 回退离线对话：', err instanceof Error ? err.message : err);
         setLive(null);
       }
-    };
-
-    const submitLiveText = (e: FormEvent) => {
-      e.preventDefault();
-      const t = text.trim();
-      if (!t) return;
-      setText('');
-      void liveAnswer({ mode: 'text', text: t }, t);
     };
     // 飞行延迟回调拿最新版 liveAnswer（飞行中可能到了新回复，busy 等已更新）
     liveAnswerRef.current = liveAnswer;
 
+    const hangUpBtn =
+      canHangUp(covered) && !live.done ? (
+        <Button
+          variant="secondary"
+          data-testid="parent-hangup"
+          disabled={live.busy}
+          onClick={() =>
+            void liveAnswer({ mode: 'text', text: '' }, strings.parent.hangUp, true)
+          }
+        >
+          {strings.parent.hangUp}
+        </Button>
+      ) : null;
+
     return (
-      <div className="panel-body">
-        <ParentHero />
+      <div className="panel-body panel-body--parent">
+        <ParentHero>
+          <AnswerModeToggle mode={mode} setMode={setMode} />
+        </ParentHero>
         <div className="chat" data-testid="parent-chat" ref={liveChatRef}>
-          {/* B16（React Bits "Text Type" 自包含改写）：家长（AI）气泡
-              逐字定速显出，点一下立即看全句；孩子自己的话/系统行
-              不进打字机，照旧直出 */}
+          {/* B16：家长（AI）气泡逐字显出；孩子的话直出 */}
           <p className="chat-bubble chat-bubble--ai">
             <TextType text={parentIntro()} />
           </p>
           <p className="chat-bubble chat-bubble--ai">
             <TextType text={parentQuestionText(questions[0])} />
           </p>
-          {/* 消息减负审计 E1：系统行（chat-system）不再渲染——那是
-              日志口吻的复述，与 Toast/日志同源；聊天区只留家长与
-              孩子两个说话人。sys 气泡在此直接跳过 */}
           {live.bubbles.map((b, i) =>
             b.who === 'sys' ? null : (
               <p key={i} className={`chat-bubble chat-bubble--${b.who}`}>
@@ -428,74 +473,50 @@ export function ParentPanel({
             ),
           )}
           {live.busy && (
-            <p className="chat-bubble chat-bubble--ai" aria-live="polite">
-              {strings.game.thinking}
+            <p className="chat-bubble chat-bubble--ai chat-bubble--thinking" aria-live="polite">
+              <span className="typing-dots" aria-label={strings.game.thinking}>
+                <i />
+                <i />
+                <i />
+              </span>
             </p>
           )}
         </div>
-        <p className="panel-subtitle">
-          {fmt(strings.parent.questionOf, {
-            a: Math.min(live.turns + 1, questions.length),
-            b: questions.length,
-          })}
-          {/* 消息减负审计 E3：「点一张卡回答」只在第一题出现，
-              之后每题复读删除；进度（第几问）保留 */}
-          {live.turns === 0 && <> · {strings.parent.pickHint}</>}
-        </p>
-        <div ref={fanRef}>
-          <OptionFan
-            options={liveQ.options}
-            locked={live.busy || live.done}
-            flyKey={fly?.key ?? null}
-            onPick={(o, el) =>
-              flyCard(
-                el,
-                o.id,
-                o.icon,
-                parentOptionLabel(o),
-                liveChatRef.current,
-                live.busy || live.done,
-                () =>
-                  void liveAnswerRef.current?.(
-                    { mode: 'card', optionId: o.id },
-                    parentOptionLabel(o),
-                  ),
-              )
-            }
-          />
-        </div>
+        {/* 快捷回复：还没聊到的那件事给一排图卡（说不出口的孩子点一张也行） */}
+        {liveQ && !live.done && (
+          <div ref={fanRef}>
+            <OptionFan
+              options={liveQ.options}
+              locked={live.busy || live.done}
+              flyKey={fly?.key ?? null}
+              onPick={(o, el) =>
+                flyCard(
+                  el,
+                  o.id,
+                  o.icon,
+                  parentOptionLabel(o),
+                  liveChatRef.current,
+                  live.busy || live.done,
+                  () =>
+                    void liveAnswerRef.current?.(
+                      { mode: 'card', optionId: o.id },
+                      parentOptionLabel(o),
+                    ),
+                )
+              }
+            />
+          </div>
+        )}
         {flyEl}
         <div className="panel-foot">
           {flyChip}
-          {/* R10C：句首启口片——低表达信心的孩子先点片起手，再补/再发 */}
-          <StarterChips onUse={(s) => setText((t) => (t ? t + s : s))} />
-          <form className="parent-input-row" onSubmit={submitLiveText}>
-            <input
-              className="parent-input"
-              type="text"
-              value={text}
-              data-testid="parent-text-input"
-              placeholder={strings.parent.typePlaceholder}
-              aria-label={strings.parent.typePlaceholder}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <Button
-              variant="secondary"
-              type="submit"
-              data-testid="action-parent-text"
-              disabled={!text.trim() || live.busy || live.done}
-            >
-              {strings.parent.sendText}
-            </Button>
-            <Button
-              variant="secondary"
-              data-testid="action-parent-voice"
-              aria-label={strings.parent.hearQ}
-              onClick={() => hearQuestion(parentQuestionText(liveQ))}
-            >
-              👂 {strings.parent.hearQ}
-            </Button>
-          </form>
+          <ParentComposer
+            mode={mode}
+            setMode={setMode}
+            disabled={live.busy || live.done}
+            onAnswer={(t) => void liveAnswer({ mode: 'text', text: t }, t)}
+            extra={hangUpBtn}
+          />
         </div>
       </div>
     );
@@ -510,11 +531,7 @@ export function ParentPanel({
   /* 消息减负审计 E1：系统行（lastSystem）不再取——ChatHistory 的
      chat-system 渲染已删，日志复述不进聊天区 */
 
-  const submitText = (e: FormEvent) => {
-    e.preventDefault();
-    const t = text.trim();
-    if (!t) return;
-    setText('');
+  const answerText = (t: string) => {
     setEchoes((m) => ({ ...m, [step]: t }));
     send({ type: 'PARENT_ANSWER', answer: { mode: 'text', text: t } });
   };
@@ -557,9 +574,11 @@ export function ParentPanel({
 
   /* —— 问答（图卡 + 打字 + 语音占位）—— */
   return (
-    <div className="panel-body">
-      <ParentHero />
-      <div ref={offlineChatRef}>
+    <div className="panel-body panel-body--parent">
+      <ParentHero>
+        <AnswerModeToggle mode={mode} setMode={setMode} />
+      </ParentHero>
+      <div ref={offlineChatRef} className="parent-scroll">
         <ChatHistory d={d} aiText={lastAi} echoes={echoes} />
       </div>
       <p className="panel-subtitle">
@@ -589,49 +608,8 @@ export function ParentPanel({
       {flyEl}
       <div className="panel-foot">
         {flyChip}
-        <StarterChips onUse={(s) => setText((t) => (t ? t + s : s))} />
-        <form className="parent-input-row" onSubmit={submitText}>
-          <input
-            className="parent-input"
-            type="text"
-            value={text}
-            data-testid="parent-text-input"
-            placeholder={strings.parent.typePlaceholder}
-            aria-label={strings.parent.typePlaceholder}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <Button
-            variant="secondary"
-            type="submit"
-            data-testid="action-parent-text"
-            disabled={!text.trim()}
-          >
-            {strings.parent.sendText}
-          </Button>
-          <Button
-            variant="secondary"
-            data-testid="action-parent-voice"
-            aria-label={strings.parent.hearQ}
-            onClick={() => hearQuestion(parentQuestionText(q))}
-          >
-            👂 {strings.parent.hearQ}
-          </Button>
-        </form>
+        <ParentComposer mode={mode} setMode={setMode} disabled={false} onAnswer={answerText} />
       </div>
-    </div>
-  );
-}
-
-/** R10C：句首启口片（education #2）——「我想买…/我还差…」点一下就进
- *  输入框起手，低表达信心的孩子不用从零组织一句话 */
-function StarterChips({ onUse }: { onUse: (s: string) => void }) {
-  return (
-    <div className="starter-chips">
-      {strings.parent.starters.map((s) => (
-        <button key={s} type="button" className="starter-chip" onClick={() => onUse(s)}>
-          {s}
-        </button>
-      ))}
     </div>
   );
 }

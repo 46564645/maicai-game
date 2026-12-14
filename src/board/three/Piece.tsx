@@ -8,14 +8,16 @@
  */
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, invalidate as invalidateAll } from '@react-three/fiber';
 import { Billboard, useGLTF } from '@react-three/drei';
 import { SkeletonUtils } from 'three-stdlib';
 import type { BoardPawn } from '../BoardView';
 import { hopPose, pawnAnchor } from './positions';
+import { LIFT_RATE, STATION_LIFT } from './StationTile';
 import { fastMode } from './ambient';
 import { PALETTE, pawnColor, blobShadowTexture } from './materials';
 import { setShadows, tintMeshes, upgradeToPlastic } from './gltf';
+import { loadEmojiImage } from '../../ui/emoji';
 
 const BASE_Y = 0.3; // 地砖顶面高度（0.16 + 半厚 0.12 + 一点点）
 const HOP_DUR = 0.62; // 单站弧跳时长（秒；动效轮 M2：含 ~75ms 蓄力下蹲）
@@ -44,13 +46,69 @@ function iconTexture(icon: string, ring: string): THREE.CanvasTexture {
   g.lineWidth = 11;
   g.strokeStyle = ring;
   g.stroke();
-  g.font = '58px "Noto Color Emoji", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(icon, 64, 70);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 4;
+  // R13.3：图标用 Fluent Emoji 小图画上去（不用系统原生 emoji 字形）；
+  // 图异步到达后重画并标记纹理更新。没有对应小图才退回文字
+  const drawn = loadEmojiImage(icon, (img) => {
+    g.drawImage(img, 64 - 34, 64 - 34, 68, 68);
+    t.needsUpdate = true;
+    invalidateAll();
+  });
+  if (!drawn) {
+    g.font = '58px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(icon, 64, 70);
+  }
   return t;
+}
+
+
+/* —— R13.4 小人比例微调 ——
+ * Kenney 小人的 idle 帧手臂向外张开约 45°，看着僵硬；头身比也偏成人。
+ * 在采完 idle 帧后：手臂再往身体收 20°，头放大 12%（更像小朋友）。 */
+const ARM_TUCK = 0.35; // 弧度
+const HEAD_SCALE = 1.12;
+function cuteProportions(m: THREE.Object3D) {
+  m.traverse((o) => {
+    if (!(o as THREE.Bone).isBone) return;
+    if (o.name === 'arm-left') o.rotateZ(-ARM_TUCK);
+    else if (o.name === 'arm-right') o.rotateZ(ARM_TUCK);
+    else if (o.name === 'head') o.scale.multiplyScalar(HEAD_SCALE);
+  });
+}
+
+/* 手持道具：绑定姿态下伸出手掌之外（|x| > 0.40，手掌尖约 0.38）的三角面整片删掉。
+ * 几何体是各克隆共享的，标记一次即可（幂等）。 */
+const HAND_REACH = 0.4;
+function trimHeldProps(m: THREE.Object3D) {
+  m.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  m.traverse((o) => {
+    const sm = o as THREE.SkinnedMesh;
+    if (!sm.isSkinnedMesh || !sm.geometry.index || sm.geometry.userData.propsTrimmed) return;
+    const g = sm.geometry;
+    const pos = g.attributes.position;
+    const bad = new Uint8Array(pos.count);
+    let any = false;
+    for (let i = 0; i < pos.count; i++) {
+      sm.getVertexPosition(i, v);
+      v.applyMatrix4(sm.matrixWorld);
+      if (Math.abs(v.x) > HAND_REACH) {
+        bad[i] = 1;
+        any = true;
+      }
+    }
+    g.userData.propsTrimmed = true;
+    if (!any) return;
+    const idx = g.index!.array;
+    const keep: number[] = [];
+    for (let t = 0; t < idx.length; t += 3) {
+      if (!(bad[idx[t]] || bad[idx[t + 1]] || bad[idx[t + 2]])) keep.push(idx[t], idx[t + 1], idx[t + 2]);
+    }
+    g.setIndex(keep);
+  });
 }
 
 function Character({ url, color, slot, shadows }: { url: string; color: string; slot: number; shadows: boolean }) {
@@ -58,6 +116,7 @@ function Character({ url, color, slot, shadows }: { url: string; color: string; 
   const model = useMemo(() => {
     upgradeToPlastic(scene); // 源场景幂等塑料化（克隆共享材质）
     const m = SkeletonUtils.clone(scene) as THREE.Group;
+    trimHeldProps(m); // R13.4：去掉手里拿的道具（只有一个模型带）
     tintMeshes(m, color, ['body-mesh']); // 穿玩家色外套，脸保留
     setShadows(m, shadows);
     // 采一帧 idle 姿态（手臂放下），不持续播动画——frameloop=demand 不空耗帧
@@ -67,6 +126,8 @@ function Character({ url, color, slot, shadows }: { url: string; color: string; 
       mixer.clipAction(idle).play();
       mixer.update(0.02 + slot * 0.17); // 只采一帧定格，不再推进
     }
+    cuteProportions(m);
+    m.name = `pawn-${slot}`;
     return m;
   }, [scene, animations, color, shadows, slot]);
   return <primitive object={model} />;
@@ -89,12 +150,15 @@ export function Piece({
   slot,
   active,
   shadows,
+  lifted = false,
 }: {
   pawn: BoardPawn;
   stationIndex: number;
   slot: number;
   active: boolean;
   shadows: boolean;
+  /** R13.4：脚下这块站点地砖正抬起（当前站）——棋子跟着抬，脚不陷进砖里 */
+  lifted?: boolean;
 }) {
   const color = pawnColor(pawn.colorVar);
   const url = `./models/${PAWN_MODEL[pawn.colorVar] ?? 'character-female-a.glb'}`;
@@ -130,10 +194,21 @@ export function Piece({
   const prevDone = useRef(pawn.recipe?.done ?? 0);
   const cheer = useRef(0); // 彩纸开演时刻（clock 秒），0 = 未演
 
-  useFrame(({ clock, invalidate }) => {
+  const liftNow = useRef(lifted ? STATION_LIFT : 0);
+
+  useFrame(({ clock, invalidate }, dt) => {
     const now = clock.elapsedTime;
     const g = root.current;
     if (!g) return;
+
+    // 地砖抬起量：与 StationTile 同速缓动，两者同帧同高
+    const liftTarget = lifted ? STATION_LIFT : 0;
+    const ld = liftTarget - liftNow.current;
+    if (Math.abs(ld) >= 0.0005) {
+      liftNow.current += ld * (1 - Math.exp(-LIFT_RATE * Math.min(dt, 1 / 30)));
+      invalidate();
+    } else liftNow.current = liftTarget;
+    const baseY = BASE_Y + liftNow.current;
 
     // 凑齐一道菜 → 撒彩纸（从 done 涨到 total 的那一帧起 ~1s）
     const done = pawn.recipe?.done ?? 0;
@@ -183,7 +258,7 @@ export function Piece({
       } else if (k <= 1.05) {
         const kk = Math.min(1, k);
         const p = hopPose(h.from, h.to, kk);
-        g.position.set(p.x, BASE_Y + p.y, p.z);
+        g.position.set(p.x, baseY + p.y, p.z);
         g.rotation.y = p.yaw * 0.55 * p.turn; // 朝行进方向微侧：起跳渐转、落地渐回正（无硬切）
         body.current?.scale.set(p.scaleXZ * 1.12, p.scaleY * 1.12, p.scaleXZ * 1.12);
         // 落地星尘圈
@@ -201,7 +276,7 @@ export function Piece({
       }
     } else {
       const a = pawnAnchor(stationIndex, slot);
-      g.position.set(a.x, BASE_Y, a.z);
+      g.position.set(a.x, baseY, a.z);
       body.current?.scale.set(1.12, 1.12, 1.12);
       // 当前行动者轻轻上下晃（持续 invalidate 保持呼吸感）；
       // ?fast=1 冻结（见 ambient.fastMode，软渲染下防持续 invalidate 钉死主线程）

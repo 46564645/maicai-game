@@ -12,7 +12,15 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
-import { loopPoint, propAnchor, stationAnchor, stationT } from './positions';
+import {
+  loopPoint,
+  propAnchor,
+  stationAnchor,
+  stationT,
+  PROP_DIST,
+  PROP_DIST_DEFAULT,
+  STATION_IDS_BY_INDEX,
+} from './positions';
 import { FLOWER_COLORS, PLASTIC, SCENE } from './materials';
 import { Model } from './gltf';
 
@@ -73,7 +81,7 @@ function scatter(density: number): FloraItem[] {
     // 保证每段过滤完仍有 3–6 件，不再出现大片空白草地
     const n = Math.min(14, Math.max(7, Math.round((gap * 30) / 0.7)));
     const a = stationAnchor(i);
-    const prop = propAnchor(i, i === 1 ? 1.08 : 0.98); // 道具锚点（菜市场更大）
+    const prop = propAnchor(i, PROP_DIST[STATION_IDS_BY_INDEX[i]] ?? PROP_DIST_DEFAULT); // 道具锚点
     const cands: FloraItem[] = [];
     for (let k = 0; k < n; k++) {
       const frac = (k + 0.5) / n + (rng() - 0.5) * 0.14;
@@ -151,8 +159,9 @@ function bedItems(density: number): FloraItem[] {
   return items;
 }
 
-/** 栅栏段：只点缀在伙伴站（③ index 2）与家门口（⑧ index 7）旁，两站各两段 */
-const FENCES = [2, 7].flatMap((si) =>
+/** 栅栏段：只点缀在伙伴站（③ index 2）旁两段。R13.1：家门口（⑧）两段
+ *  原来正插在小房子里（干涉检查：两段栅栏整段落在房子包围盒内），撤掉 */
+const FENCES = [2].flatMap((si) =>
   [-0.55, 0.55].map((off, di) => {
     const p = propAnchor(si, 1.7); // 道具再外侧一点
     const t = loopPoint(stationT(si));
