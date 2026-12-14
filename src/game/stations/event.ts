@@ -11,28 +11,50 @@ import type { EventEffect } from '../../data/cards';
 import { gameConfig } from '../../config/gameConfig';
 import { strings } from '../../data/strings';
 import { nextInt } from '../rng';
+import { drawFromBag, getBags, setBags } from '../bags';
 import type { GameState, PlayerId } from '../types';
 import * as S from './shared';
 import type { Outcome } from './shared';
 
-/** 回合开始：转天气 → 抽事件卡 */
+/** 回合开始：转天气 → 抽事件卡（R15：都从这位玩家自己的洗牌袋里抽） */
 export function spinEvent(state: GameState, actor: PlayerId): GameState {
   let rng = state.rng;
-  const w = nextInt(rng, cards.weather.length);
+  const bags = getBags(state, actor);
+  const allWeather = cards.weather.map((w) => w.id);
+  const w = drawFromBag(rng, bags.weather, allWeather, bags.lastWeather);
   rng = w.rng;
-  const weather = cards.weather[w.value];
+  const weather = cards.weather.find((x) => x.id === w.card) ?? cards.weather[0];
   const p = S.getPlayer(state, actor);
-  let pool = cards.events.filter((e) => e.weatherIds.includes(weather.id));
-  if (p.paidEventCount >= gameConfig.events.maxPaidPerPlayer) {
-    // 满 2 次后改抽好事卡；本天气没有好事卡时跨天气回退到全部好事卡（ADAPTATION #2）
-    const good = pool.filter((e) => e.isGood);
-    const goodPool = good.length > 0 ? good : cards.events.filter((e) => e.isGood);
-    if (goodPool.length > 0) pool = goodPool;
+
+  // 本天气的事件；花钱事件满 2 次后只要好事卡（ADAPTATION #2）
+  const capped = p.paidEventCount >= gameConfig.events.maxPaidPerPlayer;
+  const weatherEvents = cards.events.filter((e) => e.weatherIds.includes(weather.id));
+  const accept = (id: string) => !capped || cards.events.find((e) => e.id === id)?.isGood === true;
+  const evAll = weatherEvents.map((e) => e.id);
+  const ev = drawFromBag(
+    rng,
+    bags.events[weather.id] ?? [],
+    evAll,
+    bags.lastEvent[weather.id] ?? null,
+    accept,
+  );
+  rng = ev.rng;
+  let cardId = ev.card;
+  if (cardId === null) {
+    // 本天气没有可抽的（满 2 次且本天气没有好事卡）→ 跨天气回退到全部好事卡
+    const good = cards.events.filter((e) => e.isGood);
+    const pool = good.length > 0 ? good : cards.events;
+    const pick = nextInt(rng, pool.length);
+    rng = pick.rng;
+    cardId = pool[pick.value].id;
   }
-  if (pool.length === 0) pool = cards.events;
-  const e = nextInt(rng, pool.length);
-  rng = e.rng;
-  const card = pool[e.value];
+  const card = cards.events.find((e) => e.id === cardId)!;
+  state = setBags(state, actor, {
+    weather: w.bag,
+    lastWeather: weather.id,
+    events: { ...bags.events, [weather.id]: ev.card === null ? (bags.events[weather.id] ?? []) : ev.bag },
+    lastEvent: { ...bags.lastEvent, [weather.id]: card.id },
+  });
   let s: GameState = {
     ...state,
     rng,

@@ -129,8 +129,10 @@ function botPartner(state: GameState, me: Player, roll: Roll): Command {
     give: CardId,
     want: CardId,
   ): Command => ({ type: 'PROPOSE_SWAP', to: target.id, giveCardId: give, wantCardId: want });
+  // R15：同一张换同一张没有意义（曾导致 bot 无限重复提议、整局卡死）；
+  // 本站已提过（被拒或已换成）的组合也不再提
   const seen = (target: Player, give: CardId, want: CardId) =>
-    sub.declinedSwaps.includes(`${me.id}>${target.id}:${give}>${want}`);
+    give === want || sub.declinedSwaps.includes(`${me.id}>${target.id}:${give}>${want}`);
 
   // 第一遍：换到自己缺的
   if (missing.length > 0) {

@@ -6,13 +6,51 @@
  * 进度簇、站名看弹窗标题浮签、轮到谁看角落卡高光，同屏不第三次复读。
  * 由 BoardMount 以 React.lazy 分包加载，首屏不阻塞。
  */
-import { useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { useEffect, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { ReactNode } from 'react';
 import { strings } from '../../data/strings';
 import type { BoardViewProps } from '../BoardView';
 import { QualityProvider, useQuality } from './QualityProvider';
 import { Scene } from './Scene';
+
+/**
+ * R15 修内存泄漏：模型（GLTF 缓存）、贴图是全局共享的，每局新建的渲染器都会在
+ * 这些共享的材质/几何/贴图上挂「dispose」监听；画布卸载后监听还在，旧渲染器
+ * 连同它编译过的着色器程序就一直释放不掉（实测每局 +0.8MB，永不回落）。
+ * 卸载时把场景里的几何、材质、贴图都 dispose 一遍：这会让旧渲染器摘掉自己的
+ * 监听、释放显存；对象本身仍在缓存里，下一局用到时重新上传即可。
+ */
+function ReleaseOnUnmount() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  useEffect(
+    () => () => {
+      const seen = new Set<object>();
+      const once = (o: { dispose?: () => void } | null | undefined) => {
+        if (!o || seen.has(o)) return;
+        seen.add(o);
+        o.dispose?.();
+      };
+      scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        once(mesh.geometry);
+        const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+        for (const m of mats) {
+          for (const v of Object.values(m)) if (v instanceof THREE.Texture) once(v);
+          once(m);
+        }
+      });
+      if (scene.environment) once(scene.environment);
+      if (scene.background instanceof THREE.Texture) once(scene.background);
+      gl.renderLists.dispose();
+      gl.dispose();
+    },
+    [gl, scene],
+  );
+  return null;
+}
 
 /**
  * T4 手机档廉价镜头：不用后期链（零 WebGL 成本、不新增分包），
@@ -60,6 +98,7 @@ export default function Board3D(
             }}
           >
             <Scene board={props} resetKey={resetKey} />
+            <ReleaseOnUnmount />
           </Canvas>
         </div>
         <PhoneLens />

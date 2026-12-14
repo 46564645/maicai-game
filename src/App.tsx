@@ -165,7 +165,7 @@ export default function App() {
 
       {state.phase !== 'station' && <LangToggle corner />}
 
-      {state.phase === 'chooseCharacter' && <CharacterSelect send={sendCmd} />}
+      {state.phase === 'chooseCharacter' && <CharacterSelect send={sendCmd} seed={state.rng.seed} />}
       {state.phase === 'station' && (
         <Game
           state={state}

@@ -9,6 +9,7 @@
  * 「收进篮子」——点完整卡缩飞向左下篮子位才派发 DRAW_RECIPE。
  * 命令时序照旧（点牌堆→派发），只是中间多一拍孩子的确认。
  */
+import { AUTO_DECK_DELAY_MS, stepOn } from '../ui/stepFlags';
 import { useState } from 'react';
 import { getRecipe, recipeMarketTotal } from '../data/cards';
 import { strings } from '../data/strings';
@@ -137,6 +138,7 @@ export function DrawTaskPanel({
                   />
                 }
                 onDraw={() => setPop(true)}
+                autoAfterMs={stepOn('R1') ? AUTO_DECK_DELAY_MS : undefined}
               />
             )}
           </div>

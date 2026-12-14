@@ -14,7 +14,13 @@ import { onSplashOut } from '../splash';
 import { speakGuide } from '../ui/voice';
 import '../components/lanyard.css';
 
-export function CharacterSelect({ send }: { send: (c: Command) => unknown }) {
+export function CharacterSelect({
+  send,
+  seed,
+}: {
+  send: (c: Command) => unknown;
+  seed?: number;
+}) {
   // R13.3 引导音：缓冲页让开、挂绳垂下时说一句（首次打开页面时浏览器可能
   // 要求先有一次点击才允许出声——那时静默，不影响选角）
   useEffect(() => onSplashOut(() => speakGuide('characters')), []);
@@ -31,6 +37,8 @@ export function CharacterSelect({ send }: { send: (c: Command) => unknown }) {
       {/* 构建戳：标题页撤掉后挪到选角页角落（低调小字，验收时认版本） */}
       <span className="build-stamp" aria-hidden="true">
         build {__BUILD_COMMIT__}
+        {/* R15：本局种子——复现问题时把它加到网址 ?seed= 后面 */}
+        {seed !== undefined && <> · seed {seed}</>}
       </span>
     </main>
   );

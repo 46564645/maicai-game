@@ -174,6 +174,8 @@ export interface GameState {
   helpUsed: number; // 求助次数（只记录不展示）
   flags: { fast: boolean; demo: boolean };
   log: LogEntry[]; // 动作提示「小明买了鸡蛋」
+  /** R15 洗牌袋（天气/事件，每位玩家各一套）；旧存档没有这个字段 → 按空袋处理 */
+  bags?: Partial<Record<PlayerId, import('./bags').PlayerBags>>;
 }
 
 /* —— Command（UI 按钮与 bot 决策都归约为它）—— */

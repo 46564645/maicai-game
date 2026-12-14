@@ -93,8 +93,11 @@ function partnerCommands(state: GameState, me: Player): Command[] {
   const cmds: Command[] = [{ type: 'END_TURN' }];
   for (const target of state.players) {
     if (target.id === me.id) continue;
+    // R15：与引擎一致——bot 每站最多向真人提一次（否则列表里有引擎必拒的命令）
+    if (target.isHuman && !me.isHuman && sub.humanOffered) continue;
     for (const want of target.extras) {
       for (const give of me.extras) {
+        if (give === want) continue; // 同种换同种无意义，引擎会拒
         cmds.push({ type: 'PROPOSE_SWAP', to: target.id, giveCardId: give, wantCardId: want });
       }
     }

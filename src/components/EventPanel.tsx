@@ -36,6 +36,7 @@ import { Deck } from './cards/Deck';
 import { playSparkAt } from './cards/PlaySpark';
 import { PendingChip } from './cards/PendingChip';
 import { usePending } from './cards/usePending';
+import { AUTO_DECK_DELAY_MS, dwellMs, keyboardMode, stepOn } from '../ui/stepFlags';
 
 
 export function EventPanel({
@@ -117,6 +118,21 @@ export function EventPanel({
     };
   }, [moment, reduced]);
 
+  /* R15 E1：天气大卡停一会儿（按字数 1.2–2.5s）自己收起；仍可点一下提前收。
+     用键盘在玩时不自动收，节奏归孩子。 */
+  const autoWeather = stepOn('E1') && !keyboardMode();
+  useEffect(() => {
+    if (moment !== 'card' || !autoWeather || sub?.kind !== 'event') return undefined;
+    const wid = sub.weatherId;
+    if (!wid) return undefined;
+    const t = window.setTimeout(() => {
+      setMoment((p) => nextWeatherPhase(p, 'tap'));
+      onWeatherDone?.(wid);
+    }, dwellMs(cardName(wid)));
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moment, autoWeather]);
+
   const skipSpin = () => {
     if (moment !== 'spin') return;
     if (spinTimer.current !== null) window.clearTimeout(spinTimer.current);
@@ -130,6 +146,7 @@ export function EventPanel({
   }, [pending.pendingLabel]);
 
   if (!card || sub?.kind !== 'event') return null;
+  const storyWithChoices = stepOn('E3');
   const busy = pending.pendingLabel !== null;
   const price = card.spendOption.coins ?? 0;
   // R10D 回声判定（纯函数）：花后是否还够买菜钱（菜谱缺口=市场价合计）
@@ -257,9 +274,11 @@ export function EventPanel({
                 name={cardName(weather.id)}
               />
               {/* R13 减负：卡面已写天气名，下方重复的大标题撤掉 */}
-              <span className="moment-tap" aria-hidden="true">
-                {strings.event.cardTap}
-              </span>
+              {!autoWeather && (
+                <span className="moment-tap" aria-hidden="true">
+                  {strings.event.cardTap}
+                </span>
+              )}
             </button>
           </AnimatedContent>
         )
@@ -298,7 +317,15 @@ export function EventPanel({
             </AnimatedContent>
           )}
           {revealed ? (
-            story === 'done' ? null : (
+            storyWithChoices ? (
+              /* R15 E3：故事卡只展示，不再要点掉——两个选项就在下面 */
+              <div className="event-story event-story--inline" data-testid="event-story">
+                <span className="event-story-art">
+                  <CardView cardId={card.id} icon={card.icon} name={cardName(card.id)} />
+                </span>
+                <span className="event-story-text">{eventText(card)}</span>
+              </div>
+            ) : story === 'done' ? null : (
               /* R3 修复（ww 必改 3b）：故事卡不再整卡当按钮——卡面只
                  展示（左图右文），「Tap to go on」是说明文字下方一颗
                  真按钮（≥48px、全宽一行）。旧版把提示丸挤在正文右侧，
@@ -340,7 +367,8 @@ export function EventPanel({
               testid="action-primary"
               dataKey={1}
               ariaLabel={strings.event.deckHint}
-              hint={strings.event.deckHint}
+              hint={stepOn('E2') ? undefined : strings.event.deckHint}
+              autoAfterMs={stepOn('E2') ? AUTO_DECK_DELAY_MS : undefined}
               face={
                 <CardView cardId={card.id} icon={card.icon} name={cardName(card.id)} />
               }
@@ -350,7 +378,7 @@ export function EventPanel({
         </div>
       )}
 
-      {moment === 'done' && revealed && story === 'done' && (
+      {moment === 'done' && revealed && (story === 'done' || storyWithChoices) && (
         <>
           <div className="panel-foot">
             {/* R13 减负：「你会怎么做？」小标题撤掉——两颗胶囊本身就是问题 */}

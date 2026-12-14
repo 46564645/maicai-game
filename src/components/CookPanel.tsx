@@ -6,6 +6,7 @@
  * 内全部落锅），锅里随即长出菜谱成品菜（弹簧入场 + 蒸汽两朵），
  * 集齐时成品盖 CSS foil 闪光 + PlaySpark。纯表现，命令仍是 ACK。
  */
+import { stepOn } from '../ui/stepFlags';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { getIngredient, getRecipe } from '../data/cards';
@@ -189,7 +190,10 @@ export function CookPanel({
               data-key={1}
               data-primary="true"
               aria-label={strings.panel.dishReady}
-              onClick={() => setDishPop('done')}
+              onClick={() =>
+                /* R15 C1：点菜品大卡一下就结束（旧版还要再点「好的」） */
+                stepOn('C1') ? send({ type: 'ACK' }) : setDishPop('done')
+              }
             >
               <span className="card-foil">
                 <CardView

@@ -31,6 +31,8 @@ export interface DeckProps {
   /** R10C（interaction #3）：等待期的提示句（「点一下，翻开看看」），
       与 deck--idle 的轻轻上下浮动一起给「这是一张可以点的牌堆」信号 */
   hint?: string;
+  /** R15：给了就在这么多毫秒后自己翻（仍播翻牌动画；期间点一下 = 立即翻） */
+  autoAfterMs?: number;
 }
 
 const FLIP_MS = 560;
@@ -48,7 +50,16 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-export function Deck({ face, onDraw, disabled, ariaLabel, testid, dataKey, hint }: DeckProps) {
+export function Deck({
+  face,
+  onDraw,
+  disabled,
+  ariaLabel,
+  testid,
+  dataKey,
+  hint,
+  autoAfterMs,
+}: DeckProps) {
   const [flipping, setFlipping] = useState(false);
   const timerRef = useRef<number | null>(null);
   useEffect(
@@ -62,6 +73,7 @@ export function Deck({ face, onDraw, disabled, ariaLabel, testid, dataKey, hint 
     if (disabled) return;
     // R10C（motion #6）/ R1-E2：翻牌中再点一下 = 跳过——清掉推进
     // 定时器立即落定派发，不再等尾巴（第一次点按仍是完整仪式）
+    autoDone.current = true;
     if (flipping) {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       onDraw();
@@ -73,6 +85,20 @@ export function Deck({ face, onDraw, disabled, ariaLabel, testid, dataKey, hint 
       deckFlipMs(prefersReducedMotion()),
     );
   };
+
+  // R15：自动翻——只触发一次；被点过（已在翻）就不再重复
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  const autoDone = useRef(false);
+  useEffect(() => {
+    if (autoAfterMs === undefined || disabled || autoDone.current) return undefined;
+    const t = window.setTimeout(() => {
+      if (autoDone.current) return;
+      autoDone.current = true;
+      drawRef.current();
+    }, autoAfterMs);
+    return () => window.clearTimeout(t);
+  }, [autoAfterMs, disabled]);
 
   // R10C：等待期的牌堆轻轻浮动（deck--idle）——同屏唯一的持续动画位
   const idle = !disabled && !flipping;
