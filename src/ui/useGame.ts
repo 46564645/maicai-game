@@ -2,7 +2,7 @@
  * useGame.ts —— 引擎的 React 包装。
  * useReducer 语义：state 只有一个不可变 GameState；send(cmd) 走 applyCommand，
  * 非法命令不改 state、把 error 存到 lastError 供界面提示。
- * URL 参数：?seed=123 固定种子；?fast=1 bot 无延迟；?demo=1 演示条
+ * URL 参数：?seed=123 固定种子（不带则每次随机，R15）；?fast=1 bot 无延迟；?demo=1 演示条
  * （仅 VITE_DEMO_BAR=1 的构建生效——常规构建里 flags.demo 恒 false，
  * 演示条不渲染、层栈也不会开空层）。
  */
@@ -16,12 +16,24 @@ interface UrlFlags {
   demo: boolean;
 }
 
+/** 浏览器安全随机数生成 32 位种子；极老环境退回 Math.random */
+export function freshSeed(): number {
+  try {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0];
+  } catch {
+    return Math.floor(Math.random() * 0xffffffff) >>> 0;
+  }
+}
+
 function readUrlFlags(): UrlFlags {
   const q = new URLSearchParams(window.location.search);
   const seedRaw = q.get('seed');
-  const seed = seedRaw === null ? 1 : Number(seedRaw);
+  const fixed = seedRaw === null ? NaN : Number(seedRaw);
   return {
-    seed: Number.isFinite(seed) ? seed : 1,
+    // R15：不带 ?seed= 时每次打开都用新种子（原来固定为 1，每局一模一样）
+    seed: Number.isFinite(fixed) ? fixed : freshSeed(),
     fast: q.get('fast') === '1',
     demo: import.meta.env.VITE_DEMO_BAR === '1' && q.get('demo') === '1',
   };

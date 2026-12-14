@@ -115,6 +115,8 @@ export function proposeSwap(
   if (!me.extras.includes(giveCardId) || !target.extras.includes(wantCardId)) {
     return S.bad('ERR_NO_CARD');
   }
+  // R15：拿同一种菜换同一种菜等于没换——拒绝（曾让 bot 无限重复提议卡死）
+  if (giveCardId === wantCardId) return S.bad('ERR_INVALID');
 
   if (target.isHuman) {
     // 发给真人：进 proposals 等「好呀/不用了」；每站至多 1 个 bot→真人提议
@@ -137,6 +139,21 @@ export function proposeSwap(
   // 发给 bot：按性格即时判定（不消耗 rng，用稳定哈希保证确定性）
   if (botAcceptsSwap(state, to, giveCardId, wantCardId)) {
     let s = doSwap(state, actor, to, giveCardId, wantCardId);
+    // R15：记下这笔和它的反向（本站不再提「换回来」，防止 A↔B 来回换打转）
+    s = {
+      ...s,
+      turn: {
+        ...s.turn!,
+        sub: {
+          ...sub,
+          declinedSwaps: [
+            ...sub.declinedSwaps,
+            `${actor}>${to}:${giveCardId}>${wantCardId}`,
+            `${actor}>${to}:${wantCardId}>${giveCardId}`,
+          ],
+        },
+      },
+    };
     s = S.logWith(s, strings.log.swapDone, { name: me.name, item: target.name }, actor);
     return S.ok(s);
   }

@@ -7,6 +7,7 @@ import { cards } from '../data/cards';
 import { gameConfig } from '../config/gameConfig';
 import { strings } from '../data/strings';
 import { initRng, nextRng, shuffle } from './rng';
+import { dedupeRecipeDeck } from './bags';
 import type {
   BotPersonality,
   CardId,
@@ -63,8 +64,18 @@ const freshPlayer = (id: PlayerId, seat: number): Player => ({
 
 export function initGame(options: InitOptions): GameState {
   let rng = initRng(options.seed);
-  const recipes = shuffle(rng, cards.recipes.map((r) => r.id));
-  rng = recipes.rng;
+  // R15：先按食材去重（两张一样的番茄炒蛋只算一道菜），不同的菜洗牌放前面、
+  // 重复的放牌堆底——4 人拿到的菜各不相同，每道菜被发到的机会相等
+  const sig = (id: string) =>
+    [...(cards.recipes.find((r) => r.id === id)?.ingredientIds ?? [id])].sort().join('+');
+  const ordered = dedupeRecipeDeck(cards.recipes.map((r) => r.id), sig);
+  const uniqueCount = new Set(ordered.map(sig)).size;
+  const front = shuffle(rng, ordered.slice(0, uniqueCount));
+  rng = front.rng;
+  const back = shuffle(rng, ordered.slice(uniqueCount));
+  rng = back.rng;
+  const recipeDeck = [...front.items, ...back.items];
+
   const marketPool: CardId[] = [
     ...cards.ingredients.flatMap((i) => Array<string>(4).fill(i.id)),
     ...cards.temptations.flatMap((t) => Array<string>(2).fill(t.id)),
@@ -105,7 +116,8 @@ export function initGame(options: InitOptions): GameState {
     stationIndex: 0,
     turn: null,
     market: { stall, deck },
-    recipeDeck: recipes.items,
+    recipeDeck,
+    bags: {},
     proposals: [],
     parentDialog: null,
     plates: null,

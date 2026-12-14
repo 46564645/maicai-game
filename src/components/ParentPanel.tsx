@@ -40,7 +40,13 @@ import {
   parentLiveAvailable,
 } from '../parent/parentLive';
 import type { ParentTurn } from '../parent/parentLive';
-import { canHangUp, nextOpenTopic, replayForEngine, topicCoverage } from '../parent/topics';
+import {
+  canHangUp,
+  nextOpenTopic,
+  replayForEngine,
+  TOPIC_COUNT,
+  topicCoverage,
+} from '../parent/topics';
 import { speakText, stopVoice } from '../ui/voice';
 import { AnswerModeToggle, ParentComposer, useAnswerMode } from './ParentComposer';
 import { Button } from './Button';
@@ -368,7 +374,12 @@ export function ParentPanel({
       if (liveCtl.current.completing) return;
       liveCtl.current.completing = true;
       liveCtl.current.settleWatch = true;
-      for (const a of replayForEngine(answers)) send({ type: 'PARENT_ANSWER', answer: a });
+      // R15 修：只回放「能让引擎正好停在结算点」的部分——四件都说清就全回放
+      // （2 币）；否则只回放 ①②（1 币，引擎停在「就这样吧」由 settleWatch 收尾）。
+      // 旧版把 ①②③ 都回放，引擎会停在第 4 问，道别后又冒出离线问题。
+      const replay = replayForEngine(answers);
+      const use = replay.length >= TOPIC_COUNT ? replay : replay.slice(0, 2);
+      for (const a of use) send({ type: 'PARENT_ANSWER', answer: a });
     };
 
     const liveAnswer = async (answer: ParentAnswer, displayText: string, hangUp = false) => {
@@ -376,11 +387,11 @@ export function ParentPanel({
       const turns = live.turns + 1;
       const answers = hangUp ? live.answers : [...live.answers, answer];
       const nowCovered = topicCoverage(answers);
-      const ending =
-        hangUp ||
-        nowCovered.every(Boolean) ||
-        turns >= PARENT_FREE_CHAT_TURN_CAP ||
-        turns >= PARENT_MAX_ROUNDS;
+      const capHit = turns >= PARENT_FREE_CHAT_TURN_CAP || turns >= PARENT_MAX_ROUNDS;
+      // 道别：孩子点了「说完啦」、四件都聊到、或说满上限且 ①② 已说清。
+      // 说满上限但 ①② 还没说清 → 不道别，转到图卡问答接着聊（handOff）
+      const ending = hangUp || nowCovered.every(Boolean) || (capHit && canHangUp(nowCovered));
+      const handOff = capHit && !ending;
       const history: ParentTurn[] = [
         { role: 'assistant', content: parentIntro() },
         { role: 'assistant', content: parentQuestionText(questions[0]) },
@@ -426,6 +437,9 @@ export function ParentPanel({
           };
           parentSay(reply, () => setTimeout(fin, 600));
           setTimeout(fin, mode === 'voice' ? 12000 : 1800);
+        } else if (handOff) {
+          parentSay(reply);
+          setTimeout(() => completeLive(answers), 1200);
         } else {
           parentSay(reply);
         }
@@ -628,7 +642,9 @@ function ChatHistory({
   echoes?: Record<number, string>;
 }) {
   const questions = cards.parentStation.questions;
-  const upto = Math.min(d.step, questions.length - 1);
+  // R15 修：停在「就这样 / 继续回答」时 step 已指向下一问——那一问还没问，
+  // 不该提前显示（旧版会多出一问和一个假的「✓ 说清楚了」）
+  const upto = d.offerSettle ? d.step - 1 : Math.min(d.step, questions.length - 1);
   const ref = useRef<HTMLDivElement>(null);
   // 竖屏聊天区限高：每次换问题都滚到最新一条，当前问题永远看得见
   useEffect(() => {
