@@ -8,12 +8,12 @@
  * 平面延到雾程外（径向渐变外缘色 = 深水色，接缝不可见）；水面有
  * 细噪声凹凸；外海点缀玩具小船/浮标，不遮岛。
  */
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { RoundedBox } from '@react-three/drei';
 import { PALETTE, PLASTIC, SCENE, TOY_MAT } from './materials';
 import { foamNoiseTexture, grassMaps, waterNoiseTexture } from './textures';
 import { useAmbient } from './ambient';
+import { Model } from './gltf';
 
 const ISLAND_W = 15.2; // 岛宽（x）
 const ISLAND_D = 11.4; // 岛深（z）
@@ -183,26 +183,18 @@ function boatHeading(th: number): number {
   return Math.atan2(-Math.cos(th) * BOAT_LOOP.rz, -Math.sin(th) * BOAT_LOOP.rx);
 }
 
-/** 玩具小帆船：胡桃壳船体 + 三角帆 + 小旗（外海点缀，R5）。
- *  业主令（2026-11-22）：船要一直动——原地起伏改为沿 BOAT_LOOP
- *  绕岛持续航行、永不停，船头随切线平滑转向；起伏/摇摆保留。
- *  phase = 起始航位角（取原 R2-E8 锚点方位，开局构图不变，见
- *  Island 底部调用处注释）；航位角按 tick 积分（dt 钳 0.5s）。 */
-function ToyBoat({
-  phase,
-  hull,
-  sail,
-  flag,
-}: {
-  phase: number;
-  hull: string;
-  sail: string;
-  flag: string;
-}) {
+/** 外海小帆船（Kenney CC0 boat-sail-a 三色模型，与 12-12 线上版一致）：
+ *  业主令（2026-11-22）：船要一直动——沿 BOAT_LOOP 绕岛持续航行、永不停，
+ *  船头随切线平滑转向，起伏/摇摆保留。phase = 起始航位角；航位角按 tick
+ *  积分（dt 钳 0.5s）。模型船头朝局部 -z，绕 y 转 90° 对齐本航线的 +x 船头。 */
+const BOAT_SCALE = 0.444;
+const BOAT_Y = -0.78; // 模型原点在龙骨底，下沉到吃水线
+
+function ToyBoat({ phase, model }: { phase: number; model: string }) {
   const g = useRef<THREE.Group>(null);
   const ang = useRef(phase);
   const lastT = useRef(-1);
-  const bob = phase * 2.7 + 1.3; // 起伏相位种子（原由锚点坐标派生）
+  const bob = phase * 2.7 + 1.3; // 起伏相位种子
   useAmbient(110, (t) => {
     if (!g.current) return;
     const dt = lastT.current < 0 ? 0 : Math.min(t - lastT.current, 0.5);
@@ -211,7 +203,7 @@ function ToyBoat({
     const th = ang.current;
     g.current.position.set(
       Math.cos(th) * BOAT_LOOP.rx,
-      -0.66 + Math.sin(t * 1.05 + bob) * 0.045,
+      BOAT_Y + Math.sin(t * 1.05 + bob) * 0.045,
       Math.sin(th) * BOAT_LOOP.rz,
     );
     g.current.rotation.y = boatHeading(th);
@@ -221,45 +213,10 @@ function ToyBoat({
   return (
     <group
       ref={g}
-      position={[
-        Math.cos(phase) * BOAT_LOOP.rx,
-        -0.66,
-        Math.sin(phase) * BOAT_LOOP.rz,
-      ]}
+      position={[Math.cos(phase) * BOAT_LOOP.rx, BOAT_Y, Math.sin(phase) * BOAT_LOOP.rz]}
       rotation-y={boatHeading(phase)}
     >
-      {/* 胡桃壳船体：压扁的圆球，上半露出水面 */}
-      <mesh scale={[1.35, 0.5, 0.62]} castShadow={false}>
-        <sphereGeometry args={[0.62, 16, 12]} />
-        <meshPhysicalMaterial color={hull} {...PLASTIC} />
-      </mesh>
-      {/* 船舷上沿一圈浅色 */}
-      <RoundedBox
-        args={[1.5, 0.1, 0.7]}
-        radius={0.05}
-        smoothness={3}
-        position-y={0.16}
-        castShadow={false}
-      >
-        <meshPhysicalMaterial color={PALETTE.cream} {...PLASTIC} />
-      </RoundedBox>
-      {/* 桅杆 + 三角帆 + 小旗 */}
-      <mesh position-y={0.62} castShadow={false}>
-        <cylinderGeometry args={[0.035, 0.045, 0.95, 8]} />
-        <meshPhysicalMaterial color={PALETTE.cream} {...PLASTIC} />
-      </mesh>
-      <mesh position={[0.02, 0.62, 0.03]} rotation-y={Math.PI / 2} castShadow={false}>
-        <circleGeometry args={[0.42, 3]} />
-        <meshPhysicalMaterial color={sail} {...PLASTIC} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh position={[0.34, 0.42, 0.03]} rotation-y={Math.PI / 2} rotation-z={Math.PI}>
-        <circleGeometry args={[0.34, 3]} />
-        <meshPhysicalMaterial color={sail} {...PLASTIC} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh position={[0.1, 1.08, 0.03]} rotation-y={Math.PI / 2}>
-        <circleGeometry args={[0.09, 3]} />
-        <meshBasicMaterial color={flag} side={THREE.DoubleSide} />
-      </mesh>
+      <Model path={model} rotation-y={Math.PI / 2} scale={BOAT_SCALE} shadows={false} />
     </group>
   );
 }
@@ -426,9 +383,12 @@ export function Island({ shadows }: { shadows: boolean }) {
           包围盒 210..288×73..136 ⊆ 自由矩形；蓝船起始 (10.11,−5.31)
           手机包围盒 569..603×91..123 ⊆ 自由矩形；紫船起始
           (−11.32,2.64，原锚点在画外，航行后会绕进画面）。 */}
-      <ToyBoat phase={-2.362} hull={PALETTE.cream} sail={PALETTE.cream} flag={PALETTE.blue} />
-      <ToyBoat phase={-0.526} hull={PALETTE.blue} sail={PALETTE.cream} flag={PALETTE.purple} />
-      <ToyBoat phase={2.889} hull={PALETTE.purple} sail={PALETTE.cream} flag={PALETTE.blue} />
+      {/* GLB 挂起只影响小船本身，不拖住整座岛 */}
+      <Suspense fallback={null}>
+        <ToyBoat phase={-2.362} model="boat-sail-a-cream.glb" />
+        <ToyBoat phase={-0.526} model="boat-sail-a-blue.glb" />
+        <ToyBoat phase={2.889} model="boat-sail-a-purple.glb" />
+      </Suspense>
       <Buoy x={13.5} z={-9.5} c={PALETTE.blue} />
       <Buoy x={-12.5} z={9.5} c={PALETTE.purple} />
     </group>

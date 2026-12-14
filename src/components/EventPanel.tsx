@@ -26,6 +26,8 @@ import {
 import type { WeatherMomentPhase } from '../ui/weatherMoment';
 import type { CardId, Command, GameState } from '../game/types';
 import { CardIcon } from './CardIcon';
+import { DecisionPills } from './DecisionPills';
+import type { DecisionOption } from './DecisionPills';
 import { CardView } from './CardView';
 /* KeyHelp 已删（审计 C5） */
 import { WeatherSpinner } from './WeatherSpinner';
@@ -33,72 +35,10 @@ import { AnimatedContent } from './motion/AnimatedContent';
 import { FadeContent } from './motion/FadeContent';
 import { BlurText } from './BlurText';
 import { Deck } from './cards/Deck';
-import { Hand } from './cards/Hand';
 import { playSparkAt } from './cards/PlaySpark';
 import { PendingChip } from './cards/PendingChip';
-import { PlayableGlow } from './cards/PlayableGlow';
-import { TiltCard } from './cards/TiltCard';
 import { usePending } from './cards/usePending';
-import type { HandItem } from './cards/Hand';
 
-/** 一张选择卡：PlayableGlow + TiltCard 检视 + CardView；点按即打出。
- *  R10D：卡面 tag 位（宝石下/横幅下）给余款预告或「币不够了」；
- *  denying 时整卡 180ms 横摇 + 价格宝石红闪一次。卡永远不禁用——
- *  「可点不可打」由 onPlay 内部判别（买不起 → deny 反馈，不发令）。 */
-function OptionCard({
-  icon,
-  label,
-  price,
-  playable,
-  denying,
-  tag,
-  testid,
-  dataKey,
-  primary,
-  onPlay,
-}: {
-  icon: string;
-  label: string;
-  price?: number;
-  playable: boolean;
-  /** R10D：本卡正在播「钱不够」反馈（摇+闪，类名带计数重播） */
-  denying?: number;
-  /** R10D：卡面小字（余款预告 / 币不够了） */
-  tag?: string;
-  testid: string;
-  dataKey: number;
-  primary: boolean;
-  onPlay: () => void;
-}) {
-  return (
-    <PlayableGlow
-      active={playable}
-      className={
-        (playable ? '' : 'pglow--dim') + (denying ? ' card-deny' : '')
-      }
-      key={denying ?? 0}
-    >
-      <TiltCard
-        glare
-        front={
-          <CardView
-            icon={icon}
-            name={label}
-            price={price}
-            tag={tag}
-            locked={!playable}
-            primary={primary}
-            testid={testid}
-            dataKey={dataKey}
-            ariaLabel={label}
-            speakText={label}
-            onClick={onPlay}
-          />
-        }
-      />
-    </PlayableGlow>
-  );
-}
 
 export function EventPanel({
   state,
@@ -237,46 +177,38 @@ export function EventPanel({
     }
   };
 
-  const spendCard: HandItem = {
-    key: 'opt-spend',
-    name: eventSpendLabel(card),
-    speakText: eventSpendLabel(card),
-    node: (
-      <OptionCard
-        icon="🪙"
-        label={eventSpendLabel(card)}
-        price={price}
-        playable={canSpend && !busy}
-        denying={denyN.opt === 'spend' ? denyN.n : 0}
-        tag={
-          canSpend
-            ? fmt(strings.event.spendPreview, { p: price, n: coinsAfter })
-            : strings.panel.noCoins
-        }
-        testid={canSpend ? 'action-primary' : 'action-1'}
-        dataKey={1}
-        primary={canSpend}
-        onPlay={() => commit('spend')}
-      />
-    ),
-  };
-  const freeCard: HandItem = {
-    key: 'opt-free',
-    name: eventFreeLabel(card),
-    speakText: eventFreeLabel(card),
-    node: (
-      <OptionCard
-        icon="🤲"
-        label={eventFreeLabel(card)}
-        playable={!busy}
-        denying={denyN.opt === 'free' ? denyN.n : 0}
-        testid={canSpend ? 'action-2' : 'action-primary'}
-        dataKey={2}
-        primary={!canSpend}
-        onPlay={() => commit('free')}
-      />
-    ),
-  };
+  /* R12：花不花钱是表态不是物品 → 两颗胶囊（DecisionPills）。
+     余款预告/钱不够挂在胶囊副行；钱不够仍可点 → commit 里走 deny 反馈 */
+  const options: DecisionOption[] = [
+    {
+      key: 'opt-spend',
+      icon: '🪙',
+      label: eventSpendLabel(card),
+      price,
+      note: canSpend
+        ? fmt(strings.event.spendPreview, { p: price, n: coinsAfter })
+        : strings.panel.noCoins,
+      primary: canSpend,
+      locked: !canSpend || busy,
+      denying: denyN.opt === 'spend' ? denyN.n : 0,
+      testid: canSpend ? 'action-primary' : 'action-1',
+      dataKey: 1,
+      speakText: eventSpendLabel(card),
+      onSelect: () => commit('spend'),
+    },
+    {
+      key: 'opt-free',
+      icon: '🤲',
+      label: eventFreeLabel(card),
+      primary: !canSpend,
+      locked: busy,
+      denying: denyN.opt === 'free' ? denyN.n : 0,
+      testid: canSpend ? 'action-2' : 'action-primary',
+      dataKey: 2,
+      speakText: eventFreeLabel(card),
+      onSelect: () => commit('free'),
+    },
+  ];
 
   /* R10E（§2）：大天气卡点掉——相位进 done、世界换天气（Game 侧布景） */
   const dismissWeather = () => {
@@ -443,11 +375,7 @@ export function EventPanel({
                 {echo.text}
               </p>
             )}
-            <Hand
-              className="event-hand"
-              items={[spendCard, freeCard]}
-              ariaLabel={strings.event.choose}
-            />
+            <DecisionPills options={options} ariaLabel={strings.event.choose} />
             {/* 消息减负审计 C5：键盘帮助行删除（统一进指南第 2 页） */}
           </div>
         </>

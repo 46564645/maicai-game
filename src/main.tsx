@@ -15,6 +15,8 @@ import './components/reactbits/reactbits.css';
 import './components/reactbits/GradientText.css';
 import './demo/demo.css';
 import './App.css';
+// 12-12 线上版的 UI 溢出修复 + 决策去卡片化（最后引入，覆盖优先级同线上）
+import './theme/ui-fixes.css';
 
 initSplash();
 

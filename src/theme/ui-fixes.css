@@ -1,0 +1,1088 @@
+/* ==========================================================================
+   ui-fixes.css —— 移植自 12-12 线上版 assets/ui-overflow-fix.css（?v=20261212-7）
+   该文件当时直接加在打包产物里，源码分支里没有；这里原样移植进源码并在
+   main.tsx 最后引入（覆盖优先级与线上一致）。内容包括：UI 溢出修复、
+   三档光学模糊、以及「非物品决策去卡片化」——公交车票 / 一起买邀请 /
+   随机事件改为胶囊按钮与选项条。
+   R12 品牌色板适配：旧橙 #ff8a3d/#d6531a/rgba(255,107,44) → 品牌色变量；
+   旧深棕字 → 墨蓝；主色已改为黄，原「主色底白字」改墨蓝字（白字在黄上 1.7:1）。
+   挂绳选角（.lanyard-*）/ 开场 3D 背景（.opening-backdrop*）两段规则对应的
+   组件源码已缺失，规则保留但当前不会命中。
+   ========================================================================== */
+
+/* ==========================================================================
+   UI Overflow & Visual Polish Fixes (Let's Go Shopping)
+   温暖奶油桌游视觉风格：全面修复截屏中的 UI 溢出、去除黑色与反光、美化首页与选角卡
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   A. 启动缓冲页与旋转圆环：去除文字内圈绿线，金色硬币居中柔光
+   -------------------------------------------------------------------------- */
+.circular-text__line {
+  display: none !important;
+  border: 0 !important;
+}
+
+.splash-circular .circular-text__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-coin--img {
+  width: clamp(92px, 22vh, 136px);
+  height: clamp(92px, 22vh, 136px);
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* --------------------------------------------------------------------------
+   B. 彻底去除卡片、角色卡、按钮上的黑色与反光层（无黑底、无金属/全息眩光）
+   -------------------------------------------------------------------------- */
+.tc-glare,
+.tc-foil,
+.specular-pill__light {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 选角色页整体美化：温暖奶油白大圆角卡片，柔和暖橘高亮，零黑色与反光 */
+.intro-shell[data-testid="screen-characters"] .intro-title {
+  color: var(--color-ink);
+  /* R12：48px 在 720px 栏宽里差一点放不下一行 → 收到 42px，折行时两行均分 */
+  font-size: min(var(--font-size-xxl), 2.625rem);
+  text-wrap: balance;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
+}
+
+.intro-shell[data-testid="screen-characters"] .char-grid {
+  gap: var(--space-4);
+}
+
+.intro-shell[data-testid="screen-characters"] .char-grid .card-view {
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%) !important;
+  border: 2px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-line)) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 24px rgba(130, 88, 42, 0.1), 0 2px 6px rgba(130, 88, 42, 0.06) !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease,
+              box-shadow 0.24s ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intro-shell[data-testid="screen-characters"] .char-grid .card-view:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 16px 32px rgba(224, 154, 20, 0.18), 0 4px 10px rgba(130, 88, 42, 0.08) !important;
+  }
+}
+
+.intro-shell[data-testid="screen-characters"] .char-grid .card-view:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 3px;
+}
+
+/* 首页（开场页）美化：柔和绘本感与温暖层次。
+   R12：只作用于选角页——开场页标题是渐变字（background-clip:text），
+   白色光晕叠上去会把渐变冲淡 */
+.intro-shell[data-testid="screen-characters"] .intro-title {
+  color: var(--color-ink);
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.8);
+}
+
+.intro-shell > .btn,
+.intro-actions .btn--primary {
+  box-shadow: 0 4px 0 var(--color-primary-deep), 0 10px 22px rgba(224, 154, 20, 0.26);
+}
+
+/* 个人角色名片卡：保持明亮暖白渐变，无黑色边框/反光 */
+.pc-card {
+  background: linear-gradient(180deg, #fff9f0 0%, #ffffff 68%) !important;
+  border: 2px solid color-mix(in srgb, var(--color-primary) 26%, var(--color-line)) !important;
+  box-shadow: 0 14px 32px rgba(130, 88, 42, 0.14), inset 0 1px 0 #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   C. 名片掉落（Lanyard）：统一使用游戏暖奶油→浅蓝背景，且弹完不再上移
+   -------------------------------------------------------------------------- */
+.lanyard-overlay {
+  background:
+    radial-gradient(120% 90% at 50% 24%, #ffffff 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #fff6ec 0%, #d9ecf5 100%) !important;
+  transition: opacity 0.28s ease !important;
+}
+
+.lanyard-overlay--out {
+  transform: none !important;
+  opacity: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   D. 截屏 UI 溢出专项修复
+   -------------------------------------------------------------------------- */
+
+/* D1. 语言切换胶囊（中文 | EN）：修复橙色圆块溢出上边缘与右边缘 */
+.lang-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  border: 2px solid var(--color-line-strong) !important;
+  border-radius: 999px !important;
+  background: var(--gradient-card) !important;
+  box-shadow: var(--shadow-md), var(--inset-light) !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+
+.lang-toggle .rubber-segment__thumb {
+  display: none !important;
+}
+
+.lang-toggle .lang-toggle-seg {
+  min-width: 48px !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease !important;
+}
+
+.lang-toggle .lang-toggle-seg.rubber-segment__item--on,
+.lang-toggle .lang-toggle-seg--on {
+  background: var(--gradient-primary) !important;
+  color: var(--color-ink) !important;
+  box-shadow: 0 2px 6px rgba(224, 154, 20, 0.3) !important;
+}
+
+/* D2. 玩家卡（Zip / Tag / Steady）：修复 8 颗硬币圆点冲出卡片右边框 */
+.bot-card {
+  overflow: hidden;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+.bot-card-info {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bot-card .coins-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+/* R12：人物卡金币点永远一行（与棋盘其它 bot 金币显示统一为最多 5 点）——12-12 版允许折行，窄栏里会排成「7 + 1」
+   两行、数字掉到第三行。改为：点数格随栏宽等分缩小（最大 11px），
+   数字紧跟在同一行；栏宽实在太窄（≤ 70px）时点让位，
+   只留「金币 + 数字」——数字一直在（R1-E4：点只是辅助）。 */
+.bot-card .bot-card-body {
+  container-type: inline-size;
+  width: 100%;
+}
+.bot-card .bot-card-coins {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.bot-card .coin-dots {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 63px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+.bot-card .coin-dot {
+  width: 100%;
+  max-width: 11px;
+  height: auto;
+  aspect-ratio: 1;
+  border-width: 1px;
+}
+.bot-card .bot-coin-num,
+.bot-card .bot-lap-gain {
+  flex: none;
+}
+@container (max-width: 70px) {
+  .bot-card .coin-dots {
+    display: none;
+  }
+  .bot-card .bot-coin-num::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    vertical-align: -2px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #ffe7a8 0 18%, var(--brand-sun) 50%, #e7a42a 100%);
+  }
+}
+
+/* D3. 顶部回合/站点进度条（.lap-card）：修复高亮方块压在下方 Sprout 胶囊上 */
+.lap-card {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.lap-card .prog {
+  margin: 4px 0 14px !important;
+  padding: 4px 2px !important;
+  gap: 8px !important;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.lap-card .stop-pips {
+  gap: 3px;
+  padding: 2px 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.lap-card .lap-card-order {
+  gap: 8px !important;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   E. 通用响应式防溢出（手机横屏抽屉、集市手牌、侧栏、悬浮标签、卡牌）
+   -------------------------------------------------------------------------- */
+.app-shell--phone-land > .popup-backdrop > .popup {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  box-sizing: border-box;
+}
+
+.app-shell--phone-land > .popup-backdrop > .popup > .popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-shell--phone-land > .popup-backdrop > .popup > .popup-body::-webkit-scrollbar {
+  display: none;
+}
+
+.popup-head {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.popup-title {
+  overflow-wrap: break-word;
+  line-height: 1.2;
+}
+
+.popup-close,
+.popup-coin-badge {
+  flex-shrink: 0;
+}
+
+.game-screen--phone-land .phone-float-stack {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.game-screen--phone-land .phone-market-float .stall-hand {
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding-top: 22px;
+  padding-bottom: 10px;
+  padding-inline: var(--space-2);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.game-screen--phone-land .phone-market-float .stall-hand::-webkit-scrollbar {
+  display: none;
+}
+
+.game-screen--phone-land .phone-market-float .stall-hand .hand-item {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+}
+
+.game-screen--phone-land .panel-selected-line {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.think-bubble--phone,
+.hand-tag,
+.deck-hint,
+.meta-tip {
+  max-width: min(240px, calc(100vw - 24px));
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+@media (min-width: 1024px) {
+  .drop-zone {
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+}
+
+.card-view-banner .card-view-name,
+.game-screen--phone-land .card-view-name,
+.deck .card-view-name,
+.event-weather .card-view-name,
+.event-story-art .card-view-name {
+  overflow-wrap: break-word;
+}
+
+/* --------------------------------------------------------------------------
+   F. 四张顶部垂落工牌选角界面（直接悬浮在活动 3D 天空小岛前方，零背景硬切）
+   -------------------------------------------------------------------------- */
+.intro-shell--lanyards {
+  justify-content: flex-start !important;
+  padding-top: 0 !important;
+  background: transparent !important;
+  width: 100%;
+  max-width: 1080px;
+}
+
+.intro-shell--lanyards > div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.char-lanyards {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(14px, 2.8vw, 34px);
+  width: 100%;
+  padding: 0 var(--space-3) var(--space-3);
+  box-sizing: border-box;
+  margin-top: calc(-1 * var(--space-5));
+}
+
+.lanyard-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform-origin: top center;
+  flex: 0 1 196px;
+  min-width: 0;
+  animation:
+    lanyard-drop-in 0.78s cubic-bezier(0.22, 1.24, 0.36, 1) calc(var(--idx, 0) * 90ms) both,
+    lanyard-sway 4.4s ease-in-out calc(0.85s + var(--idx, 0) * 0.55s) infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, filter 0.3s ease;
+}
+
+.lanyard-pick__strap {
+  display: block;
+  width: 16px;
+  height: calc(clamp(54px, 11vh, 108px) + var(--strap-drop, 0px));
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0 4px,
+      rgba(0, 0, 0, 0.04) 4px 8px
+    ),
+    var(--strap-color, var(--brand-coral));
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 4px 10px rgba(90, 56, 24, 0.16);
+}
+
+.lanyard-pick__clip {
+  display: block;
+  width: 24px;
+  height: 15px;
+  margin-top: -4px;
+  margin-bottom: -10px;
+  z-index: 2;
+  border-radius: 7px 7px 5px 5px;
+  background: linear-gradient(180deg, #ffe299 0%, #f0b94a 55%, #d69828 100%);
+  border: 1.5px solid #c2851c;
+  box-shadow: 0 3px 6px rgba(120, 74, 14, 0.24);
+}
+
+.lanyard-pick__card {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff9f0;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 14px 30px rgba(84, 62, 34, 0.18),
+    0 3px 8px rgba(84, 62, 34, 0.1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.25s ease;
+}
+
+.lanyard-pick__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 512 / 720;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.lanyard-pick__num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-ink);
+  background: var(--strap-color, var(--brand-coral));
+  box-shadow: 0 2px 6px rgba(84, 62, 34, 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .char-lanyards:not(.char-lanyards--picked) .lanyard-pick:hover {
+    animation-play-state: paused;
+    z-index: 5;
+  }
+  .char-lanyards:not(.char-lanyards--picked) .lanyard-pick:hover .lanyard-pick__card {
+    transform: translateY(-6px) scale(1.045);
+    border-color: var(--strap-color, var(--brand-coral));
+    box-shadow:
+      0 22px 40px rgba(84, 62, 34, 0.22),
+      0 0 0 4px color-mix(in srgb, var(--strap-color, var(--brand-coral)) 28%, transparent);
+  }
+}
+
+.lanyard-pick:focus-visible .lanyard-pick__card {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+/* 选中态：当前工牌定格放大并泛起暖光，其余三张顺着挂绳轻盈收回顶部 */
+.lanyard-pick--chosen {
+  animation: none !important;
+  z-index: 8;
+  transform: translateY(10px) scale(1.08) !important;
+}
+
+.lanyard-pick--chosen .lanyard-pick__card {
+  border-color: var(--strap-color, var(--brand-coral));
+  box-shadow:
+    0 24px 48px rgba(84, 62, 34, 0.26),
+    0 0 0 6px color-mix(in srgb, var(--strap-color, var(--brand-coral)) 34%, transparent);
+}
+
+.lanyard-pick--away {
+  animation: none !important;
+  transform: translateY(-115%) scale(0.92) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.char-lanyards-title {
+  margin-top: var(--space-3);
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(84, 62, 34, 0.1);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.char-lanyards-title--hide {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@keyframes lanyard-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-120%) rotate(-3deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(8px) rotate(1.2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes lanyard-sway {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lanyard-pick {
+    animation: none !important;
+  }
+}
+
+/* 手机横屏 / 矮屏自适应：缩短挂绳并缩小卡宽，4 张工牌完整一排展示不溢出 */
+.app-shell--phone-land .char-lanyards {
+  gap: 12px;
+  margin-top: calc(-1 * var(--space-3));
+}
+@media (max-height: 500px) {
+  .char-lanyards {
+    gap: 12px;
+    margin-top: calc(-1 * var(--space-3));
+  }
+  .lanyard-pick {
+    flex: 0 1 136px;
+  }
+  .lanyard-pick__strap {
+    width: 12px;
+    height: calc(26px + var(--strap-drop, 0px) * 0.45);
+  }
+}
+
+.app-shell--phone-land .lanyard-pick {
+  flex: 0 1 132px;
+}
+
+.app-shell--phone-land .lanyard-pick__strap {
+  width: 12px;
+  height: calc(24px + var(--strap-drop, 0px) * 0.45);
+}
+
+.app-shell--phone-land .lanyard-pick__card {
+  border-radius: 16px;
+}
+
+.app-shell--phone-land .char-lanyards-title {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+/* 兼容：保留单张 Lanyard 兜底时也使用半透明轻雾面，不再盖死动态天空 */
+.lanyard-overlay {
+  background: rgba(255, 250, 242, 0.24) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* OpeningBackdrop 本身平滑过渡 */
+.opening-backdrop {
+  transition: opacity 0.72s ease !important;
+}
+
+/* Review 修复：1) 挂绳上端向上延伸盖住外层 padding，确保 100% 从屏幕最顶边垂落不悬空 */
+.lanyard-pick__strap {
+  margin-top: -48px;
+  padding-top: 48px;
+  box-sizing: content-box;
+}
+
+/* Review 修复：2) 取消 opening-backdrop 退场时的上移，改为原地柔和淡出无缝衔接棋盘 */
+.opening-backdrop.opening-backdrop--leave {
+  transform: none !important;
+  opacity: 0 !important;
+  transition: opacity 0.6s ease !important;
+}
+
+/* ==========================================================================
+   Review Polish (v4): 挂孔像素级穿孔对齐 + 绳卡一体防错位 + 去重影角标 + 精致底部浮签
+   ========================================================================== */
+
+/* 1. 隐藏遮挡工牌左上角装饰圆点的数字角标（键盘 1-4 快捷键照常有效） */
+.lanyard-pick__num {
+  display: none !important;
+}
+
+/* 2. 绳子、金属扣环、工牌孔槽三者像素级精准穿孔一体对齐 */
+.lanyard-pick {
+  position: relative;
+}
+
+.lanyard-pick__strap {
+  width: 14px !important;
+  margin-top: -56px !important;
+  padding-top: 56px !important;
+  margin-bottom: -6px !important;
+  position: relative;
+  z-index: 1;
+  border-radius: 0 !important;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.25), 0 4px 10px rgba(72, 54, 28, 0.14);
+}
+
+/* 金属穿孔扣：精准从卡片顶部垂入 5%~7.4% 处的挂孔正中央（无间隙、不错位） */
+.lanyard-pick__clip {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 18px !important;
+  height: 26px !important;
+  margin-top: -2px !important;
+  margin-bottom: -18px !important;
+  border-radius: 6px 6px 8px 8px !important;
+  background: linear-gradient(180deg, #ffe9a8 0%, #f3bc4e 52%, #d49424 100%) !important;
+  border: 1.5px solid #ba7c14 !important;
+  box-shadow: 0 3px 6px rgba(105, 64, 12, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.7) !important;
+}
+
+/* 扣环下端小金属舌，精准压住孔槽中点 */
+.lanyard-pick__clip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b87a14;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+
+.lanyard-pick__card {
+  position: relative;
+  z-index: 2;
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    0 12px 26px rgba(52, 82, 114, 0.16),
+    0 3px 8px rgba(84, 62, 34, 0.08) !important;
+}
+
+/* 3. Hover 时整组（绳 + 扣 + 卡）同步轻柔上扬，卡片绝不与扣环/绳子错位 */
+@media (hover: hover) and (pointer: fine) {
+  .char-lanyards:not(.char-lanyards--picked) .lanyard-pick:hover {
+    animation-play-state: paused;
+    transform: translateY(-6px) scale(1.03) !important;
+    z-index: 5;
+  }
+  .char-lanyards:not(.char-lanyards--picked) .lanyard-pick:hover .lanyard-pick__card {
+    transform: none !important;
+    border-color: var(--strap-color, var(--brand-coral)) !important;
+    box-shadow:
+      0 20px 36px rgba(52, 82, 114, 0.2),
+      0 0 0 3.5px color-mix(in srgb, var(--strap-color, var(--brand-coral)) 30%, transparent) !important;
+  }
+}
+
+/* 4. 底部标题美化：轻盈克制的绘本风奶油小浮签，取消厚重发灰大白条 */
+.char-lanyards-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  margin-top: clamp(18px, 3vh, 30px) !important;
+  padding: 9px 24px !important;
+  font-size: clamp(17px, 2vw, 22px) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  color: var(--color-ink) !important;
+  background: rgba(255, 251, 245, 0.9) !important;
+  border: 2px solid rgba(255, 255, 255, 0.98) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 22px rgba(34, 92, 140, 0.14), inset 0 1px 0 #ffffff !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-shadow: none !important;
+}
+
+.char-lanyards-title::before,
+.char-lanyards-title::after {
+  content: "✦";
+  font-size: 0.8em;
+  color: var(--brand-coral);
+  line-height: 1;
+}
+
+/* 手机横屏同步微调穿孔扣尺寸 */
+.app-shell--phone-land .lanyard-pick__strap {
+  width: 11px !important;
+}
+@media (max-height: 500px) {
+  .lanyard-pick__strap {
+    width: 11px !important;
+  }
+  .lanyard-pick__clip {
+    width: 14px !important;
+    height: 20px !important;
+    margin-bottom: -14px !important;
+  }
+}
+
+.app-shell--phone-land .lanyard-pick__clip {
+  width: 14px !important;
+  height: 20px !important;
+  margin-bottom: -14px !important;
+}
+
+.app-shell--phone-land .char-lanyards-title {
+  margin-top: 10px !important;
+  padding: 6px 18px !important;
+  font-size: 15px !important;
+}
+
+/* ==========================================================================
+   Global Storybook UI Polish (v5):
+   丝滑转场入场 + 全站通透暖奶油毛玻璃 HUD + 去除生硬黑框与暗沉墨底 + 软糖果按钮手感
+   ========================================================================== */
+
+:root {
+  /* 弹窗顶部胶囊去暗沉墨底，改为阳光暖奶油玻璃胶囊 */
+  --stage-pill-bg: rgba(255, 251, 245, 0.94);
+  --stage-pill-fg: var(--color-ink);
+  --stage-blur: 10px;
+}
+
+/* 1. 棋盘主界面丝滑渐显入场（配合 OpeningBackdrop 600ms 原地淡出） */
+.game-screen {
+  animation: game-screen-smooth-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes game-screen-smooth-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* 2. HUD 卡片统一升级为通透暖奶油毛玻璃质感（让底下 3D 蓝海绿岛柔和透光） */
+.bot-card,
+.lap-card,
+.game-bottom {
+  background: rgba(255, 251, 245, 0.88) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 10px 26px rgba(42, 82, 122, 0.12),
+    0 2px 6px rgba(84, 62, 34, 0.06),
+    inset 0 1px 0 #ffffff !important;
+}
+
+/* 3. 去除 HUD 与进度条上生硬的粗黑描边，改用柔和暖橘/暖金高亮 */
+.bot-card--thinking {
+  border-color: var(--color-primary) !important;
+}
+
+.bot-card--thinking::after {
+  border-radius: 22px !important;
+  box-shadow: 0 0 0 3px rgba(224, 154, 20, 0.38), 0 0 18px rgba(255, 180, 60, 0.45) !important;
+}
+
+.lap-dot--now {
+  border-color: var(--color-primary) !important;
+  background: var(--color-accent-yellow) !important;
+  box-shadow: 0 0 0 3px rgba(224, 154, 20, 0.28) !important;
+}
+
+.pip-glider {
+  box-shadow: 0 0 0 2px rgba(224, 154, 20, 0.72) !important;
+}
+
+.order-chip {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1.5px solid rgba(224, 210, 194, 0.9) !important;
+  box-shadow: 0 2px 6px rgba(84, 62, 34, 0.06);
+}
+
+.order-chip--now,
+.order-chip[aria-current="true"] {
+  border-color: var(--color-primary) !important;
+  background: #fff5ea !important;
+  box-shadow: 0 0 0 3px rgba(224, 154, 20, 0.22) !important;
+}
+
+/* 4. 弹窗头部胶囊与面板：通透干净、柔和圆润 */
+.popup-head {
+  border: 2px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 8px 22px rgba(42, 82, 122, 0.14), inset 0 1px 0 #ffffff !important;
+}
+
+.popup .wallet-grid,
+.popup .help-lines,
+.popup .guide-page {
+  border-radius: 22px !important;
+  border: 2px solid rgba(255, 255, 255, 0.95) !important;
+  background: rgba(255, 252, 247, 0.96) !important;
+  box-shadow: 0 14px 34px rgba(42, 82, 122, 0.15), inset 0 1px 0 #ffffff !important;
+}
+
+/* 5. 主按钮统一升级为圆润柔和的糖果立体手感 */
+.btn--primary {
+  box-shadow: 0 4px 0 var(--color-primary-lo), 0 8px 18px rgba(224, 154, 20, 0.26) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease !important;
+}
+
+.btn--primary:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 var(--color-primary-lo), 0 4px 10px rgba(224, 154, 20, 0.2) !important;
+}
+
+/* 6. 顶部栏操作按钮（Guide / Wallet 等）同样通透毛玻璃化 */
+.game-topbar-actions .btn:not(.btn--primary) {
+  background: rgba(255, 251, 245, 0.9) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 6px 16px rgba(42, 82, 122, 0.12) !important;
+}
+
+/* 7. 首页开场统计卡与标题视觉精修 */
+.intro-shell[data-testid="screen-intro"] .stat-card {
+  background: rgba(255, 251, 245, 0.88) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 24px rgba(42, 82, 122, 0.11), inset 0 1px 0 #ffffff !important;
+}
+
+/* ==========================================================================
+   Frameless & Unclipped Polish (v6):
+   1) 去掉四周大白框（.board3d 真正 100% 全屏铺满）
+   2) 去掉 Go to this stop 外面的长条白框（.board3d-overlay 透明无框）
+   3) 底部栏收紧为居中紧凑悬浮胶囊，去掉拉满整行的空白大条
+   4) 修复事件选择卡 & Buy/All done 按钮底边被裁切问题，去掉卡片粗黑框
+   ========================================================================== */
+
+/* 1. Go to this stop 外面的约束白框彻底去掉：按钮直接干净悬浮在棋盘上 */
+.board3d-overlay {
+  width: auto !important;
+  max-width: min(94vw, 42rem) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 2. 底部玩家条收成贴合内容的紧凑居中胶囊，去掉右侧大段空白色约束框 */
+.game-bottom {
+  justify-self: center !important;
+  align-self: end !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  gap: 10px !important;
+}
+
+/* 3. 事件选择卡 & 弹窗底部留足呼吸空间，绝不削平旋转卡片底边与按钮立体底边 */
+.popup-body {
+  padding-bottom: 18px !important;
+}
+
+.event-hand,
+.choice-hand {
+  padding-bottom: 24px !important;
+  overflow: visible !important;
+}
+
+.event-hand .card-view,
+.choice-hand .card-view {
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    0 12px 26px rgba(42, 82, 122, 0.16),
+    0 3px 8px rgba(84, 62, 34, 0.08) !important;
+}
+
+/* 4. Buy / All done 所在底部操作行留足底部空间，不再裁切按钮圆角和立体阴影 */
+.panel-foot {
+  padding-bottom: 12px !important;
+  overflow: visible !important;
+}
+
+.drop-row,
+.panel-actions {
+  padding-bottom: 6px !important;
+  overflow: visible !important;
+}
+
+/* ==========================================================================
+   v7: 去除非物品场景的卡片选择（车票/买雪糕/事件/家长/反思） + 全局自然模糊体系
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 统一全局三层自然光学毛玻璃（通透明亮，彻底告别发灰发暗的浑浊遮罩）
+   -------------------------------------------------------------------------- */
+:root {
+  --blur-ambient: 6px;
+  --blur-backdrop: 10px;
+  --blur-surface: 14px;
+  --stage-blur: var(--blur-backdrop);
+  --color-backdrop: rgba(255, 250, 244, 0.32);
+}
+
+/* Level 1: 环境微景深（开场背景 & 棋盘微景深带） */
+.opening-backdrop-blur {
+  backdrop-filter: blur(var(--blur-ambient)) saturate(1.08) !important;
+  -webkit-backdrop-filter: blur(var(--blur-ambient)) saturate(1.08) !important;
+}
+
+.board3d-lens-band {
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+/* Level 2: 浮层全屏景深遮罩（弹窗、聚光、手机浮层、名片）统一柔焦不发灰 */
+.popup-backdrop,
+.spotlight-veil,
+.lanyard-overlay {
+  background: var(--color-backdrop) !important;
+  backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+  -webkit-backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+}
+
+.phone-market-float::before,
+.phone-weather-float::before {
+  background: var(--color-backdrop) !important;
+  backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+  -webkit-backdrop-filter: blur(var(--blur-backdrop)) saturate(1.14) !important;
+}
+
+/* Level 3: 前景悬浮玻璃元素统一通透细腻度 */
+.bot-card,
+.lap-card,
+.game-bottom,
+.popup-head,
+.stall-guide,
+.board-await,
+.char-lanyards-title,
+.game-topbar-actions .btn:not(.btn--primary),
+.intro-shell[data-testid="screen-intro"] .stat-card {
+  backdrop-filter: blur(var(--blur-surface)) saturate(1.18) !important;
+  -webkit-backdrop-filter: blur(var(--blur-surface)) saturate(1.18) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2–4. 公交站 / 买雪糕邀请 / 随机事件的「去卡片化」已由组件 DecisionPills
+        （src/components/DecisionPills.tsx + decisionPills.css）直接实现，
+        不再靠覆盖卡片样式。
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   5. AI 家长站（.parent-fan）与结尾反思（.reflection-hand）：改为平铺选项胶囊网格
+   -------------------------------------------------------------------------- */
+.parent-fan,
+.reflection-hand {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  padding: 8px 0 12px !important;
+  width: 100% !important;
+  max-width: 720px !important;
+}
+
+.parent-fan .hand-item,
+.reflection-hand .hand-item {
+  width: auto !important;
+  height: auto !important;
+  flex: 1 1 200px !important;
+  max-width: 280px !important;
+  margin-left: 0 !important;
+  transform: none !important;
+}
+
+.parent-fan .hand-item:hover,
+.parent-fan .hand-item--sel,
+.reflection-hand .hand-item:hover,
+.reflection-hand .hand-item--sel {
+  transform: translateY(-2px) !important;
+}
+
+.parent-fan .hand-tag,
+.reflection-hand .hand-tag {
+  display: none !important;
+}
+
+.parent-fan .card-view,
+.reflection-hand .card-view {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 58px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 10px 16px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 252, 247, 0.94) !important;
+  border: 2px solid rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 8px 18px rgba(42, 82, 122, 0.12), inset 0 1px 0 #ffffff !important;
+  text-align: left !important;
+}
+
+.parent-fan .card-view-art,
+.reflection-hand .card-view-art {
+  flex: none !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.parent-fan .card-view-icon,
+.reflection-hand .card-view-icon {
+  font-size: 24px !important;
+}
+
+.parent-fan .card-view-board,
+.reflection-hand .card-view-board {
+  padding: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  align-items: flex-start !important;
+}
+
+.parent-fan .card-view-name,
+.reflection-hand .card-view-name {
+  text-align: left !important;
+  font-size: 15px !important;
+  line-height: 1.28 !important;
+}

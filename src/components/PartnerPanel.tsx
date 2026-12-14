@@ -19,9 +19,11 @@ import { fmt } from '../game/stations/shared';
 import { botPersonalityLabel, cardName, inviteFaceTag, inviteSplitNote, inviteText, playerDisplayName } from '../i18n/cardText';
 import type { CardId, Command, GameState, PlayerId } from '../game/types';
 import { Button } from './Button';
+import { DecisionPills } from './DecisionPills';
+import type { DecisionOption } from './DecisionPills';
+import { denyCoinGlow } from '../ui/hudNudge';
 import { CardView } from './CardView';
 import { Hand } from './cards/Hand';
-import { PlayableGlow } from './cards/PlayableGlow';
 import { TiltCard } from './cards/TiltCard';
 import type { HandItem } from './cards/Hand';
 
@@ -64,51 +66,6 @@ function PickCard({
   );
 }
 
-/** 回应选择卡（邀请/通用二选）：PlayableGlow + TiltCard + CardView */
-function ChoiceCard({
-  icon,
-  label,
-  price,
-  playable,
-  testid,
-  dataKey,
-  primary,
-  speakText,
-  onPlay,
-}: {
-  icon: string;
-  label: string;
-  price?: number;
-  playable: boolean;
-  testid: string;
-  dataKey: number;
-  primary: boolean;
-  speakText?: string;
-  onPlay: () => void;
-}) {
-  return (
-    <PlayableGlow active={playable} className={playable ? '' : 'pglow--dim'}>
-      <TiltCard
-        glare
-        front={
-          <CardView
-            icon={icon}
-            name={label}
-            price={price}
-            disabled={!playable}
-            locked={!playable}
-            primary={primary}
-            testid={testid}
-            dataKey={dataKey}
-            ariaLabel={label}
-            speakText={speakText}
-            onClick={onPlay}
-          />
-        }
-      />
-    </PlayableGlow>
-  );
-}
 
 export function PartnerPanel({
   state,
@@ -125,45 +82,44 @@ export function PartnerPanel({
 
   const [giveIdx, setGiveIdx] = useState<number | null>(null);
   const [want, setWant] = useState<{ to: PlayerId; idx: number } | null>(null);
+  const [denyN, setDenyN] = useState(0);
 
   /* —— 邀请卡回应：邀请卡 + 「好呀/不用了」两张选择卡 —— */
   if (pd.kind === 'inviteResponse' && invite && sub?.kind === 'partner') {
     const canJoin = me.coins >= invite.eachCost;
     const joined = sub.inviteAccepted.length;
-    const choiceItems: HandItem[] = [
+    /* R12：「好呀 / 不用了」是表态不是物品 → 胶囊按钮（DecisionPills），
+       不再是两张要拿起来打出去的选择卡 */
+    const choiceOptions: DecisionOption[] = [
       {
         key: 'accept',
-        node: (
-          <ChoiceCard
-            icon="👍"
-            label={strings.buttons.agree}
-            price={invite.eachCost}
-            playable={canJoin}
-            testid="action-primary"
-            dataKey={1}
-            primary
-            speakText={`${strings.buttons.agree}, ${inviteText(invite)}`}
-            onPlay={() =>
-              send({ type: 'RESPOND_INVITE', proposalId: pd.proposalId, accept: true })
-            }
-          />
-        ),
+        icon: '👍',
+        label: strings.buttons.agree,
+        price: invite.eachCost,
+        note: canJoin ? undefined : strings.panel.noCoins,
+        primary: true,
+        locked: !canJoin,
+        denying: denyN,
+        testid: 'action-primary',
+        dataKey: 1,
+        speakText: `${strings.buttons.agree}, ${inviteText(invite)}`,
+        onSelect: () => {
+          if (!canJoin) {
+            setDenyN((n) => n + 1);
+            denyCoinGlow();
+            return;
+          }
+          send({ type: 'RESPOND_INVITE', proposalId: pd.proposalId, accept: true });
+        },
       },
       {
         key: 'decline',
-        node: (
-          <ChoiceCard
-            icon="👋"
-            label={strings.buttons.decline}
-            playable
-            testid="action-2"
-            dataKey={2}
-            primary={false}
-            onPlay={() =>
-              send({ type: 'RESPOND_INVITE', proposalId: pd.proposalId, accept: false })
-            }
-          />
-        ),
+        icon: '👋',
+        label: strings.buttons.decline,
+        testid: 'action-2',
+        dataKey: 2,
+        onSelect: () =>
+          send({ type: 'RESPOND_INVITE', proposalId: pd.proposalId, accept: false }),
       },
     ];
     return (
@@ -191,14 +147,7 @@ export function PartnerPanel({
           <p className="panel-text invite-split-note">{inviteSplitNote(invite)}</p>
         </div>
         <div className="panel-foot">
-          <Hand
-            className="choice-hand"
-            items={choiceItems}
-            ariaLabel={inviteText(invite)}
-          />
-          {!canJoin && (
-            <p className="panel-text panel-selected">{strings.panel.noCoins}</p>
-          )}
+          <DecisionPills options={choiceOptions} ariaLabel={inviteText(invite)} />
         </div>
       </div>
     );

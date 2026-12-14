@@ -64,6 +64,10 @@ const MODEL_FILES = [
   'stall-red.glb',
   'table-round.glb',
   'van.glb',
+  // 外海小帆船（Island.tsx ToyBoat）
+  'boat-sail-a-cream.glb',
+  'boat-sail-a-blue.glb',
+  'boat-sail-a-purple.glb',
 ];
 
 const ENV_URL = './env/spruit_sunrise_512.hdr';
