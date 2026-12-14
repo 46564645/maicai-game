@@ -22,6 +22,19 @@ const FADE_MS = 520; // 与 index.html 收页过渡（transform 0.52s）同长
 let inited = false;
 let removed = false;
 let unsubscribe: (() => void) | null = null;
+const outListeners = new Set<() => void>();
+
+/** R13.3：缓冲页开始收场时回调（已收/页面没有缓冲页则立即回调）。
+ *  标题页撤掉后选角页紧接缓冲页——挂绳的「从上方垂下」要等缓冲页
+ *  让开再开始，不然孩子看不到。返回取消订阅函数 */
+export function onSplashOut(cb: () => void): () => void {
+  if (removed || !document.getElementById('app-splash')) {
+    cb();
+    return () => {};
+  }
+  outListeners.add(cb);
+  return () => outListeners.delete(cb);
+}
 
 const ERROR_TEXT: Record<BootErrorKind, string> = {
   fail: "Oops! Something didn't load. Check the internet, then try again.",
@@ -44,6 +57,8 @@ function render(s: BootSnapshot, el: HTMLElement, r: Refs): void {
     removed = true;
     el.classList.add('splash--out');
     window.setTimeout(() => el.remove(), FADE_MS);
+    outListeners.forEach((fn) => fn());
+    outListeners.clear();
     unsubscribe?.();
     return;
   }

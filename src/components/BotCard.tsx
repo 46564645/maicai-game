@@ -12,11 +12,10 @@ import { fmt } from '../game/stations/shared';
 import { playerDisplayName } from '../i18n/cardText';
 import type { CardId, Player, PlayerId } from '../game/types';
 import { CardIcon } from './CardIcon';
-import { CoinDots } from './CoinDots';
-import { CountUp } from './bits/CountUp';
 import { cardArtFor } from './cards/cardArt';
 import { StatusMark } from './StatusMark';
 import { SpotlightLayer } from './reactbits/SpotlightCard';
+import { withEmoji } from '../ui/emoji';
 
 function cardIcon(id: CardId): string {
   return (
@@ -44,7 +43,7 @@ export function BotCard({
   thinking,
   expanded,
   autoSpot,
-  lapGain,
+  lapGain: _lapGain,
   actedStamp,
   onOpen,
 }: {
@@ -146,7 +145,7 @@ export function BotCard({
           键盘 focus-visible 在卡中心点亮；reduced-motion 直亮不滑） */}
       <SpotlightLayer host={cardRef} size={110} intensity={0.55} />
       <span className="bot-card-avatar" aria-hidden="true">
-        {bot?.icon ?? '●'}
+        {withEmoji(bot?.icon ?? '●')}
       </span>
       <span className="bot-card-body">
         <span className="bot-card-name">
@@ -158,30 +157,16 @@ export function BotCard({
             </span>
           )}
         </span>
-        {/* R1-E4：金币点只作辅助，旁边一直有可见数字（读屏仍走按钮 aria-label）
-            R2-5：窄列里点排 + 数字曾整行溢出面板——CoinDots 关掉溢出
-            尾徽（R2-9：+ 只表示这一圈拿到的钱）、整行可折行，全部留在卡内；
-            R2-9：这一圈拿到的钱（与顺序片同源 lapGainOf） */}
+        {/* R13 减负：金币点 + 数字 + 「+n」三件套收成一枚金币 + 数字；
+            买到的迷你卡砖不再常驻——只在它刚买到东西时，把那一张弹出来亮
+            900ms（动作落地痕迹），详情点卡看 ProfileCard */}
         <span className="bot-card-coins">
-          <CoinDots n={player.coins} cap={5} hideExtra />
+          <i className="bot-coin-ico" aria-hidden="true" />
           <span className="bot-coin-num" aria-hidden="true">{player.coins}</span>
-          {lapGain !== undefined && lapGain > 0 && (
-            <span className="bot-lap-gain" aria-hidden="true">
-              {/* WS3 C7：得币角标数字走 vendored Count Up——gain 变化即滚动 */}
-              +<CountUp to={lapGain} duration={0.5} />
-            </span>
-          )}
         </span>
-        {bought.length > 0 && (
-          <span className="bot-thumbs" aria-hidden="true">
-            {bought.slice(0, 5).map((id, i) => (
-              <MiniThumb key={`${id}-${i}`} id={id} flash={i === traceIdx} />
-            ))}
-            {bought.length > 5 && (
-              <span className="bot-thumb bot-thumb--more">
-                +{bought.length - 5}
-              </span>
-            )}
+        {trace && trace.cardId && traceIdx >= 0 && (
+          <span className="bot-thumbs bot-thumbs--pop" aria-hidden="true">
+            <MiniThumb key={trace.stamp} id={trace.cardId} flash />
           </span>
         )}
       </span>

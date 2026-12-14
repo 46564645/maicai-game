@@ -29,6 +29,7 @@ import { PixelCard } from './reactbits/PixelCard';
 import { useDragPlay } from './cards/useDragPlay';
 import type { DropZoneRef } from './cards/useDragPlay';
 import type { HandItem } from './cards/Hand';
+import { withEmoji } from '../ui/emoji';
 
 /** 货架扇里的一张缺货卡：drag 层 + PlayableGlow + TiltCard + CardView，
  *  可买时发光；拖到篮子区=买下，点卡=tap-tap 选中（与市场同一套两通道）。 */
@@ -112,6 +113,9 @@ export function StorePanel({
   const canResolveBuy = cmds.some((c) => c.type === 'RESOLVE_HOLD' && c.buy);
   const others = cards.ingredients.filter((i) => !missing.includes(i.id));
   const [selected, setSelected] = useState<CardId | null>(null);
+  /* R13 减负：「全部食材」12 张默认收起——孩子来小卖部是补缺的菜，
+     缺的几张就是全部任务；别的菜（换菜用）点「看看别的菜」再展开 */
+  const [showAll, setShowAll] = useState(false);
 
   // 买下一张后清空选中（与菜市场同款）：同一张本站不能再买，
   // 留着选中会让人对着已买的卡再点一次「买下」。再买必须重新点一张。
@@ -204,23 +208,38 @@ export function StorePanel({
       {hint === 'full' && <p className="panel-text">{strings.panel.storeIntro}</p>}
       {hint === 'compact' && (
         <p className="panel-text panel-text--compact">
-          <span aria-hidden="true">🏪</span> {strings.panel.storeIntroShort}
+          <span aria-hidden="true">{withEmoji('🏪')}</span> {strings.panel.storeIntroShort}
         </p>
       )}
 
       {missing.length > 0 && (
         <section className="store-section">
-          <p className="panel-subtitle">{strings.panel.storeMissing}</p>
+          {/* R13.1：「看看别的菜」与「我还缺」同一行（不再单占一行被底栏压住） */}
+          <div className="store-head">
+            <p className="panel-subtitle">{strings.panel.storeMissing}</p>
+            {!showAll && (
+              <button
+                type="button"
+                className="store-more"
+                data-testid="store-more"
+                onClick={() => setShowAll(true)}
+              >
+                {strings.panel.storeMore} <span aria-hidden="true">▾</span>
+              </button>
+            )}
+          </div>
           <Hand className="store-shelf" items={shelfItems} ariaLabel={strings.panel.storeMissing} />
         </section>
       )}
 
-      <section className="store-section">
-        {/* R10D（UI #7）：手机横屏栏内高度紧，「全部食材」挪进弹窗头部
-            （Game.tsx 的 aside 位），栏内不再占一行 */}
-        <p className="panel-subtitle store-grid-label">{strings.panel.storeAll}</p>
-        <div className="store-grid">{others.map((i) => storeCard(i.id))}</div>
-      </section>
+      {(showAll || missing.length === 0) && (
+        <section className="store-section">
+          {/* R10D（UI #7）：手机横屏栏内高度紧，「全部食材」挪进弹窗头部
+              （Game.tsx 的 aside 位），栏内不再占一行 */}
+          <p className="panel-subtitle store-grid-label">{strings.panel.storeAll}</p>
+          <div className="store-grid">{others.map((i) => storeCard(i.id))}</div>
+        </section>
+      )}
 
       <div className="panel-foot">
         {/* 金币条：菜谱还差/车费/自由花三段（R10C education #1） */}
@@ -248,7 +267,7 @@ export function StorePanel({
             onClick={() => selected && buy(selected)}
           >
             <span className="dz-icon" aria-hidden="true">
-              🧺
+              {withEmoji('🧺')}
             </span>
             {sel ? fmt(strings.panel.buyPriced, { n: cost(selected!) }) : strings.buttons.buy}
           </Button>

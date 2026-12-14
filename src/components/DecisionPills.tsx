@@ -17,6 +17,7 @@
 import type { CSSProperties } from 'react';
 import { Button } from './Button';
 import './decisionPills.css';
+import { withEmoji } from '../ui/emoji';
 
 export interface DecisionOption {
   key: string;
@@ -70,7 +71,7 @@ export function DecisionPills({
             onClick={o.onSelect}
           >
             <span className="decision-pill-icon" aria-hidden="true">
-              {o.icon}
+              {typeof o.icon === 'string' ? withEmoji(o.icon) : o.icon}
             </span>
             <span className="decision-pill-text">
               <span className="decision-pill-label">{o.label}</span>

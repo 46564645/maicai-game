@@ -16,6 +16,7 @@ import type { Command, GameState } from '../game/types';
 import { Button } from './Button';
 import './decisionPills.css';
 import { playSparkAt } from './cards/PlaySpark';
+import { withEmoji } from '../ui/emoji';
 
 export function BusPanel({
   state,
@@ -48,7 +49,7 @@ export function BusPanel({
     <div className="panel-body bus-panel">
       <span className="bus-fare-row">
         <span className="decision-pill-icon" aria-hidden="true">
-          🎫
+          {withEmoji('🎫')}
         </span>
         {fareText}
       </span>
@@ -66,7 +67,7 @@ export function BusPanel({
             onClick={pay}
           >
             <span className="decision-pill-icon" aria-hidden="true">
-              🚌
+              {withEmoji('🚌')}
             </span>
             <span className="decision-pill-text">
               <span className="decision-pill-label">{label}</span>

@@ -121,13 +121,35 @@ export function stationOutward(index: number): { x: number; z: number } {
  * 道具锚点：站心沿外向推出 dist；返回的 yaw 使模型 +z 面朝向街道/岛心
  * （rotation.y = yaw 时，模型正面 (0,0,1) 指向 -outward）。
  */
+/** R13.1：道具离路中心的距离（按站）——由干涉检查定：道具的任何部分
+ *  都不压到地砖、不压到棋子四个站位（站位外缘 0.34+0.2） */
+export const PROP_DIST: Record<string, number> = {
+  market: 1.35,
+  store: 1.15,
+};
+export const PROP_DIST_DEFAULT = 0.98;
+/** 站序（与 types.ts StationId 的 01–08 一致），供 Flora 按序号查道具距离 */
+export const STATION_IDS_BY_INDEX = [
+  'drawTask',
+  'market',
+  'partner',
+  'bus',
+  'event',
+  'parent',
+  'store',
+  'cook',
+] as const;
+
 export function propAnchor(
   index: number,
   dist: number,
 ): { x: number; z: number; yaw: number } {
+  // R13.1：沿路的法向（垂直于路）往外放，不再沿「离岛心」的径向——
+  // 直边上径向是斜的，道具会被斜着推到地砖一角上（市场摊、扭蛋机都中过）
   const a = stationAnchor(index);
-  const n = stationOutward(index);
-  return { x: a.x + n.x * dist, z: a.z + n.z * dist, yaw: Math.atan2(-n.x, -n.z) };
+  const nx = Math.sin(a.yaw);
+  const nz = -Math.cos(a.yaw);
+  return { x: a.x + nx * dist, z: a.z + nz * dist, yaw: Math.atan2(-nx, -nz) };
 }
 
 /** 走站弧跳姿态：k∈[0,1]，蓄力下蹲 → 抛物线跳 → 落地压扁回弹（ART_3D §8.3）。

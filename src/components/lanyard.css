@@ -1,0 +1,262 @@
+/* ==========================================================================
+   lanyard.css —— R13 挂绳工牌选角（LanyardPicker）
+   四根挂绳从视口顶边垂下；工牌中心大约落在画面中线。
+   transform 全部由 JS 每帧写入，这里只管版式与材质。
+   ========================================================================== */
+
+.lanyard-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #fff7e3 0%, transparent 60%),
+    radial-gradient(90% 60% at 50% 110%, color-mix(in srgb, var(--brand-mint, #8fd8b5) 45%, #fff) 0%, transparent 70%),
+    #fffaf0;
+}
+
+.lanyard-screen {
+  --card-w: clamp(132px, min(19vw, 26vh), 210px);
+  --card-h: calc(var(--card-w) * 1.40625); /* 512:720 */
+  --strap-len: max(40px, calc(50vh - var(--card-h) * 0.62));
+}
+.lanyard-row {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, var(--card-w));
+  justify-content: center;
+  column-gap: clamp(28px, 5vw, 72px);
+  pointer-events: none;
+  perspective: 900px;
+}
+
+.lanyard-slot {
+  position: relative;
+  height: 100%;
+}
+
+.lanyard-hanger {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* 挂绳：靛蓝织带 + 黄色细条纹，顶端从视口外伸进来 */
+.lanyard-strap {
+  position: absolute;
+  left: -9px;
+  top: 0;
+  width: 18px;
+  height: var(--strap-len);
+  transform-origin: 50% 0;
+  border-radius: 0 0 4px 4px;
+  background:
+    linear-gradient(90deg, transparent 0 4px, rgba(250, 191, 72, 0.95) 4px 6px, transparent 6px 12px, rgba(250, 191, 72, 0.95) 12px 14px, transparent 14px),
+    linear-gradient(90deg, #4a52bb, #575fcc 40%, #6a72d8 60%, #4a52bb);
+  box-shadow: 0 2px 6px rgba(38, 43, 94, 0.25);
+  will-change: transform;
+}
+
+.lanyard-card {
+  position: absolute;
+  left: 0;
+  top: var(--strap-len);
+  width: var(--card-w);
+  height: var(--card-h);
+  margin-top: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate3d(-50%, -1400px, 0);
+  transform-style: preserve-3d;
+  will-change: transform;
+  filter: drop-shadow(0 14px 18px rgba(38, 43, 94, 0.22)) drop-shadow(0 2px 3px rgba(38, 43, 94, 0.18));
+  transition: filter 200ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.lanyard-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  user-select: none;
+  pointer-events: none;
+}
+.lanyard-card:hover,
+.lanyard-card:focus-visible {
+  filter: drop-shadow(0 20px 26px rgba(38, 43, 94, 0.28)) drop-shadow(0 0 0 rgba(0, 0, 0, 0));
+}
+.lanyard-card:focus-visible {
+  outline: 4px solid var(--brand-sun, #fabf48);
+  outline-offset: 6px;
+}
+
+/* 金属夹：卡顶那颗蓝色孔位上方 */
+.lanyard-clip {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 30px;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 6px 6px 8px 8px;
+  background: linear-gradient(180deg, #f4f6fb, #c5cad8 55%, #e9ecf4);
+  box-shadow:
+    inset 0 -2px 0 rgba(38, 43, 94, 0.18),
+    0 1px 2px rgba(38, 43, 94, 0.3);
+}
+.lanyard-clip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 8px;
+  height: 10px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: #b9bfcf;
+}
+
+/* 中文名牌：盖住图里英文名那条薄荷色带（图上 y≈73%–88%，x≈8.6%–91.4%） */
+.lanyard-name {
+  position: absolute;
+  left: 8.6%;
+  right: 8.6%;
+  top: 73.4%;
+  height: 14.6%;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #96debc;
+  color: #2d2f45;
+  font-weight: 800;
+  font-size: calc(var(--card-w) * 0.13);
+  letter-spacing: 0.04em;
+}
+
+/* 一道斜向高光，跟随倾斜时更像塑封卡 */
+.lanyard-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, transparent 58%);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  pointer-events: none;
+}
+.lanyard-card:hover .lanyard-shine,
+.lanyard-card--picked .lanyard-shine {
+  opacity: 1;
+}
+
+/* 选中：金色光晕；其它卡变淡 */
+.lanyard-card--picked {
+  filter: drop-shadow(0 0 18px rgba(250, 191, 72, 0.9)) drop-shadow(0 16px 22px rgba(38, 43, 94, 0.25));
+}
+.lanyard-card--away {
+  filter: saturate(0.6) drop-shadow(0 10px 14px rgba(38, 43, 94, 0.15));
+}
+.lanyard-row--picked .lanyard-card {
+  pointer-events: none;
+}
+
+/* 标题在下方（顶边留给挂绳） */
+.lanyard-title {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  /* 紧贴工牌下沿：卡心约在 50vh-12%卡高，卡底再往下 ~44px */
+  top: calc(50vh + var(--card-h) * 0.38 + 40px);
+  margin: 0;
+  text-align: center;
+  transition:
+    opacity 260ms ease-out,
+    transform 320ms ease-out;
+}
+.lanyard-screen:has(.lanyard-row--picked) .lanyard-title {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lanyard-card {
+    transform: translate3d(-50%, 0, 0);
+    animation: lanyard-fade 300ms ease-out both;
+  }
+  .lanyard-row--picked .lanyard-card {
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+  }
+}
+@keyframes lanyard-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 矮屏（手机横屏）：卡小一点、挂绳短一点 */
+@media (max-height: 520px) {
+  .lanyard-screen {
+    --card-w: clamp(96px, 26vh, 140px);
+    --strap-len: max(20px, calc(46vh - var(--card-h) * 0.62));
+  }
+  .lanyard-title {
+    top: auto;
+    bottom: 10px;
+  }
+}
+
+/* —— R13.4 新工牌美术（1536×2160 原稿 → 512×720 webp）——
+ * 原稿实测：圆角 ≈ 卡宽 5.6%；孔位（蓝色长圆）水平居中，
+ * y = 5.0%–7.5%（中心 6.23%），宽 = 卡宽 12.5%；
+ * 名牌为黄色胶囊 x 20.8%–79.2%、y 75.1%–87.8%，白字。 */
+.lanyard-row {
+  --card-r: calc(var(--card-w) * 0.056);
+  --slot-y: calc(var(--card-h) * 0.0623); /* 孔中心到卡顶 */
+  --slot-w: calc(var(--card-w) * 0.125);
+}
+.lanyard-card,
+.lanyard-card img,
+.lanyard-shine {
+  border-radius: var(--card-r);
+}
+/* 夹子：从卡沿上方 14px 一路压到孔的上沿；扣舌正好落在孔上（孔高 = 卡高 2.5%） */
+.lanyard-clip {
+  top: -14px !important;
+  width: calc(var(--slot-w) * 0.62) !important;
+  height: calc(var(--slot-y) + 14px - var(--card-h) * 0.0125) !important;
+  border-radius: 6px 6px 3px 3px !important;
+  z-index: 2;
+}
+.lanyard-clip::after {
+  top: 100% !important;
+  bottom: auto !important;
+  width: var(--slot-w) !important;
+  height: calc(var(--card-h) * 0.025) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #c5cad8, #eef0f6) !important;
+  box-shadow: inset 0 1px 2px rgba(38, 43, 94, 0.35), 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+/* 中文名牌：盖在图里的黄色胶囊上 */
+.lanyard-name {
+  left: 20.8% !important;
+  right: 20.8% !important;
+  top: 75.1% !important;
+  height: 12.7% !important;
+  border-radius: 999px !important;
+  background: #fabf48 !important;
+  color: #fff !important;
+  font-size: calc(var(--card-w) * 0.12) !important;
+}

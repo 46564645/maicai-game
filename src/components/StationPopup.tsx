@@ -17,6 +17,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { strings } from '../data/strings';
 import { useFocusTrap } from '../ui/useFocusTrap';
+import { speakGuide, stopVoice } from '../ui/voice';
+import { CoinCounter } from './cards/CoinCounter';
 import { CardIcon } from './CardIcon';
 import { SplitText } from './text/SplitText';
 
@@ -177,6 +179,8 @@ export function StationPopup({
   aside,
   badge,
   recipe,
+  coins,
+  voiceKey,
   onClose,
   testid,
   children,
@@ -190,11 +194,22 @@ export function StationPopup({
    *  消息减负审计 B17：原「练 · …」学习目标小片（goal）已删——
    *  目标文案是给老师看的元信息，孩子在站里要做的事由面板正文说 */
   recipe?: RecipeStripItem[];
+  /** R13 专注模式：弹窗开着时底栏/角落卡全部淡出，钱只在弹窗头部看——
+   *  一枚金币 + 数字（做决定时唯一需要的「我还有多少」） */
+  coins?: number;
+  /** R13.3：引导音台词键（voice.ts GUIDE_LINES）；不给则不说话 */
+  voiceKey?: string;
   onClose?: () => void;
   testid?: string;
   children: ReactNode;
 }) {
   const ref = useFocusTrap<HTMLDivElement>(true);
+  /* R13.3：不再有「点一下听」的喇叭——弹窗一打开，引导音（voice.ts）
+     用儿童音色说一两句这一站要做什么；关窗/换站时停掉 */
+  useEffect(() => {
+    if (voiceKey) speakGuide(voiceKey);
+    return () => stopVoice();
+  }, [voiceKey]);
   return (
     <div className="popup-backdrop">
       {/* G3（React Bits GradualBlur）：遮罩四缘渐进模糊——只加边缘
@@ -244,6 +259,12 @@ export function StationPopup({
           </div>
           {tag && <span className="popup-tag">{tag}</span>}
           {badge}
+          {coins !== undefined && (
+            <span className="popup-wallet" data-testid="popup-wallet">
+              <i className="popup-wallet-coin" aria-hidden="true" />
+              <CoinCounter value={coins} label={String(coins)} />
+            </span>
+          )}
           {aside && <span className="popup-aside">{aside}</span>}
           {onClose && (
             <button type="button" className="popup-close" onClick={onClose} aria-label={strings.actions.close}>

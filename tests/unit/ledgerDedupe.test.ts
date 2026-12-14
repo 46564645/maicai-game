@@ -108,7 +108,7 @@ describe('随机事件站：同一事件卡在不同圈各记一笔，带各自�
     s = run(s, { type: 'CHOOSE_EVENT_OPTION', option: 'spend' });
 
     const bag = spendLines(s, 'p0').filter((l) =>
-      l.text.includes('Spend 1 coin on a new bag'),
+      l.text.includes('Buy a new bag'),
     );
     expect(bag).toHaveLength(2); // 两次真交易，不是同一笔记重
     expect(bag.map((l) => l.lap)).toEqual([1, 2]); // 各带自己的圈数，界面能分开

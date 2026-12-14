@@ -15,6 +15,7 @@ import { orderOptions, reflectionDone } from '../ui/reflectionPick';
 import { supportLevel } from '../ui/supportLevel';
 import type { Command, GameState, Player } from '../game/types';
 import { Button } from '../components/Button';
+import { CardIcon } from '../components/CardIcon';
 import { CardView } from '../components/CardView';
 import { AnimatedList } from '../components/reactbits/AnimatedList';
 import { BlurText } from '../components/text/BlurText';
@@ -247,7 +248,7 @@ export function Reflection({
                 data-key={freeKey}
                 onClick={() => setWriteOwn(true)}
               >
-                {OPTION_ICON[free.id]} {reflectionOptionLabel(free.id, free.label)}
+                <CardIcon icon={OPTION_ICON[free.id] ?? '✏️'} /> {reflectionOptionLabel(free.id, free.label)}
               </Button>
             )}
             {writeOwn && (

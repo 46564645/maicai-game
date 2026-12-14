@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { animate, useMotionValue, useReducedMotion, useTransform, motion } from 'motion/react';
 import { strings } from '../../data/strings';
 import { fmt } from '../../game/stations/shared';
+import { withEmoji } from '../../ui/emoji';
 
 /** 火星点直径（px），与 .pending-chip-fuse-ember 的 CSS 保持一致 */
 const EMBER_PX = 7;
@@ -77,7 +78,7 @@ export function PendingChip({
       onClick={onCancel}
     >
       <span className="pending-chip-ico" aria-hidden="true">
-        ⏮
+        {withEmoji('⏮')}
       </span>
       {fmt(strings.regret.undo, { item: label })}
       <span ref={trackRef} className="pending-chip-fuse" aria-hidden="true">

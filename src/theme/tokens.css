@@ -122,11 +122,11 @@
   --color-deny: #E0464E;
   --color-deny-soft: color-mix(in srgb, var(--color-deny) 12%, var(--color-surface));
 
-  /* —— 字体（R5：圆体优先栈——设备上有 ui-rounded/SF Rounded/Nunito 等即启用，
+  /* —— 字体（R13：全站统一 Plus Jakarta Sans，随包内嵌 woff2，离线可用；中文回退系统黑体。
+     旧注：R5 圆体优先栈——设备上有 ui-rounded/SF Rounded/Nunito 等即启用，
      无则回退原栈；仓库不内嵌字体文件，正式授权圆体由 PM 另行采购）—— */
-  --font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Baloo 2",
-    "Arial Rounded MT Bold", "Quicksand", "Noto Sans SC", "PingFang SC",
-    system-ui, sans-serif;
+  --font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans",
+    "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-size-xs: 0.9375rem;  /* 15px（R10C UI 副项：功能文字地板从 14px 抬到 15px） */
   --font-size-sm: 1rem;       /* 16px */
   --font-size-md: 1.25rem;    /* 20px，正文 ≥20px */

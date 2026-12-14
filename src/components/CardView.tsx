@@ -23,7 +23,6 @@
 import { Fragment, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { strings } from '../data/strings';
-import { useSpeech } from '../ui/useSpeech';
 import { CardIcon } from './CardIcon';
 import { KeyHint } from './KeyHint';
 import { cardArtFor, cardArtInsetFor, cardBgFor } from './cards/cardArt';
@@ -110,7 +109,6 @@ function useNameFit(nameRef: React.RefObject<HTMLSpanElement | null>, name: stri
 }
 
 export function CardView(props: CardViewProps) {
-  const { supported: speakSupported, speak } = useSpeech();
   const nameRef = useRef<HTMLSpanElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   useNameFit(nameRef, props.name);
@@ -262,23 +260,8 @@ export function CardView(props: CardViewProps) {
         <GlareHover host={btnRef} />
       </button>
     );
-    if (!props.speakText || !speakSupported) return btn;
-    return (
-      <span className="card-view-speak">
-        {btn}
-        <button
-          type="button"
-          className="btn-speak card-view-speak-btn"
-          aria-label={strings.speech.speak}
-          onClick={(e) => {
-            e.stopPropagation();
-            speak(props.speakText!);
-          }}
-        >
-          🔊
-        </button>
-      </span>
-    );
+    // R13.3：卡旁的 🔊「点一下听」按钮撤掉（引导音统一由 voice.ts 在进站时说）
+    return btn;
   }
   return (
     <div className={cls} style={rootStyle}>

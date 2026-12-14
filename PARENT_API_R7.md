@@ -298,3 +298,20 @@ CN: 「你是在外地打工的爸爸妈妈，正在给孩子打电话。语气�
     （纯截屏动作，不改交互）。
 - 未验证项：真 API 端的重试路径（业主 ¥15 余额红线，本轮零真实
   调用；重试逻辑全部经 mock fetch 断言）。
+
+## R14 接通步骤（2026-12-14）
+
+**本地自己玩（最快）**：在项目根目录新建 `.env.local`（已被 .gitignore 忽略，不会进 GitHub）：
+```
+VITE_LLM_API_KEY=你的百炼 API Key
+VITE_LLM_MODEL=qwen-flash
+```
+然后 `npm run dev`，进家长站选「现在用」就是真 AI。key 只放在这个文件里，不要写进代码、文档或截图。
+
+**公开网页（GitHub Pages）**：不能把 key 打包进去（任何人都能从网页里拿到）。按 `proxy/README.md` 把 `proxy/fc-index.cjs` 部署到阿里云函数计算，key 只放在函数环境变量 `DASHSCOPE_API_KEY` 里；打包时只设
+```
+VITE_LLM_PROXY_URL=https://你的函数地址
+```
+代理已限制来源域名、每 IP 每小时 60 次、每场最多 20 句、max_tokens ≤150。
+
+**语音说明**：说话模式用浏览器自带的语音识别。Safari（iPad/iPhone/Mac）和 Edge 可以用；Chrome 的识别服务走 Google，国内网络下可能连不上，会自动切到打字；Firefox 不支持，只显示打字。

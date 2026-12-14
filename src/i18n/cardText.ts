@@ -86,48 +86,48 @@ const zhCardName: Record<string, string> = {
 const zhEvent: Record<string, { text: string; spend: string; free: string }> = {
   'evt-neighbor-greens': {
     text: '隔壁的奶奶认识你，送你一些青菜。',
-    spend: '花 1 币给奶奶买冰棍',
-    free: '收下青菜，说声谢谢',
+    spend: '给奶奶买根冰棍',
+    free: '谢谢奶奶！',
   },
   'evt-help-vendor': {
     text: '菜市场很忙。摊主掉了几个袋子，你帮忙捡起来。他送你一根葱。',
-    spend: '收下葱，再花 1 币买青菜',
-    free: '收下葱，挥手道谢',
+    spend: '收下葱，再买把青菜',
+    free: '收下葱，谢谢叔叔！',
   },
   'evt-extra-egg': {
     text: '太阳快落山了。摊主多送你一个鸡蛋。',
-    spend: '花 1 币买碗热汤',
-    free: '收下鸡蛋，说声再见',
+    spend: '买碗热汤喝',
+    free: '收下鸡蛋，说再见',
   },
   'evt-thirsty': {
     text: '雨淋在你身上。衣服湿了，有点冷。',
-    spend: '花 1 币买杯热饮',
-    free: '快跑几步暖和起来',
+    spend: '买杯热饮',
+    free: '跑起来就暖和啦',
   },
   'evt-bag-broken': {
     text: '刮起大风。你的袋子破了个洞。',
-    spend: '花 1 币买个新袋子',
+    spend: '买个新袋子',
     free: '把菜抱在怀里',
   },
   'evt-rain-umbrella': {
     text: '雨越下越大。你的衣服要湿了。',
-    spend: '花 2 币买把伞',
-    free: '在屋檐下等雨停',
+    spend: '买把伞',
+    free: '躲在屋檐下等雨停',
   },
   'evt-muddy-shoes': {
     text: '一个水坑把你的鞋弄脏了。',
-    spend: '花 1 币买纸巾擦一擦',
+    spend: '买包纸巾擦一擦',
     free: '回家再洗',
   },
   'evt-windy-hat': {
     text: '风把你的帽子吹到了树上。',
-    spend: '花 1 币请人帮忙',
-    free: '等风把帽子摇下来',
+    spend: '请人帮忙拿下来',
+    free: '等风把它吹下来',
   },
   'evt-hungry': {
     text: '你走了好远的路。肚子咕咕叫了。',
-    spend: '花 1 币买个包子',
-    free: '再等等，回家就有饭吃了',
+    spend: '买个包子',
+    free: '忍一忍，回家吃饭',
   },
 };
 

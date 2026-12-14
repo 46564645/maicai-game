@@ -8,8 +8,16 @@ import { cards } from '../data/cards';
 import { strings } from '../data/strings';
 import { fmt } from '../game/stations/shared';
 import { cardName } from '../i18n/cardText';
+import { WeatherIcon } from './WeatherIcon';
 /* ShinyTextOnce 随结果文字行退役（审计 D10） */
 import type { CardId } from '../game/types';
+
+/** 扇区底色：与 WeatherSpinner3D 的 SECTOR_TINT 同值 */
+const SECTOR: Record<string, string> = {
+  'wth-sunny': '#FFE9A8',
+  'wth-rainy': '#CFE0FF',
+  'wth-windy': '#D5F2E3',
+};
 
 export function WeatherSpinner({ weatherId }: { weatherId: CardId | null }) {
   const items = cards.weather;
@@ -29,11 +37,21 @@ export function WeatherSpinner({ weatherId }: { weatherId: CardId | null }) {
     >
       <div className="weather-dial">
         <span className="weather-pointer" aria-hidden="true">
-          ▼
+          <svg viewBox="0 0 20 16" width="1em" height="0.8em">
+            <path d="M3 2 H17 L10 14 Z" fill="currentColor" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
         </span>
         <div
           className="weather-wheel"
-          style={{ '--spin-end': `${endDeg}deg` } as CSSProperties}
+          style={
+            {
+              '--spin-end': `${endDeg}deg`,
+              // R13.4：与 3D 盘面同色的扇区（每项居中于自己的扇区）
+              background: `conic-gradient(from ${-step / 2}deg, ${items
+                .map((w, i) => `${SECTOR[w.id] ?? '#FFF8EA'} ${i * step}deg ${(i + 1) * step}deg`)
+                .join(', ')})`,
+            } as CSSProperties
+          }
         >
           {items.map((w, i) => (
             <span
@@ -46,7 +64,9 @@ export function WeatherSpinner({ weatherId }: { weatherId: CardId | null }) {
                 } as CSSProperties
               }
             >
-              <span className="weather-wheel-icon">{w.icon}</span>
+              <span className="weather-wheel-icon">
+                <WeatherIcon id={w.id} />
+              </span>
             </span>
           ))}
         </div>

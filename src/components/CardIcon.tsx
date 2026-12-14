@@ -7,6 +7,7 @@
  * 第一枚自绘图标是豆腐（孩子认不出 ⬜ 白方块，马教授 M4.5.6 反馈 C1）。
  */
 import type { JSX } from 'react';
+import { withEmoji } from '../ui/emoji';
 
 /** 豆腐：奶白方块带一点厚度，上面撒葱花，放在小木碟上（一眼能认出是豆腐） */
 function TofuIcon() {
@@ -68,5 +69,6 @@ export function CardIcon({ icon }: { icon: string }) {
     const C = SVG_ICONS[icon.slice(4)];
     if (C) return <C />;
   }
-  return <>{icon}</>;
+  // R13.3：emoji 换成图标版（不用系统原生字形）
+  return <>{withEmoji(icon)}</>;
 }

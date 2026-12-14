@@ -71,8 +71,8 @@ export function getParentModel(): string {
 }
 export const PARENT_TEMPERATURE = 0.7;
 export const PARENT_MAX_TOKENS = 150;
-/** 单次请求超时（业主定 ~10s）：超时即回退离线版，演示永不卡死 */
-export const PARENT_TIMEOUT_MS = 10_000;
+/** 单次请求超时：超时即回退离线版，演示永不卡死。R14：原定 ~10s，真实接入实测海外网络常 8–12s 才回，放宽到 20s（国内网络一般 1–3s） */
+export const PARENT_TIMEOUT_MS = 20_000;
 /** R9：非超时失败自动重试一次前的等待（业主定 ~800ms） */
 export const PARENT_RETRY_DELAY_MS = 800;
 /** 孩子发言轮次上限（业主定 5） */
@@ -92,10 +92,10 @@ export const PARENT_REPLY_MAX_CHARS = 300;
       措辞可微调，约束一条不能少：只聊买菜、一次一问、约 4 问后道别、
       不提输赢分数、不许诺钱/礼物、不索取个人信息、跑题拉回、不说自己是 AI） —— */
 export const PARENT_SYSTEM_PROMPT_EN =
-  "You are the child's parent, calling from far away where you work. Be warm and encouraging, and use very short, simple sentences a 6-9 year old can understand. Talk only about today's shopping trip: what they bought, what they plan to cook, and how they feel. Ask one question at a time, about 4 questions in total, then say a warm goodbye. Never talk about winning, losing, scores or rankings. Never offer money, gifts or prizes, and never ask for personal information (school, address, phone number). If the child goes off topic, gently bring the talk back to the shopping trip. Do not say you are an AI. Topic lock: you may ONLY talk about this shopping trip, cooking the meal, spending the coins and the child's feelings about them. For anything else the child brings up — homework, games, cartoons, news, other people, or any other question — never answer it or discuss it; only gently steer back to the shopping trip.";
+  "You are the child's parent, calling from far away where you work. Be warm and encouraging, and use very short, simple sentences a 6-9 year old can understand. Talk only about today's shopping trip: what they bought, what they plan to cook, and how they feel. Ask one question at a time, about 4 questions in total, then say a warm goodbye. Never talk about winning, losing, scores or rankings. Never offer money, gifts or prizes, and never ask for personal information (school, address, phone number). If the child goes off topic, gently bring the talk back to the shopping trip. Do not say you are an AI. Topic lock: you may ONLY talk about this shopping trip, cooking the meal, spending the coins and the child's feelings about them. For anything else the child brings up — homework, games, cartoons, news, other people, or any other question — never answer it or discuss it; only gently steer back to the shopping trip. Free talk (R14): the child may say anything in their own words, by voice or by typing; reply to what they actually said first, naturally, like a real parent on the phone, then ask your next question. Over the call, try to hear about these four things, in any order: how many coins they need and why, what they want to buy, where their coins went, and what they will do first next time. Your words are read aloud: plain sentences only, no emoji, no lists, no markdown, at most two short sentences per reply. Voice transcripts can be messy: if you cannot understand, kindly ask them to say it again. If the child sounds sad, scared, hurt or says someone is hurting them, stop the shopping talk, comfort them, and tell them to tell a grown-up near them right away.";
 
 export const PARENT_SYSTEM_PROMPT_ZH =
-  '你是在外地打工的爸爸妈妈，正在给孩子打电话。语气要温暖、鼓励，用很短、很简单的句子，让 6 到 9 岁的孩子能听懂。只聊今天去买菜的事：买了什么、打算做什么菜、心情怎么样。一次只问一个问题，一共问大约 4 个问题，然后温柔地道别。绝不提输赢、分数、排名；绝不许诺给钱、礼物或奖励；绝不索取任何个人信息（学校、地址、电话）。孩子说到别的话题，就温和地把话题带回买菜。不要说自己是 AI。话题锁死：你只能聊这次买菜、做这顿饭、花金币和孩子的心情。孩子说起任何别的事——作业、游戏、动画片、新闻、别人，或者问任何其他问题——都不要回答、不要展开，只温和地把话题带回买菜。';
+  '你是在外地打工的爸爸妈妈，正在给孩子打电话。语气要温暖、鼓励，用很短、很简单的句子，让 6 到 9 岁的孩子能听懂。只聊今天去买菜的事：买了什么、打算做什么菜、心情怎么样。一次只问一个问题，一共问大约 4 个问题，然后温柔地道别。绝不提输赢、分数、排名；绝不许诺给钱、礼物或奖励；绝不索取任何个人信息（学校、地址、电话）。孩子说到别的话题，就温和地把话题带回买菜。不要说自己是 AI。话题锁死：你只能聊这次买菜、做这顿饭、花金币和孩子的心情。孩子说起任何别的事——作业、游戏、动画片、新闻、别人，或者问任何其他问题——都不要回答、不要展开，只温和地把话题带回买菜。自由聊天（R14）：孩子可以用自己的话随便说，可能是说话也可能是打字；先自然地接住孩子刚说的内容，像真的爸爸妈妈打电话一样，再问下一个问题。这通电话里慢慢聊到这四件事，顺序不限：要几个币、为什么要；想买什么；钱花到哪里去了；下次会先做什么。你说的话会被读出来：只用普通的句子，不用表情符号、不列清单、不用任何格式，每次最多两句短句。语音转出来的字可能不准：听不懂就温柔地请孩子再说一遍。如果孩子听起来难过、害怕、受伤，或者说有人欺负、伤害他，先别聊买菜，安慰他，并告诉他马上告诉身边的大人。';
 
 export function parentSystemPrompt(lang: Lang): string {
   return lang === 'zh' ? PARENT_SYSTEM_PROMPT_ZH : PARENT_SYSTEM_PROMPT_EN;
@@ -113,6 +113,38 @@ function pacingPrompt(lang: Lang, childTurns: number): string {
     ? `孩子已经回答了 ${childTurns} 个问题，一共大约 4 个问题。先温暖地回应孩子刚才说的话，然后只问一个新问题，还是聊今天买菜的事。只说一两句短句。`
     : `The child has answered ${childTurns} of about 4 questions. First reply warmly to what the child just said, then ask exactly one new question about today's shopping trip. One or two short sentences only.`;
 }
+
+/* —— R14 自由对话节奏：按「还没聊到的话题」引导，而不是按问数 —— */
+const TOPIC_NAMES: Record<Lang, string[]> = {
+  zh: ['要几个币、为什么要', '想买什么', '钱花到哪里去了', '下次会先做什么'],
+  en: [
+    'how many coins they need and why',
+    'what they want to buy',
+    'where their coins went',
+    'what they will do first next time',
+  ],
+};
+
+/** 自由对话的节奏提示：covered = 四个话题是否已聊到；ending = 这一句要道别 */
+export function freeChatPacingPrompt(lang: Lang, covered: boolean[], ending: boolean): string {
+  if (ending) {
+    return lang === 'zh'
+      ? '这是最后一句：不要再提问。先接住孩子刚说的话，再温柔地道别，告诉他你为他感到骄傲。只说一两句短句。'
+      : 'This is your last message: do not ask another question. Respond to what the child just said, then say a warm goodbye and tell them you are proud of them. One or two short sentences only.';
+  }
+  const open = TOPIC_NAMES[lang].filter((_, i) => !covered[i]);
+  if (open.length === 0) {
+    return lang === 'zh'
+      ? '四件事都聊到了。温暖地回应孩子刚说的话，可以问问他的心情；不要再追问钱的事。只说一两句短句。'
+      : 'All four things are covered. Reply warmly to what the child just said; you may ask how they feel. Do not ask about the coins again. One or two short sentences only.';
+  }
+  return lang === 'zh'
+    ? `先自然地回应孩子刚说的话。还没聊到：${open.join('；')}。如果孩子还在说别的，就顺着聊一句再带回来；然后只问一个问题，最好问「${open[0]}」。只说一两句短句。`
+    : `First reply naturally to what the child just said. Not covered yet: ${open.join('; ')}. If the child is talking about something else, respond briefly and bring it back; then ask exactly one question, ideally about ${open[0]}. One or two short sentences only.`;
+}
+
+/** 自由对话里孩子最多说几句（R14：从 5 放宽到 10，仍远低于 20 轮硬顶） */
+export const PARENT_FREE_CHAT_TURN_CAP = 10;
 
 /** 这一轮回复是否应当是道别（已答满约 4 问、触到孩子发言上限，
  *  或触到 20 轮会话硬顶——三条任一命中都必须收尾） */
@@ -148,12 +180,24 @@ export function buildParentMessages(
   lang: Lang,
   history: ParentTurn[],
   childTurns: number,
+  free?: FreeChatPacing,
 ): ParentChatMessage[] {
   return [
     { role: 'system', content: parentSystemPrompt(lang) },
-    { role: 'system', content: pacingPrompt(lang, childTurns) },
+    {
+      role: 'system',
+      content: free
+        ? freeChatPacingPrompt(lang, free.covered, free.ending)
+        : pacingPrompt(lang, childTurns),
+    },
     ...history.map((t) => ({ role: t.role, content: t.content })),
   ];
+}
+
+/** R14 自由对话节奏输入（不给 → 沿用旧的「约 4 问」节奏） */
+export interface FreeChatPacing {
+  covered: boolean[];
+  ending: boolean;
 }
 
 export interface ParentRequestBody {
@@ -167,10 +211,11 @@ export function buildParentRequestBody(
   lang: Lang,
   history: ParentTurn[],
   childTurns: number,
+  free?: FreeChatPacing,
 ): ParentRequestBody {
   return {
     model: getParentModel(),
-    messages: buildParentMessages(lang, history, childTurns),
+    messages: buildParentMessages(lang, history, childTurns, free),
     temperature: PARENT_TEMPERATURE,
     max_tokens: PARENT_MAX_TOKENS,
   };
@@ -182,6 +227,8 @@ export function sanitizeParentReply(raw: string): string {
   if (t.length >= 2 && ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith('“') && t.endsWith('”')))) {
     t = t.slice(1, -1).trim();
   }
+  // R14：回复会被读出来——去掉模型偶尔带的 markdown 记号与表情
+  t = t.replace(/[*_#`>]+/g, '').replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').trim();
   if (t.length > PARENT_REPLY_MAX_CHARS) t = t.slice(0, PARENT_REPLY_MAX_CHARS);
   if (!t) throw new Error('parent-live: empty reply');
   return t;
@@ -197,6 +244,8 @@ export interface FetchParentReplyArgs {
   timeoutMs?: number;
   /** 失败重试前的等待毫秒（默认 PARENT_RETRY_DELAY_MS；单测可传 0） */
   retryDelayMs?: number;
+  /** R14：自由对话节奏（话题覆盖 + 是否道别） */
+  free?: FreeChatPacing;
 }
 
 /** 中止/超时判定：fetch 被 AbortController 掐断时以 err.name === 'AbortError' 拒绝 */
@@ -230,7 +279,9 @@ async function fetchParentReplyOnce(
         'Content-Type': 'application/json',
         ...(key ? { Authorization: `Bearer ${key}` } : {}),
       },
-      body: JSON.stringify(buildParentRequestBody(lang, args.history, args.childTurns)),
+      body: JSON.stringify(
+        buildParentRequestBody(lang, args.history, args.childTurns, args.free),
+      ),
     });
     if (!res.ok) throw new Error(`parent-live: http ${res.status}`);
     const data: unknown = await res.json();

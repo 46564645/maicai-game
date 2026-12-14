@@ -10,9 +10,13 @@ import { CardIcon } from './CardIcon';
 export function RecipeCard({
   recipeId,
   collected,
+  compact,
 }: {
   recipeId: CardId | null;
   collected: CardId[];
+  /** R13 底栏常驻版：只要「做什么菜 + 还差哪几样」——去掉「My basket:」前缀
+   *  与每格价格（价格在摊位卡上看，常驻面不重复） */
+  compact?: boolean;
 }) {
   const recipe = recipeId ? getRecipe(recipeId) : null;
   if (!recipe) {
@@ -20,11 +24,17 @@ export function RecipeCard({
   }
   const have = new Set(collected);
   return (
-    <div className="recipe-card">
-      <p className="recipe-card-title">
-        {strings.hud.basket}: <CardIcon icon={recipe.icon} /> {cardName(recipe.id)} (
-        {recipeMarketTotal(recipe)} {coinWord(recipeMarketTotal(recipe))})
-      </p>
+    <div className={'recipe-card' + (compact ? ' recipe-card--compact' : '')}>
+      {compact ? (
+        <p className="recipe-card-title">
+          <CardIcon icon={recipe.icon} /> {cardName(recipe.id)}
+        </p>
+      ) : (
+        <p className="recipe-card-title">
+          {strings.hud.basket}: <CardIcon icon={recipe.icon} /> {cardName(recipe.id)} (
+          {recipeMarketTotal(recipe)} {coinWord(recipeMarketTotal(recipe))})
+        </p>
+      )}
       <div className="recipe-slots">
         {recipe.ingredientIds.map((id) => {
           const ing = getIngredient(id);
@@ -35,7 +45,8 @@ export function RecipeCard({
                 {ing && <CardIcon icon={ing.icon} />}
               </span>
               <span className="recipe-slot-name">
-                {ing ? cardName(ing.id) : ''} {ing?.marketPrice} {coinWord(ing?.marketPrice ?? 0)}
+                {ing ? cardName(ing.id) : ''}
+                {compact ? '' : ` ${ing?.marketPrice} ${coinWord(ing?.marketPrice ?? 0)}`}
                 {got ? ' ✓' : ''}
               </span>
             </div>

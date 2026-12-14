@@ -342,6 +342,13 @@ export function Scene({
   const dress: WeatherDress = weatherDressFor(board.weatherDress);
   const dressKey: DressKey = dress ?? 'clear';
 
+  /* R13.1：?debug3d=1 时把场景挂到 window，供干涉检查脚本算包围盒（生产无副作用） */
+  const sceneObj = useThree((st) => st.scene);
+  useEffect(() => {
+    if (typeof location !== 'undefined' && location.search.includes('debug3d')) {
+      (window as unknown as { __scene?: THREE.Scene }).__scene = sceneObj;
+    }
+  }, [sceneObj]);
   return (
     <>
       {/* 斜阳长影（ART §9.5）：暖色低角度主光仰角约 40°，影软而长；
@@ -458,6 +465,7 @@ export function Scene({
             slot={i}
             active={p.playerId === board.activePlayerId}
             shadows={shadows}
+            lifted={board.stations[board.stationIndex]?.isCurrent ?? false}
           />
         ))}
       </Suspense>

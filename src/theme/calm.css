@@ -1,0 +1,942 @@
+/* ==========================================================================
+   calm.css —— R13「清晰减负」层（最后加载，覆盖前面各轮样式）
+   出发点：一至三年级、识字不多、常用旧平板/手机的孩子。
+     1. 一个画面只做一件事：轮到我做决定时，其它常驻 UI 全部退场（专注模式）
+     2. 同一个信息只说一遍：名单 ≈ 角落卡、底栏篮子 ≈ 弹窗菜谱条 → 留一处
+     3. 只留做决定要用的信息：钱、要买的菜、选项；其它点开再看
+   ========================================================================== */
+
+/* —— 1. 键位数字徽标：只在用键盘时出现（ui/inputMode.ts 挂 html.kbd-mode）—— */
+.key-hint {
+  display: none !important;
+}
+html.kbd-mode .key-hint {
+  display: inline-flex !important;
+  animation: calm-fade-in 160ms ease-out both;
+}
+@keyframes calm-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* —— 2. 专注模式：站点弹窗开着时角落卡 / 底栏 / 顶栏退场 —— */
+.game-left,
+.game-right,
+.game-bottom,
+.game-topbar {
+  transition:
+    opacity 260ms var(--ease-out, ease-out),
+    transform 320ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    filter 260ms ease-out;
+}
+.game-screen--focus .game-left,
+.game-screen--focus .game-right,
+.game-screen--focus .game-bottom,
+.game-screen--focus .game-topbar {
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(4px);
+}
+.game-screen--focus .game-left {
+  transform: translateX(-24px);
+}
+.game-screen--focus .game-right {
+  transform: translateX(24px);
+}
+.game-screen--focus .game-bottom {
+  transform: translateY(28px);
+}
+.game-screen--focus .game-topbar {
+  transform: translateY(-16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-screen--focus .game-left,
+  .game-screen--focus .game-right,
+  .game-screen--focus .game-bottom,
+  .game-screen--focus .game-topbar {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* 弹窗头部：钱包小签 + 唯一的朗读喇叭 */
+.popup-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 2px 12px 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-sun, #fabf48) 22%, #fff);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand-sun, #fabf48) 70%, #fff);
+  font-weight: var(--font-weight-heavy);
+  font-size: var(--font-size-lg);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.popup-wallet-coin,
+.bot-coin-ico {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fff6d6 0 18%, transparent 19%),
+    radial-gradient(circle, #ffd56b 0 55%, #f0a81c 56% 100%);
+  box-shadow:
+    inset 0 -2px 0 rgba(160, 96, 0, 0.35),
+    0 1px 2px rgba(38, 43, 94, 0.25);
+  flex: none;
+}
+.popup-speak {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(38, 43, 94, 0.12), inset 0 0 0 2px rgba(38, 43, 94, 0.08);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-spring, ease-out);
+}
+.popup-speak:hover {
+  transform: scale(1.08) rotate(-6deg);
+}
+.popup-speak:active {
+  transform: scale(0.92);
+}
+
+/* —— 3. 顶栏：进度簇居中成一条细轨；指南只剩一个「?」圆钮 —— */
+.game-topbar {
+  position: relative;
+}
+.game-topbar-prog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(38, 43, 94, 0.1);
+}
+.game-topbar-prog .prog {
+  margin: 0;
+}
+.game-topbar-actions [data-testid='btn-guide'] {
+  min-width: 48px;
+  width: 48px;
+  padding-inline: 0;
+  justify-content: center;
+  font-size: 1.375rem;
+}
+
+/* —— 4. 角落人物卡：头像 + 名字 + 一枚金币数字 —— */
+.bot-card-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bot-card-coins .bot-coin-num {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  font-variant-numeric: tabular-nums;
+}
+.bot-card-coins::before {
+  content: none !important;
+}
+.bot-thumbs--pop {
+  animation: calm-pop 900ms var(--ease-spring, ease-out) both;
+}
+@keyframes calm-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.9);
+  }
+}
+
+/* —— 5. 底栏：头像 / 今天的菜 / 钱；空夹子不出现 —— */
+.coin-pile .coin-pile-dots {
+  display: none;
+}
+.coin-pile::before {
+  content: '';
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fff6d6 0 18%, transparent 19%),
+    radial-gradient(circle, #ffd56b 0 55%, #f0a81c 56% 100%);
+  box-shadow: inset 0 -3px 0 rgba(160, 96, 0, 0.35);
+  vertical-align: middle;
+}
+.recipe-card--compact .recipe-card-title {
+  font-size: var(--font-size-md);
+  color: var(--color-ink);
+}
+.recipe-card--compact .recipe-slot-name {
+  font-size: var(--font-size-xs);
+}
+
+/* —— 6. 小卖部：「还缺的」居中；别的菜收进一颗小药丸 —— */
+.store-section > .panel-subtitle {
+  text-align: center;
+  align-self: center;
+}
+.store-more {
+  align-self: center;
+  margin: 2px auto 0;
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand-indigo, #575fcc) 25%, transparent);
+  color: var(--brand-indigo, #575fcc);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-spring, ease-out), background 160ms;
+}
+.store-more:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+.store-more:active {
+  transform: scale(0.96);
+}
+
+/* —— 7. 手机横屏：小头像旁只留数字（金币点与桌面同口径撤掉）—— */
+.phone-bot .coin-dots {
+  display: none;
+}
+.phone-bot-coins-row::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd56b 0 55%, #f0a81c 56% 100%);
+  vertical-align: -2px;
+}
+
+/* ==========================================================================
+   8. R13.1 高光统一成「外发光」
+   ① 黄按钮上下各一道亮/暗线：.btn 边框是 2px 透明，渐变背景默认从 padding 盒
+      起铺、在边框里又平铺一遍——顶边露出渐变底部的暗色、底边露出顶部的亮色。
+      background-origin:border-box 让渐变从外缘起铺，两道线消失。
+   ② 选中卡的 Star Border 巡游光带（顶/底各一条直带左右跑，碰到圆角不会拐）
+      和按钮上的斜扫光带（bits-sheen）都撤掉，换成贴着圆角走的柔和外发光。
+   ========================================================================== */
+.btn,
+.decision-pill,
+.popup-wallet,
+.board-enter,
+button {
+  background-origin: border-box;
+}
+.bits-sheen {
+  display: none !important;
+}
+
+/* 主按钮：悬停/聚焦时外圈泛起一层暖光（跟着胶囊的圆角走） */
+.btn--primary:not(:disabled):hover,
+.btn--primary:not(:disabled):focus-visible {
+  box-shadow:
+    0 4px 0 var(--color-primary-lo),
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 22px 6px rgba(250, 191, 72, 0.55) !important;
+}
+
+/* 选中的卡：巡游光带 → 外发光（白描边 + 暖光晕，随卡面圆角） */
+.card-view--selected::before,
+.card-view--selected::after {
+  content: none !important;
+  animation: none !important;
+}
+button.card-view--selected,
+.card-view--selected,
+button.card-view--selected:hover,
+.tc-face button.card-view--selected:hover,
+button.card-view--selected:active {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px rgba(250, 191, 72, 0.95),
+    0 0 26px 8px rgba(250, 191, 72, 0.5),
+    0 10px 22px rgba(38, 43, 94, 0.18) !important;
+}
+.tc:has(.card-view--selected)::before {
+  content: none;
+}
+
+/* 「可打出」与「轮到它在想」：墨色硬描边 → 柔和外发光 */
+.pglow--on {
+  box-shadow: 0 0 18px 5px rgba(250, 191, 72, 0.55) !important;
+}
+.bot-card--thinking::after {
+  inset: 0 !important;
+  border-radius: inherit !important;
+  box-shadow:
+    0 0 0 3px rgba(250, 191, 72, 0.9),
+    0 0 24px 6px rgba(250, 191, 72, 0.5) !important;
+}
+
+/* ==========================================================================
+   9. R13.1 站点弹窗：头部去图标、不需要图标的按钮去图标、整体放大
+   ========================================================================== */
+/* 头部：站名 + 钱 + 一个喇叭；市场「还能买 N 样」只用字，不再挂金币点 */
+.popup-coin-badge-dot {
+  display: none !important;
+}
+.popup-head .popup-title {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+/* 不需要图标的按钮：表态胶囊（好呀/不用了/付车费/花不花钱）、买下/先等等、
+   车票行——图标撤掉，只留字；价格金币角标保留（它是信息不是装饰） */
+.decision-pill-icon,
+.drop-zone .dz-icon,
+.bus-fare-row > [aria-hidden='true']:first-child {
+  display: none !important;
+}
+
+/* 整体放大（桌面/平板横屏）：弹窗更宽，卡面整体等比放大（卡面内部是
+   108×144 的固定版式，项目统一用 zoom 等比缩放，见 tokens --card-w 注释） */
+@media (min-width: 1000px) and (min-height: 700px) {
+  .game-screen--focus .popup {
+    max-width: min(1240px, 92vw);
+    max-height: 92vh;
+    padding: var(--space-5) var(--space-6);
+  }
+  /* R13.2：卡片放大倍数按「弹窗宽度放得下六张摊位卡」分档，绝不横向
+     溢出被弹窗裁掉（1.6 倍时 6 张卡宽 1056，1440 宽屏的旧弹窗只有 1016） */
+  .game-screen--focus .popup .hand,
+  .game-screen--focus .popup .store-grid,
+  .game-screen--focus .popup .event-stage,
+  .game-screen--focus .popup .weather-moment,
+  .game-screen--focus .popup .deck-stage,
+  .game-screen--focus .popup .card-reveal {
+    zoom: 1.25;
+  }
+  .game-screen--focus .popup .coin-bar {
+    zoom: 1.12;
+  }
+  /* 只有几个字和按钮的站（公交/伙伴/家长）：字和按钮一起放大 */
+  .game-screen--focus .popup .decision-pills,
+  .game-screen--focus .popup .bus-fare-row,
+  .game-screen--focus .popup .parent-hero,
+  .game-screen--focus .popup .chat,
+  .game-screen--focus .popup .panel-text {
+    zoom: 1.25;
+  }
+  .game-screen--focus .popup .store-shelf {
+    zoom: 1.2;
+  }
+}
+@media (min-width: 1180px) and (min-height: 700px) {
+  .game-screen--focus .popup .hand,
+  .game-screen--focus .popup .store-grid,
+  .game-screen--focus .popup .event-stage,
+  .game-screen--focus .popup .weather-moment,
+  .game-screen--focus .popup .deck-stage,
+  .game-screen--focus .popup .card-reveal {
+    zoom: 1.4;
+  }
+  .game-screen--focus .popup .store-shelf {
+    zoom: 1.25;
+  }
+}
+@media (min-width: 1400px) and (min-height: 860px) {
+  .game-screen--focus .popup .hand,
+  .game-screen--focus .popup .store-grid,
+  .game-screen--focus .popup .event-stage,
+  .game-screen--focus .popup .weather-moment,
+  .game-screen--focus .popup .deck-stage,
+  .game-screen--focus .popup .card-reveal {
+    zoom: 1.6;
+  }
+  .game-screen--focus .popup .store-shelf {
+    zoom: 1.4;
+  }
+}
+
+/* 开饭页：四个盘子是全局最想让孩子看的画面——R13.1 专用大盘布局：
+   盘卡不再沿用 108×144 小卡版式（整卡 zoom 会挤爆文字区），改成
+   「大菜图 + 名字 + 菜名 + 一句话」的竖卡，菜图占卡高一半以上；
+   档位字「Next time」与下面那句「Next time I'll get it!」重复，收掉 */
+[data-testid='screen-feast'] .feast-table {
+  width: auto;
+  max-width: 96vw;
+  grid-template-columns: repeat(4, clamp(120px, min(20vw, 30vh), 250px));
+  gap: clamp(10px, 1.6vw, 24px);
+  justify-content: center;
+  padding: clamp(12px, 1.6vw, 24px);
+}
+[data-testid='screen-feast'] .plate-card {
+  width: auto;
+  height: auto;
+  padding: clamp(10px, 1.2vw, 16px) clamp(8px, 1vw, 14px) clamp(12px, 1.4vw, 18px);
+  gap: 2px;
+  text-align: center;
+}
+[data-testid='screen-feast'] .plate-disc {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+  font-size: clamp(3rem, 6vw, 5rem);
+}
+[data-testid='screen-feast'] .plate-name {
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  padding: var(--space-2) 0 0;
+}
+[data-testid='screen-feast'] .plate-dish {
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  padding: 0;
+}
+[data-testid='screen-feast'] .plate-kind {
+  display: none;
+}
+[data-testid='screen-feast'] .plate-note {
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  color: var(--color-muted);
+  padding: 2px 0 0;
+}
+/* 矮屏（手机横屏）：标题和间距收一档，四个盘一屏放下 */
+@media (max-height: 520px) {
+  [data-testid='screen-feast'] {
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+  [data-testid='screen-feast'] .intro-title {
+    font-size: var(--font-size-xl);
+  }
+  [data-testid='screen-feast'] .feast-table {
+    grid-template-columns: repeat(4, min(21vw, 190px));
+    padding: var(--space-2);
+  }
+  [data-testid='screen-feast'] .plate-card {
+    padding: 8px 8px 10px;
+  }
+  [data-testid='screen-feast'] .plate-disc {
+    aspect-ratio: 16 / 10;
+  }
+  [data-testid='screen-feast'] .plate-name {
+    padding-top: 2px;
+    font-size: 1rem;
+  }
+  [data-testid='screen-feast'] .plate-dish {
+    font-size: 0.85rem;
+  }
+  [data-testid='screen-feast'] .plate-note {
+    font-size: 0.8rem;
+  }
+}
+/* 竖屏/窄屏两列 */
+@media (max-width: 720px) and (orientation: portrait) {
+  [data-testid='screen-feast'] .feast-table {
+    grid-template-columns: repeat(2, clamp(140px, 40vw, 220px));
+  }
+}
+
+/* 去图标后胶囊文字居中（有价格角标时角标仍贴右） */
+.btn.decision-pill {
+  padding-inline: var(--space-5);
+  text-align: center;
+}
+.decision-pill-text {
+  align-items: center;
+}
+/* 伙伴站邀请卡与小卖部：放大后给下方留足空间 */
+@media (min-width: 1000px) and (min-height: 700px) {
+  .game-screen--focus .popup .invite-stage .card-view {
+    zoom: 1;
+  }
+  .game-screen--focus .popup .invite-stage .invite-tilt,
+  .game-screen--focus .popup .invite-stage > :first-child {
+    zoom: 1.5;
+  }
+  .game-screen--focus .popup .store-section {
+    margin-bottom: var(--space-5);
+  }
+}
+.store-more {
+  position: relative;
+  z-index: 2;
+  margin-top: var(--space-4);
+}
+.store-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  align-self: center;
+}
+.store-head .panel-subtitle {
+  position: static;
+  margin: 0;
+  text-align: center;
+}
+.store-head .store-more {
+  margin-top: 0;
+}
+
+/* R13.1 高光：「买下」投放区的「上两条、下两条」——3px 透明虚线边下面
+   渐变按 padding-box 起算、在边框区重复平铺，于是边框位置露出一圈
+   断续的亮/暗条。改为渐变从 border-box 起铺、实线透明边；选中时不再
+   scale（被底栏 overflow 切掉左缘），只上浮 + 外发光 */
+.drop-zone {
+  border-style: solid;
+}
+/* 渐变底从边框外缘起铺（!important：各状态的 background 简写会把
+   origin 重置回 padding-box，按钮上下又冒出两道边） */
+.btn,
+.decision-pill,
+.drop-zone,
+.popup-wallet,
+.board-enter {
+  background-origin: border-box !important;
+}
+/* 底栏两颗大按钮的外发光不被弹窗滚动区裁掉左右缘 */
+.popup .panel-foot {
+  padding-inline: 10px;
+}
+.drop-zone--hot:not(:disabled) {
+  border-style: solid;
+}
+.drop-zone--armed:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 22px 6px rgba(250, 191, 72, 0.5),
+    var(--shadow-md);
+}
+.drop-zone--hot:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+/* 选中卡外发光：卡面在 .tc-face（overflow:hidden 做翻面裁切）里，
+   发光挂在卡本身会被裁掉——改挂外层 .tc，跟着圆角走 */
+.tc:has(.card-view--selected) {
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px rgba(250, 191, 72, 0.95),
+    0 0 26px 8px rgba(250, 191, 72, 0.5),
+    0 10px 22px rgba(38, 43, 94, 0.18);
+}
+@media (max-height: 440px) {
+  [data-testid='screen-feast'] .plate-disc {
+    aspect-ratio: 2 / 1;
+  }
+  [data-testid='screen-feast'] .intro-title {
+    margin: 0;
+  }
+}
+
+/* ==========================================================================
+   10. R13.2 黄按钮：纯色 + 一圈描边（owner：「上面那层白的太怪，只加一圈描边」）
+   去掉：顶部浅色渐变（看着像一层白膜）、悬停时的白环、底部 4px 唇边；
+   保留：一圈琥珀描边 + 很淡的投影；按下只下沉 1px
+   ========================================================================== */
+:root {
+  --gradient-primary: linear-gradient(var(--color-primary), var(--color-primary));
+}
+.btn--primary,
+.btn--primary.decision-pill,
+.drop-zone--basket.drop-zone--armed:not(:disabled) {
+  background: var(--color-primary) !important;
+  border: 2px solid var(--color-primary-lo) !important;
+  box-shadow: 0 4px 12px rgba(224, 154, 20, 0.22) !important;
+}
+.btn--primary:not(:disabled):hover,
+.btn--primary:not(:disabled):focus-visible,
+.drop-zone--basket.drop-zone--armed:not(:disabled):hover {
+  box-shadow:
+    0 0 0 4px rgba(250, 191, 72, 0.3),
+    0 4px 14px rgba(224, 154, 20, 0.28) !important;
+}
+.btn--primary:active,
+.drop-zone--basket.drop-zone--armed:not(:disabled):active {
+  transform: translateY(1px) !important;
+  box-shadow: 0 2px 6px rgba(224, 154, 20, 0.2) !important;
+}
+/* 「先等等」被选中时：同样只有描边光，不加白环 */
+.drop-zone--armed:not(:disabled) {
+  box-shadow:
+    0 0 0 3px rgba(250, 191, 72, 0.9),
+    0 6px 16px rgba(224, 154, 20, 0.22);
+}
+/* 选中卡同口径：去掉白环，只留主色描边 + 柔光 */
+.tc:has(.card-view--selected) {
+  box-shadow:
+    0 0 0 3px var(--color-primary),
+    0 0 22px 6px rgba(250, 191, 72, 0.45),
+    0 10px 22px rgba(38, 43, 94, 0.16);
+}
+
+/* 开饭页：红烧鱼插画是一只横长椭圆盘，按同样的方框 contain 显得比圆碗
+   小一圈——单独放大，横向可略出盘卡美术区（盘卡不裁切） */
+[data-testid='screen-feast'] .plate-disc {
+  overflow: visible;
+}
+/* 菜图原稿四周各留约 13% 透明边：整体放大 1.15 吃掉留白；鱼盘再大一档
+   （横向刚好铺到盘卡内边距里，满盘卡的 foil 裁切也碰不到） */
+[data-testid='screen-feast'] .plate-art {
+  transform: scale(1.15);
+}
+[data-testid='screen-feast'] .plate-disc[data-dish='rec-braised-fish'] .plate-art {
+  transform: scale(1.24);
+}
+
+/* 没选卡时的「买下 / 先等等」：原来 45% 透明的淡黄压在模糊蓝底上发成
+   橄榄绿、字几乎看不见。改为不透明奶油白 + 虚线描边 + 次要字色——
+   一眼看出「还不能按，先挑一张」，又不显得坏掉了 */
+.drop-zone:disabled {
+  opacity: 1;
+  background: rgba(255, 252, 245, 0.92) !important;
+  border: 2px dashed color-mix(in srgb, var(--color-primary-lo) 55%, #fff) !important;
+  color: var(--color-muted);
+  box-shadow: none !important;
+}
+/* 小卖部「我还缺」与旁边药丸同字号 */
+.store-head .panel-subtitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+/* 市场：还没选卡时说明行是空的，却留着一颗白色小药丸（卡扇下那道白杠） */
+.game-screen:not(.game-screen--phone-land) .stall-guide:not(:has(.stall-guide-text)) {
+  display: none;
+}
+
+/* R13.3 图标版 emoji（Fluent Emoji Flat）：与文字同高、基线对齐 */
+img.emo {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* R13.4 天气转盘：圆盘 + 三色扇区（与 3D 盘面一致）+ 自绘图标 */
+.weather-wheel {
+  border-radius: 50% !important;
+  border: 4px solid #fff !important;
+  box-shadow: 0 0 0 2px var(--color-line-strong), 0 6px 16px rgba(38, 43, 94, 0.16) !important;
+}
+.weather-wheel::after {
+  /* 盘心小钮 */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16%;
+  height: 16%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--color-line-strong);
+}
+.weather-wheel-icon {
+  display: inline-flex;
+  font-size: calc(var(--weather-wheel-size) * 0.3) !important;
+  line-height: 1;
+}
+.panel-body--event .weather-wheel-icon {
+  font-size: calc(var(--weather-wheel-size-sm) * 0.3) !important;
+}
+.weather-pointer {
+  font-size: 22px !important;
+  filter: drop-shadow(0 2px 2px rgba(38, 43, 94, 0.2));
+  margin-bottom: -10px;
+  position: relative;
+  z-index: 1;
+}
+
+/* —— R14 家长站：说话 / 打字 —— */
+.composer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+.answer-mode {
+  align-self: center;
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+.answer-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink-muted, #5a5f86);
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 180ms ease-out, color 180ms ease-out, transform 120ms ease-out;
+}
+.answer-mode-btn svg {
+  font-size: 20px;
+}
+.answer-mode-btn--on {
+  background: var(--color-primary);
+  color: var(--color-ink, #262b5e);
+  box-shadow: 0 2px 6px rgba(224, 154, 20, 0.25);
+}
+.answer-mode-btn:active {
+  transform: scale(0.96);
+}
+.answer-mode-btn:focus-visible {
+  outline: 3px solid var(--brand-indigo, #575fcc);
+  outline-offset: 2px;
+}
+
+.talk-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 84px;
+}
+.mic-btn {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-ink, #262b5e);
+  font-size: 34px;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px var(--color-primary-lo, #e09a14), 0 8px 18px rgba(224, 154, 20, 0.3);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background 200ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.mic-btn:active {
+  transform: scale(0.94);
+}
+.mic-btn:disabled {
+  background: var(--color-surface-dim, #efe9dc);
+  color: var(--color-ink-muted, #8a8fae);
+  box-shadow: 0 0 0 2px var(--color-line);
+  cursor: default;
+}
+.mic-btn:focus-visible {
+  outline: 4px solid var(--brand-indigo, #575fcc);
+  outline-offset: 4px;
+}
+.mic-btn svg {
+  position: relative;
+  z-index: 1;
+}
+.mic-btn--on {
+  background: var(--brand-coral, #ff6d3b);
+  color: #fff;
+  box-shadow: 0 0 0 3px #e2542a, 0 8px 20px rgba(255, 109, 59, 0.35);
+}
+.mic-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--brand-coral, #ff6d3b);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mic-btn--on .mic-ring {
+    animation: mic-ripple 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+  .mic-btn--on .mic-ring--2 {
+    animation-delay: 0.7s;
+  }
+}
+@keyframes mic-ripple {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+.talk-status {
+  flex: 1 1 auto;
+  max-width: 34ch;
+  margin: 0;
+  color: var(--color-ink, #262b5e);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  min-height: 1.35em;
+}
+.composer--type .talk-status {
+  text-align: center;
+  font-size: 15px;
+  color: var(--brand-coral-ink, #b8431c);
+}
+
+/* 家长「正在想」：三个跳动的点，代替文字 */
+.chat-bubble--thinking {
+  padding-block: 14px;
+}
+.typing-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.typing-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-indigo, #575fcc);
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .typing-dots i {
+    animation: typing-dot 1.1s ease-in-out infinite;
+  }
+  .typing-dots i:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots i:nth-child(3) { animation-delay: 0.3s; }
+}
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* R14 修：家长站选项 / 结尾感想改成平铺胶囊后（ui-fixes §5），
+   TiltCard 的正面层仍是 absolute，外层高度塌成 0 → 卡片被裁成看不见。
+   在这两处让正面层回到文档流、背面层不渲染；胶囊本身够大，不再整体放大。 */
+.parent-fan .tc-face--front,
+.reflection-hand .tc-face--front {
+  position: relative !important;
+  inset: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.parent-fan .tc-face--back,
+.reflection-hand .tc-face--back {
+  display: none !important;
+}
+.parent-fan .tc-flip,
+.reflection-hand .tc-flip {
+  height: auto !important;
+}
+.popup .parent-fan {
+  zoom: 1 !important;
+}
+
+/* R14：家长名签一行——左头像名签，右「说话/打字」切换 */
+.parent-hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.parent-hero-row .parent-hero {
+  margin: 0;
+}
+
+/* R14：家长对话改成「聊天区吃掉剩余高度、自己滚动」，底部输入区
+   不再 sticky 盖住快捷回复（话多了以后会叠在一起） */
+.popup-body:has(> .panel-body--parent) {
+  overflow: hidden;
+}
+.panel-body--parent {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panel-body--parent > .chat,
+.panel-body--parent > .parent-scroll {
+  flex: 1 1 auto;
+  min-height: 96px;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panel-body--parent > .parent-hero-row,
+.panel-body--parent > div:has(> .parent-fan),
+.panel-body--parent > .parent-fan,
+.panel-body--parent > .panel-foot {
+  flex: none;
+}
+.panel-body--parent > .panel-foot {
+  position: static;
+}
+
+/* 「回默认视角」不许折成竖排 */
+.board3d-reset {
+  white-space: nowrap;
+}
+.popup .parent-fan .card-view-name {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+}
+.popup .parent-fan .card-view-art {
+  width: 36px !important;
+  height: 36px !important;
+}
+/* R14：胶囊里文字和图标同一行、垂直居中（新版卡片结构是 card-view-text/banner，
+   ui-fixes §5 还在找旧的 card-view-board，没生效） */
+.parent-fan .card-view,
+.reflection-hand .card-view {
+  align-items: center !important;
+}
+.parent-fan .card-view-text,
+.reflection-hand .card-view-text {
+  position: static !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+}
+.parent-fan .card-view-banner,
+.reflection-hand .card-view-banner {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  justify-content: flex-start !important;
+}

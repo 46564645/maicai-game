@@ -70,72 +70,72 @@
       "id": "evt-neighbor-greens", "type": "event", "name": "Grandma shares greens", "icon": "👵",
       "weatherIds": ["wth-sunny"], "isGood": true,
       "text": "Grandma next door knows you. She gives you some greens.",
-      "spendOption": { "label": "Spend 1 coin on a popsicle for Grandma", "coins": 1, "effect": { "gainIngredientId": "ing-greens" } },
-      "freeOption": { "label": "Take the greens and say thank you", "effect": { "gainIngredientId": "ing-greens" } },
+      "spendOption": { "label": "Buy Grandma a popsicle", "coins": 1, "effect": { "gainIngredientId": "ing-greens" } },
+      "freeOption": { "label": "Say thank you, Grandma!", "effect": { "gainIngredientId": "ing-greens" } },
       "status": "待确认"
     },
     {
       "id": "evt-help-vendor", "type": "event", "name": "Helping at the stall", "icon": "🧺",
       "weatherIds": ["wth-sunny"], "isGood": true,
       "text": "The market is busy. The seller drops some bags and you help pick them up. They give you a green onion.",
-      "spendOption": { "label": "Take the onion and spend 1 coin on greens", "coins": 1, "effect": { "gainIngredientId": "ing-greens" } },
-      "freeOption": { "label": "Take the onion and wave thanks", "effect": { "gainIngredientId": "ing-scallion" } },
+      "spendOption": { "label": "Take the onion, and buy greens too", "coins": 1, "effect": { "gainIngredientId": "ing-greens" } },
+      "freeOption": { "label": "Take the onion. Thank you!", "effect": { "gainIngredientId": "ing-scallion" } },
       "status": "待确认"
     },
     {
       "id": "evt-extra-egg", "type": "event", "name": "An extra egg", "icon": "🥚",
       "weatherIds": ["wth-sunny"], "isGood": true,
       "text": "The sun is going down. The seller gives you one extra egg.",
-      "spendOption": { "label": "Spend 1 coin on warm soup", "coins": 1, "effect": { "gainIngredientId": "ing-egg" } },
-      "freeOption": { "label": "Take the egg and say bye", "effect": { "gainIngredientId": "ing-egg" } },
+      "spendOption": { "label": "Buy a bowl of warm soup", "coins": 1, "effect": { "gainIngredientId": "ing-egg" } },
+      "freeOption": { "label": "Take the egg. Bye-bye!", "effect": { "gainIngredientId": "ing-egg" } },
       "status": "待确认"
     },
     {
       "id": "evt-thirsty", "type": "event", "name": "Wet clothes", "icon": "🌧️",
       "weatherIds": ["wth-rainy"], "isGood": false,
       "text": "Rain falls on you. Your clothes are wet and a bit cold.",
-      "spendOption": { "label": "Spend 1 coin on a warm drink", "coins": 1, "effect": {} },
-      "freeOption": { "label": "Run fast to warm up", "effect": {} },
+      "spendOption": { "label": "Buy a warm drink", "coins": 1, "effect": {} },
+      "freeOption": { "label": "Run fast to get warm", "effect": {} },
       "status": "待确认"
     },
     {
       "id": "evt-bag-broken", "type": "event", "name": "A torn bag", "icon": "👜",
       "weatherIds": ["wth-windy"], "isGood": false,
       "text": "A big wind comes. Your bag gets a hole.",
-      "spendOption": { "label": "Spend 1 coin on a new bag", "coins": 1, "effect": {} },
-      "freeOption": { "label": "Carry the food in your arms", "effect": {} },
+      "spendOption": { "label": "Buy a new bag", "coins": 1, "effect": {} },
+      "freeOption": { "label": "Hug my food in my arms", "effect": {} },
       "status": "待确认"
     },
     {
       "id": "evt-rain-umbrella", "type": "event", "name": "Heavy rain", "icon": "⛈️",
       "weatherIds": ["wth-rainy"], "isGood": false,
       "text": "The rain gets bigger. Your clothes are getting wet.",
-      "spendOption": { "label": "Spend 2 coins on an umbrella", "coins": 2, "effect": {} },
-      "freeOption": { "label": "Wait under a roof until it stops", "effect": {} },
+      "spendOption": { "label": "Buy an umbrella", "coins": 2, "effect": {} },
+      "freeOption": { "label": "Wait under a roof", "effect": {} },
       "status": "待确认"
     },
     {
       "id": "evt-muddy-shoes", "type": "event", "name": "Muddy shoes", "icon": "👟",
       "weatherIds": ["wth-rainy"], "isGood": false,
       "text": "A puddle makes your shoes muddy.",
-      "spendOption": { "label": "Spend 1 coin on tissues to wipe them", "coins": 1, "effect": {} },
-      "freeOption": { "label": "Wash them at home later", "effect": {} },
+      "spendOption": { "label": "Buy tissues to wipe them", "coins": 1, "effect": {} },
+      "freeOption": { "label": "Wash them at home", "effect": {} },
       "status": "待确认"
     },
     {
       "id": "evt-windy-hat", "type": "event", "name": "Wind takes the hat", "icon": "🧢",
       "weatherIds": ["wth-windy"], "isGood": false,
       "text": "The wind blows your hat up a tree.",
-      "spendOption": { "label": "Spend 1 coin to ask for help", "coins": 1, "effect": {} },
-      "freeOption": { "label": "Wait for the wind to shake it down", "effect": {} },
+      "spendOption": { "label": "Pay someone to help", "coins": 1, "effect": {} },
+      "freeOption": { "label": "Wait for the wind to blow it down", "effect": {} },
       "status": "待确认"
     },
     {
       "id": "evt-hungry", "type": "event", "name": "Tummy rumbles", "icon": "🍞",
       "weatherIds": ["wth-windy"], "isGood": false,
       "text": "You have walked a long way. Your tummy rumbles.",
-      "spendOption": { "label": "Spend 1 coin on a bun", "coins": 1, "effect": {} },
-      "freeOption": { "label": "Wait. Dinner is at home", "effect": {} },
+      "spendOption": { "label": "Buy a bun", "coins": 1, "effect": {} },
+      "freeOption": { "label": "Wait for dinner at home", "effect": {} },
       "status": "待确认"
     }
   ],
