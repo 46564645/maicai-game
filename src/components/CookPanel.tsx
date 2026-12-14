@@ -8,6 +8,7 @@
  */
 import { stepOn } from '../ui/stepFlags';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { CSSProperties } from 'react';
 import { getIngredient, getRecipe } from '../data/cards';
 import { strings } from '../data/strings';
@@ -179,13 +180,18 @@ export function CookPanel({
 
       {/* R10E（§3）：成品大卡时刻——菜出锅弹到世界中心等孩子点掉，
           期间 OK 不出场（避免两颗「主按钮」抢戏） */}
-      {complete && dishPop === 'show' && (
-        <div className="moment-pop-wrap">
+      {/* R15.1（业主令）：每圈做好菜只展示菜品图本身——不套卡框、按屏幕
+          取尺寸放大。挂到 body 上（portal）：留在弹窗里会被篮子面板盖住、
+          被弹窗的裁切/变换框住，挂出去后任何东西都不盖它、不裁它 */}
+      {complete && dishPop === 'show' && createPortal(
+        <>
+        <span className="dish-veil" aria-hidden="true" />
+        <div className="moment-pop-wrap moment-pop-wrap--dish">
           {/* F29（WS5）：成品大卡入场收编为 AnimatedContent 'moment' */}
           <AnimatedContent variant="moment">
             <button
               type="button"
-              className="moment-card"
+              className="moment-card moment-card--dish"
               data-testid="dish-card"
               data-key={1}
               data-primary="true"
@@ -195,12 +201,15 @@ export function CookPanel({
                 stepOn('C1') ? send({ type: 'ACK' }) : setDishPop('done')
               }
             >
-              <span className="card-foil">
-                <CardView
-                  cardId={recipe!.id}
-                  icon={recipe!.icon}
-                  name={cardName(recipe!.id)}
-                />
+              <span className="dish-show" data-dish={recipe!.id}>
+                {dishArt ? (
+                  <img className="dish-show-img" src={dishArt} alt="" draggable={false} />
+                ) : (
+                  <span className="dish-show-icon">
+                    <CardIcon icon={recipe!.icon} />
+                  </span>
+                )}
+                <span className="dish-show-name">{cardName(recipe!.id)}</span>
               </span>
               <span className="moment-tap" aria-hidden="true">
                 {strings.panel.dishReady}
@@ -208,6 +217,8 @@ export function CookPanel({
             </button>
           </AnimatedContent>
         </div>
+        </>,
+        document.body,
       )}
 
       {dishPop !== 'show' && (
