@@ -1912,6 +1912,64 @@
   z-index: 26;
 }
 
+/* R15.1 做好菜的展示：只放菜品图本身（不套卡框），按屏幕取尺寸。
+   --dish-size 同时受高、宽、上限约束：图 + 菜名 + 提示丸 ≈ size + 110px，
+   最矮的横屏手机（402 高）也留得下上下边距；没有任何 overflow 裁切。
+   菜图原稿四周约 13% 透明边，用 scale 吃掉（只放大视觉，不撑盒子）。 */
+.moment-pop-wrap--dish {
+  top: 50%;
+  z-index: 60;
+}
+.dish-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+/* 新手指南卡开着时先不出菜（菜挂在 body 上层级更高，会盖住指南卡）；
+   孩子关掉指南卡后菜再出现 */
+body:has([data-testid='card-guide']) .dish-veil,
+body:has([data-testid='card-guide']) .moment-pop-wrap--dish {
+  display: none;
+}
+.moment-card--dish {
+  --dish-size: min(calc(100dvh - 170px), 52vw, 520px);
+  gap: var(--space-3);
+}
+.dish-show {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dish-show-img,
+.dish-show-icon {
+  width: var(--dish-size);
+  height: var(--dish-size);
+  display: grid;
+  place-items: center;
+  object-fit: contain;
+  transform: scale(1.12);
+  filter: drop-shadow(0 14px 22px rgb(40 50 120 / 0.22));
+}
+.dish-show[data-dish='rec-braised-fish'] .dish-show-img {
+  transform: scale(1.2);
+}
+.dish-show-icon {
+  font-size: calc(var(--dish-size) * 0.6);
+}
+.dish-show-name {
+  font-size: clamp(1.25rem, 3.2vh, 2rem);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  padding: 2px var(--space-4);
+  border-radius: var(--radius-button);
+  box-shadow: 0 4px 12px rgb(40 50 120 / 0.12);
+}
+
 /* ==========================================================================
    WS4 D1：收编 SwipeToast（React Bits，MIT + Commons Clause）的附加样式——
    全部为新增块；.toast-stack / .toast 既有规则（层级、投影、点按即关、

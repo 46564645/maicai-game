@@ -216,7 +216,7 @@
   },
 
   "characters": [
-    { "id": "chr-xiaohe", "type": "character", "name": "Sprout", "icon": "🌾", "status": "待确认" },
+    { "id": "chr-xiaohe", "type": "character", "name": "Sprout", "icon": "🐸", "status": "待确认" },
     { "id": "chr-xiaoan", "type": "character", "name": "Annie", "icon": "🐰", "status": "待确认" },
     { "id": "chr-ale", "type": "character", "name": "Leo", "icon": "🐯", "status": "待确认" },
     { "id": "chr-doudou", "type": "character", "name": "Bean", "icon": "🐻", "status": "待确认" }
