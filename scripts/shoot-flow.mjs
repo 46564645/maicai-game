@@ -47,10 +47,21 @@ await page.waitForTimeout(3500);
 await page.screenshot({ path: `${out}-3-board.png` });
 // 关掉新手指南，推进几步
 for (let i = 0; i < 4; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
-for (let step = 0; step < 6; step++) {
+const STEPS = Number(process.env.STEPS ?? 6);
+// 推进规则同 tests/e2e/helpers.ts stepOnce：先点可用主按钮，否则点编号最大的可见选项
+const advance = async () => {
   const p = page.locator('[data-testid="action-primary"]:not([disabled])').first();
-  if (await p.count()) await p.click({ timeout: 3000 }).catch(() => {});
-  await page.waitForTimeout(1600);
+  if (await p.count()) return p.click({ timeout: 3000 }).catch(() => {});
+  const h = await page.evaluateHandle(() => {
+    const els = [...document.querySelectorAll('[data-key]:not([disabled])')].filter((el) => el.getClientRects().length > 0);
+    return els.length ? els.reduce((a, b) => (Number(b.dataset.key) > Number(a.dataset.key) ? b : a)) : null;
+  });
+  const el = h.asElement();
+  if (el) await el.click({ timeout: 3000 }).catch(() => {});
+};
+for (let step = 0; step < STEPS; step++) {
+  await advance();
+  await page.waitForTimeout(1300);
   await page.screenshot({ path: `${out}-4-step${step}.png` });
 }
 console.log(JSON.stringify({ splashMs, errors: errors.slice(0, 5) }));

@@ -163,7 +163,7 @@ export function BotCard({
             尾徽（R2-9：+ 只表示这一圈拿到的钱）、整行可折行，全部留在卡内；
             R2-9：这一圈拿到的钱（与顺序片同源 lapGainOf） */}
         <span className="bot-card-coins">
-          <CoinDots n={player.coins} cap={8} hideExtra />
+          <CoinDots n={player.coins} cap={5} hideExtra />
           <span className="bot-coin-num" aria-hidden="true">{player.coins}</span>
           {lapGain !== undefined && lapGain > 0 && (
             <span className="bot-lap-gain" aria-hidden="true">
