@@ -722,7 +722,7 @@ export function Game({
               aria-expanded={spot?.id === human.id}
               onClick={() => openSpot(human.id)}
             >
-              <span className="me-avatar-icon">{playerIcon(human.characterId)}</span>
+              <span className="me-avatar-icon">{withEmoji(playerIcon(human.characterId))}</span>
             </button>
             {/* R10：常驻卡进手牌扇——菜谱任务卡 + 留菜夹卡（抽到菜谱时
                 新卡以 quest-land 翻落入手；free 档各卡自然宽） */}

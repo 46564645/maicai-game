@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from 'react';
 import type { BoardViewProps } from './BoardView';
+import { withEmoji } from '../ui/emoji';
 
 /* 站点 index → 棋盘格区域（grid-area 名） */
 const GRID_AREAS = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'] as const;
@@ -42,7 +43,7 @@ export function Board2D(props: BoardViewProps & { children?: ReactNode }) {
                     style={{ background: p.colorVar }}
                     title={p.name}
                   >
-                    {p.icon}
+                    {withEmoji(p.icon)}
                   </span>
                 ))}
               </span>
