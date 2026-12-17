@@ -39,6 +39,13 @@
   line-height: 1;
 }
 
+/* R15.2：头像改用图标版（不再是系统 emoji），图标撑满圆片 */
+.me-avatar-icon img.emo {
+  width: 26px;
+  height: 26px;
+  vertical-align: 0;
+}
+
 .me-name {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);

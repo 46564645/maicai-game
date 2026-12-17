@@ -172,7 +172,7 @@ export function Reflection({
               node: (
                 <p className="reflection-card" data-testid={`reflection-card-${p.id}`}>
                   <span className="reflection-avatar" aria-hidden="true">
-                    {avatarOf(p)}
+                    <CardIcon icon={avatarOf(p)} />
                   </span>
                   <span className="reflection-text">
                     <span className="reflection-name">{playerDisplayName(p)}:</span>{' '}
