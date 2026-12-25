@@ -76,7 +76,6 @@ Playwright 浏览器：优先使用系统已装的 chromium；如需安装，运
 - 每个阶段交付前对照 `docs/ADAPTATION.md` 的 14 条自查。
 
 ## 8. M4 开发说明
-- 模型：Thong 批准 M4 使用 DeepSeek V4.1 Flash（`deepseek-v4-1-flash-1017-high`），淘宝账号devin（acct1）。
 - 先修 REQUIREMENTS 第 13 节第 3 项（竖屏事件站），再做其余。
 - 竖屏检查一律用 390×844 视口；修完必须重拍 `screenshots/m4_*_{desktop,mobile}.png` 并亲自查看。
 - 修流水重复（第 13 节第 2 项）时，先写能复现的单元测试再修；`tests/unit/simulate.test.ts` 的 2400 局「流水合计＝钱包」检查必须继续通过，并加“同一笔交易不重复记账”的断言。
